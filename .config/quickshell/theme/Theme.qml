@@ -15,8 +15,10 @@ Singleton {
 
     // --- Fonds et matière ----------------------------------------------------------------
     readonly property color ground: "#000000"                                   // pixels éteints
-    readonly property color bar: matte ? "#000000" : Qt.rgba(0, 0, 0, 0.62)
-    readonly property color glass: matte ? "#000000" : Qt.rgba(14 / 255, 16 / 255, 20 / 255, 0.52)
+    // Barre toujours noire, opaque, dans les deux thèmes (demande du 2026-11-04).
+    readonly property color bar: "#000000"
+    // Verre : 64 % d'opacité, assez pour rester lisible sur un fond chargé.
+    readonly property color glass: matte ? "#000000" : Qt.rgba(10 / 255, 12 / 255, 16 / 255, 0.64)
     readonly property color rim: matte ? "#1b2126" : Qt.rgba(1, 1, 1, 0.10)
     readonly property color rimHighlight: matte ? "#1b2126" : Qt.rgba(1, 1, 1, 0.28)
     readonly property color sheen: matte ? "transparent" : Qt.rgba(1, 1, 1, 0.06)

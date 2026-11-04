@@ -26,109 +26,132 @@ ModulePopup {
             font.weight: Font.DemiBold
         }
 
-        GridLayout {
-            id: grid
-            Layout.fillWidth: true
-            columns: 3
-            columnSpacing: Theme.spacingSm
-            rowSpacing: Theme.spacingSm
-            readonly property real cellWidth: Math.floor((contentColumn.width - columnSpacing * 2) / 3)
+        // Deux groupes : tes images, puis les fonds de la maquette Verre noir.
+        Repeater {
+            model: [
+                { group: "photos", title: "TES IMAGES" },
+                { group: "verre-noir", title: "VERRE NOIR" }
+            ]
 
-            Repeater {
-                model: WallpaperService.wallpapers
+            delegate: ColumnLayout {
+                id: section
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: Theme.spacingSm
 
-                delegate: Item {
-                    id: thumb
-                    required property var modelData
-                    required property int index
-                    readonly property bool selected: index === WallpaperService.currentIndex
+                PopupText {
+                    text: section.modelData.title
+                    font.pixelSize: Theme.fontSizeEyebrow
+                    font.weight: Font.DemiBold
+                    font.letterSpacing: 0.6
+                    color: Theme.textDisabled
+                }
 
-                    Layout.preferredWidth: grid.cellWidth
-                    Layout.preferredHeight: Math.round(grid.cellWidth * 10 / 16)
-                    Accessible.role: Accessible.RadioButton
-                    Accessible.name: modelData.name
-                    Accessible.checked: selected
+                GridLayout {
+                    id: grid
+                    Layout.fillWidth: true
+                    columns: 3
+                    columnSpacing: Theme.spacingSm
+                    rowSpacing: Theme.spacingSm
+                    readonly property real cellWidth: Math.floor((contentColumn.width - columnSpacing * 2) / 3)
 
-                    // Contour de sélection : accent mêlé de blanc, 1 px, décalé de 2 px.
-                    Rectangle {
-                        anchors.fill: parent
-                        anchors.margins: -3
-                        radius: 13
-                        color: "transparent"
-                        border.width: 1
-                        border.color: Theme.withAlpha(Qt.tint(Theme.accent, Qt.rgba(1, 1, 1, 0.25)), 0.75)
-                        visible: thumb.selected
-                    }
+                    Repeater {
+                        model: WallpaperService.wallpapersIn(section.modelData.group)
 
-                    Rectangle {
-                        id: frame
-                        anchors.fill: parent
-                        radius: 10
-                        color: Theme.ground
-                        clip: true
+                        delegate: Item {
+                            id: thumb
+                            required property var modelData
+                            required property int index
+                            readonly property bool selected: modelData.path === WallpaperService.currentPath
 
-                        Image {
-                            anchors.fill: parent
-                            source: "file://" + thumb.modelData.path
-                            // Décodage réduit : les images d'origine font jusqu'à 9071 px de large.
-                            sourceSize.width: 192
-                            sourceSize.height: 120
-                            fillMode: Image.PreserveAspectCrop
-                            asynchronous: true
-                            cache: true
-                            smooth: true
-                        }
+                            Layout.preferredWidth: grid.cellWidth
+                            Layout.preferredHeight: Math.round(grid.cellWidth * 10 / 16)
+                            Accessible.role: Accessible.RadioButton
+                            Accessible.name: modelData.name
+                            Accessible.checked: selected
 
-                        Rectangle {
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.bottom: parent.bottom
-                            height: 22
-                            gradient: Gradient {
-                                GradientStop { position: 0.0; color: "transparent" }
-                                GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.6) }
+                            // Contour de sélection : accent mêlé de blanc, 1 px, décalé de 2 px.
+                            Rectangle {
+                                anchors.fill: parent
+                                anchors.margins: -3
+                                radius: 13
+                                color: "transparent"
+                                border.width: 1
+                                border.color: Theme.withAlpha(Qt.tint(Theme.accent, Qt.rgba(1, 1, 1, 0.25)), 0.75)
+                                visible: thumb.selected
+                            }
+
+                            Rectangle {
+                                id: frame
+                                anchors.fill: parent
+                                radius: 10
+                                color: Theme.ground
+                                clip: true
+
+                                Image {
+                                    anchors.fill: parent
+                                    source: "file://" + thumb.modelData.path
+                                    // Décodage réduit : les images d'origine font jusqu'à 9071 px de large.
+                                    sourceSize.width: 192
+                                    sourceSize.height: 120
+                                    fillMode: Image.PreserveAspectCrop
+                                    asynchronous: true
+                                    cache: true
+                                    smooth: true
+                                }
+
+                                Rectangle {
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.bottom: parent.bottom
+                                    height: 22
+                                    gradient: Gradient {
+                                        GradientStop { position: 0.0; color: "transparent" }
+                                        GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.6) }
+                                    }
+                                }
+
+                                Text {
+                                    anchors.left: parent.left
+                                    anchors.bottom: parent.bottom
+                                    anchors.leftMargin: 6
+                                    anchors.bottomMargin: 4
+                                    text: thumb.modelData.name
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 10
+                                    font.weight: Font.Medium
+                                    color: Theme.textPrimary
+                                }
+
+                                // Pastille d'accent associée au fond.
+                                Rectangle {
+                                    anchors.right: parent.right
+                                    anchors.top: parent.top
+                                    anchors.margins: 5
+                                    width: 8; height: 8; radius: 4
+                                    color: thumb.modelData.accent
+                                    border.width: 1
+                                    border.color: Qt.rgba(0, 0, 0, 0.5)
+                                }
+                            }
+
+                            // Bord fin des vignettes (comme les plaques).
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: 10
+                                color: "transparent"
+                                border.width: 1
+                                border.color: thumbMouse.containsMouse ? Theme.rimHighlight : Theme.rim
+                            }
+
+                            MouseArea {
+                                id: thumbMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: WallpaperService.setWallpaper(thumb.modelData.path)
                             }
                         }
-
-                        Text {
-                            anchors.left: parent.left
-                            anchors.bottom: parent.bottom
-                            anchors.leftMargin: 6
-                            anchors.bottomMargin: 4
-                            text: thumb.modelData.name
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 10
-                            font.weight: Font.Medium
-                            color: Theme.textPrimary
-                        }
-
-                        // Pastille d'accent associée au fond.
-                        Rectangle {
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            anchors.margins: 5
-                            width: 8; height: 8; radius: 4
-                            color: thumb.modelData.accent
-                            border.width: 1
-                            border.color: Qt.rgba(0, 0, 0, 0.5)
-                        }
-                    }
-
-                    // Bord fin des vignettes (comme les plaques).
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 10
-                        color: "transparent"
-                        border.width: 1
-                        border.color: thumbMouse.containsMouse ? Theme.rimHighlight : Theme.rim
-                    }
-
-                    MouseArea {
-                        id: thumbMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: WallpaperService.setWallpaper(thumb.modelData.path)
                     }
                 }
             }

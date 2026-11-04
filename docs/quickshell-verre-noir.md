@@ -17,7 +17,7 @@ Du verre très sombre posé sur du noir pur, pensé pour les écrans AMOLED. Ré
 
 ## Règles
 
-1. Le noir reste noir : `ground` vaut `#000000`, le verre est teinté de noir (`glass` 52 %, `bar` 62 %).
+1. Le noir reste noir : `ground` vaut `#000000`, la barre est noire et opaque dans les deux thèmes, le verre est teinté de noir à 64 % (`glass`).
 2. La lumière vient des bords (`GlassRim`, trait `sheen`), jamais d'un aplat gris.
 3. Une sélection est une `SelectionLens`.
 4. `accent` ne marque qu'un état. Il suit le fond d'écran quand « Thème assorti » est actif.
@@ -39,7 +39,7 @@ Un `hyprctl reload` remet le flou ; le shell le recoupe au prochain changement d
 
 ## Fonds d'écran
 
-La liste et l'accent de chaque fond sont dans `WallpaperService.wallpapers`. Le changement passe par l'IPC de hyprpaper (`hyprctl hyprpaper wallpaper ', <chemin>, cover'`, puis un appel par écran). Le choix, l'option Thème assorti et Noir mat sont enregistrés dans `~/.local/state/quickshell/by-shell/<id>/appearance.json` et réappliqués au démarrage ; `hyprpaper.conf` garde `wd_4.jpg` comme fond de départ.
+La liste et l'accent de chaque fond sont dans `WallpaperService.wallpapers` : tes images de `picture/`, puis les huit fonds de la maquette dans `picture/verre-noir/` (Noir pur n'apparaît qu'une fois). Le changement passe par l'IPC de hyprpaper (`hyprctl hyprpaper wallpaper ', <chemin>, cover'`, puis un appel par écran). Le choix, l'option Thème assorti et Noir mat sont enregistrés dans `~/.local/state/quickshell/by-shell/<id>/appearance.json` et réappliqués au démarrage ; `hyprpaper.conf` garde `wd_4.jpg` comme fond de départ.
 
 ## Installation
 

@@ -30,11 +30,12 @@ hl.config({
         -- Le thème Noir mat du shell le coupe à chaud via hyprctl eval.
         blur = {
             enabled = true,
-            size = 8,
-            passes = 2,
-            noise = 0.01,
-            contrast = 0.9,
-            brightness = 0.85,
+            -- Flou fort : size 12 × 4 passes efface les détails du fond sous le verre.
+            size = 12,
+            passes = 4,
+            noise = 0.012,
+            contrast = 0.85,
+            brightness = 0.8,
             vibrancy = 0.18,
             new_optimizations = true,
             xray = false,
@@ -123,7 +124,7 @@ hl.window_rule({
 })
 
 -- Surfaces Quickshell (barre qs-bar, lanceur qs-launcher, panneau qs-panel, toasts qs-toast).
--- ignore_alpha 0.4 : le verre (52–62 % d'opacité) est flouté, mais pas les coins
+-- ignore_alpha 0.4 : le verre (64 % d'opacité) est flouté, mais pas les coins
 -- transparents ni le voile de 36 % derrière le panneau et le lanceur.
 -- blur_popups : les popups de la barre sont des popups Wayland, pas des calques.
 hl.layer_rule({
