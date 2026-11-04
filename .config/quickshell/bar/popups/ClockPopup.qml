@@ -86,7 +86,7 @@ ModulePopup {
         anchors.right: parent.right
         anchors.top: parent.top
         spacing: Theme.spacingSm
-        PopupText { text: root.fullTime; font.pixelSize: 26 }
+        PopupText { text: root.fullTime; font.pixelSize: Theme.fontSizeValue; font.weight: Font.DemiBold; font.letterSpacing: -0.8 }
         PopupText { Layout.fillWidth: true; text: root.fullDate; font.pixelSize: 11; color: Theme.textSecondary }
         GridLayout {
             id: calendarGrid
@@ -119,11 +119,16 @@ ModulePopup {
                     Layout.preferredWidth: calendarGrid.cellWidth
                     Layout.maximumWidth: calendarGrid.cellWidth
                     Layout.preferredHeight: 27
-                    radius: 8
-                    color: modelData.isToday ? PopupStyle.activeSurface : "transparent"
-                    border.width: modelData.isToday ? 1 : 0
-                    border.color: PopupStyle.accent
-                    PopupText { anchors.centerIn: parent; text: parent.modelData.day > 0 ? parent.modelData.day : ""; font.pixelSize: 11 }
+                    radius: height / 2
+                    color: "transparent"
+                    // Jour courant : lentille de verre, jamais d'aplat gris.
+                    SelectionLens { anchors.fill: parent; shown: parent.modelData.isToday }
+                    PopupText {
+                        anchors.centerIn: parent
+                        text: parent.modelData.day > 0 ? parent.modelData.day : ""
+                        font.pixelSize: 11
+                        font.weight: parent.modelData.isToday ? Font.DemiBold : Font.Normal
+                    }
                 }
             }
         }

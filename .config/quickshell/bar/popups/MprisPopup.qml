@@ -42,8 +42,8 @@ ModulePopup {
             Rectangle {
                 Layout.preferredWidth: 64
                 Layout.preferredHeight: 64
-                radius: 12
-                color: PopupStyle.activeSurface
+                radius: Theme.radiusSmall
+                color: Theme.fillSubtle
                 clip: true
                 Image { id: cover; anchors.fill: parent; asynchronous: true; sourceSize.width: 64; sourceSize.height: 64; source: root.player ? root.player.trackArtUrl || "" : ""; fillMode: Image.PreserveAspectCrop }
                 PopupGlyph { anchors.centerIn: parent; visible: cover.status !== Image.Ready; text: "󰝚"; font.pixelSize: 25 }

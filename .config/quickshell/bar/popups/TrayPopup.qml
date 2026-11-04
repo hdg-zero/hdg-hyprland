@@ -38,9 +38,11 @@ ModulePopup {
                 visible: root.isTrayItemVisible(item)
                 Layout.fillWidth: true
                 implicitHeight: 30
-                radius: 8
-                color: trayMouse.containsMouse ? PopupStyle.hoverSurface : "transparent"
+                radius: height / 2
+                color: "transparent"
                 Accessible.name: label
+
+                SelectionLens { anchors.fill: parent; shown: trayMouse.containsMouse }
 
                 RowLayout {
                     anchors.fill: parent

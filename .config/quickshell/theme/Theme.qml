@@ -1,83 +1,122 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import "../wallpaper"
 
+// Verre noir : jeu de tokens unique du shell (design system « Verre noir », 2026-11-04).
+// Deux thèmes : Verre (translucide, flou Hyprland) et Noir mat (opaque, sans flou).
+// Toutes les couleurs du shell passent par ce fichier ; BarStyle, PopupStyle et
+// NotificationStyle n'en sont que des alias pour garder leurs noms historiques.
 Singleton {
     id: root
 
-    // --- Couleurs du Thème (Obsidian Glass & Glacier Blue) ---
-    readonly property color background: Qt.rgba(0.043, 0.059, 0.078, 0.88)         // #0b0f14 @ 88%
-    readonly property color backgroundSolid: "#0b0f14"
-    readonly property color cardBackground: Qt.rgba(0.071, 0.098, 0.125, 0.94)     // #121920 @ 94%
-    readonly property color cardBackgroundSolid: "#121920"
-    readonly property color cardBackgroundHover: Qt.rgba(0.137, 0.184, 0.235, 0.98)// #232f3c @ 98%
-    
-    readonly property color glassHighlight: Qt.rgba(1.0, 1.0, 1.0, 0.05)
-    readonly property color glassBorder: Qt.rgba(0.365, 0.678, 0.886, 0.25)        // Glacier blue 25%
-    readonly property color glassBorderSubtle: Qt.rgba(1.0, 1.0, 1.0, 0.08)
-    
-    readonly property color accent: "#5dade2"                                       // Glacier Blue
-    readonly property color accentSecondary: "#85c1e9"                              // Glacier Light Blue
-    readonly property color accentHover: "#7fc1eb"
-    readonly property color accentLight: "#e0f2f1"
-    
-    readonly property color textPrimary: "#f8fafc"                                 // Blanc glacé
-    readonly property color textSecondary: "#94a3b8"                               // Slate doux
-    readonly property color textDisabled: "#64748b"                                // Slate atténué
-    
-    readonly property color warning: "#ffb86c"
-    readonly property color destructive: "#ff6b6b"
-    readonly property color success: "#2ecc71"
+    // --- Thème actif -------------------------------------------------------------------
+    readonly property bool matte: WallpaperService.matte
 
-    // --- Typographie & Polices Augmentées ---
-    readonly property string fontFamily: "JetBrainsMono Nerd Font"
-    readonly property int fontSizeMicro: 11
+    // --- Fonds et matière ----------------------------------------------------------------
+    readonly property color ground: "#000000"                                   // pixels éteints
+    readonly property color bar: matte ? "#000000" : Qt.rgba(0, 0, 0, 0.62)
+    readonly property color glass: matte ? "#000000" : Qt.rgba(14 / 255, 16 / 255, 20 / 255, 0.52)
+    readonly property color rim: matte ? "#1b2126" : Qt.rgba(1, 1, 1, 0.10)
+    readonly property color rimHighlight: matte ? "#1b2126" : Qt.rgba(1, 1, 1, 0.28)
+    readonly property color sheen: matte ? "transparent" : Qt.rgba(1, 1, 1, 0.06)
+    readonly property color hover: matte ? "#0c1013" : Qt.rgba(1, 1, 1, 0.07)
+    readonly property color active: matte ? "#11171c" : Qt.rgba(1, 1, 1, 0.13)
+    readonly property color fillSubtle: matte ? "#000000" : Qt.rgba(1, 1, 1, 0.025)
+    readonly property color fillSubtleEdge: matte ? "#1b2126" : Qt.rgba(1, 1, 1, 0.07)
+    readonly property color lensEdge: matte ? "#2b333a" : Qt.rgba(1, 1, 1, 0.42)
+    readonly property color dangerGlass: matte ? "#000000" : Qt.rgba(60 / 255, 14 / 255, 14 / 255, 0.46)
+    // Voile derrière le panneau et le lanceur : assez léger pour ne pas déclencher le flou
+    // (règle Hyprland ignore_alpha 0.4), assez sombre pour détacher la plaque.
+    readonly property color scrim: Qt.rgba(0, 0, 0, 0.36)
+
+    // --- Texte ---------------------------------------------------------------------------
+    readonly property color text: matte ? "#e2e7eb" : "#eef1f4"                  // 17:1 sur noir
+    readonly property color textSecondaryColor: matte ? "#9aa6b0" : Qt.rgba(235 / 255, 240 / 255, 245 / 255, 0.62)
+    readonly property color textMuted: matte ? "#5d6973" : Qt.rgba(235 / 255, 240 / 255, 245 / 255, 0.38)
+
+    // --- Accent et états ---------------------------------------------------------------
+    readonly property color defaultAccent: matte ? "#8297a6" : "#9fb6c6"
+    readonly property color accent: (WallpaperService.matchAccent && WallpaperService.currentAccent !== "")
+        ? WallpaperService.currentAccent : defaultAccent
+    readonly property color accentInk: "#0a0e11"
+    readonly property color danger: matte ? "#c69292" : "#e8928c"
+    readonly property color warningColor: matte ? "#bd9b7e" : "#e2bd8f"
+    readonly property color successColor: matte ? "#91aa9c" : "#9fcbb0"
+
+    function withAlpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a); }
+
+    // --- Noms historiques (29 fichiers les utilisent) -------------------------------------
+    readonly property color background: glass
+    readonly property color backgroundSolid: ground
+    readonly property color cardBackground: fillSubtle
+    readonly property color cardBackgroundSolid: ground
+    readonly property color cardBackgroundHover: hover
+    readonly property color glassHighlight: sheen
+    readonly property color glassBorder: rim
+    readonly property color glassBorderSubtle: rim
+    readonly property color accentSecondary: Qt.lighter(accent, 1.12)
+    readonly property color accentHover: Qt.lighter(accent, 1.08)
+    readonly property color accentLight: Qt.lighter(accent, 1.3)
+    readonly property color textPrimary: text
+    readonly property color textSecondary: textSecondaryColor
+    readonly property color textDisabled: textMuted
+    readonly property color warning: warningColor
+    readonly property color destructive: danger
+    readonly property color success: successColor
+
+    // --- Typographie ---------------------------------------------------------------------
+    // Manrope pour l'interface, la Nerd Font pour les glyphes et les chemins.
+    readonly property string fontFamily: "Manrope"
+    readonly property string iconFontFamily: "JetBrainsMono Nerd Font"
+    readonly property string monoFontFamily: "JetBrainsMono Nerd Font"
+    readonly property int fontSizeMicro: 11      // hint
     readonly property int fontSizeTiny: 12
-    readonly property int fontSizeSmall: 13
+    readonly property int fontSizeSmall: 13      // body, bar (12,5 arrondi)
     readonly property int fontSizeRegular: 14
     readonly property int fontSizeMedium: 16
     readonly property int fontSizeLarge: 18
     readonly property int fontSizeHeader: 20
     readonly property int fontSizeTitle: 24
+    readonly property int fontSizeValue: 28      // value-xl
+    readonly property int fontSizeEyebrow: 10
 
-    // --- Espacements & Marges Relatifs ---
+    // --- Espacements ---------------------------------------------------------------------
     readonly property int spacingXs: 4
     readonly property int spacingSm: 8
     readonly property int spacingMd: 12
     readonly property int spacingLg: 16
     readonly property int spacingXl: 22
 
-    // --- Rayons de bordure Relatifs (Border Radius) ---
-    readonly property real radiusSmall: 6
-    readonly property real radiusMedium: 10
-    readonly property real radiusLarge: 14
-    readonly property real radiusXLarge: 18
+    // --- Rayons --------------------------------------------------------------------------
+    readonly property real radiusSmall: 9        // tuiles, vignettes
+    readonly property real radiusMedium: 14      // recherche, groupes
+    readonly property real radiusToast: 20
+    readonly property real radiusLarge: 22       // popups, panneau
+    readonly property real radiusXLarge: 26      // lanceur
     readonly property real radiusPill: 9999
 
-    // --- Épaisseur des barres et jauges (Progress bars & Sliders) ---
-    readonly property int progressBarHeight: 8
-    readonly property int progressBarMiniHeight: 6
+    // --- Barres de progression ---------------------------------------------------------
+    readonly property int progressBarHeight: 6
+    readonly property int progressBarMiniHeight: 2
 
-    // --- Ratios & Dimensions Relatifs d'Écran ---
-    readonly property real barHeightRatio: 0.024       // ~25-26px sur 1080p, ~34px sur 1440p
-    readonly property real scratchpadHeightRatio: 0.40 // 40% de la hauteur d'écran (~432px sur 1080p, ~576px sur 1440p)
+    // --- Ratios & dimensions d'écran (inchangés) -----------------------------------------
+    readonly property real barHeightRatio: 0.024
+    readonly property real scratchpadHeightRatio: 0.40
+    readonly property int pillHeight: 20
 
-    // Pourcentages de largeur pour modules de la barre
-    readonly property real moduleWidthPercentMetrics: 0.038   // CPU, RAM
-    readonly property real moduleWidthPercentNetwork: 0.068   // Réseau (+3% de largeur d'écran pour lisibilité des débits)
-    readonly property real moduleWidthPercentMpris: 0.12      // Musique
+    readonly property real moduleWidthPercentMetrics: 0.038
+    readonly property real moduleWidthPercentNetwork: 0.068
+    readonly property real moduleWidthPercentMpris: 0.12
 
-    // Pourcentages de largeur pour popups
-    readonly property real popupWidthPercentNarrow: 0.11      // Power, Backlight
-    readonly property real popupWidthPercentCompact: 0.125    // CPU, RAM, Volume, Battery
-    readonly property real popupWidthPercentStandard: 0.14    // Network, Clock, App
-    readonly property real popupWidthPercentWide: 0.16        // MPRIS
+    readonly property real popupWidthPercentNarrow: 0.11
+    readonly property real popupWidthPercentCompact: 0.125
+    readonly property real popupWidthPercentStandard: 0.14
+    readonly property real popupWidthPercentWide: 0.16
 
-    // Dimensions fixes standardisées pour les panneaux d'overlay (indépendantes du ratio d'écran)
     readonly property int notificationPanelWidth: 480
     readonly property int notificationToastWidth: 380
 
-    // Fonctions d'aide au dimensionnement relatif
     function relWidth(ratio, screen) {
         var w = (screen && screen.width > 0) ? screen.width : 1920;
         return Math.round(w * ratio);
@@ -88,7 +127,6 @@ Singleton {
         return Math.round(h * ratio);
     }
 
-    // Fonction de formatage des débits de transfert de données
     function formatSpeed(bytesPerSec) {
         if (bytesPerSec < 1024) {
             return Math.round(bytesPerSec) + " o/s";
@@ -101,9 +139,11 @@ Singleton {
         }
     }
 
-    // --- Animations & Transitions ---
-    readonly property int animDurationFast: 150
+    // --- Mouvement -----------------------------------------------------------------------
+    readonly property int animDurationFast: 140      // duration-state
     readonly property int animDurationNormal: 200
-    readonly property int animDurationSlow: 300
+    readonly property int animDurationSlow: 240      // duration-open
     readonly property int easingType: Easing.OutCubic
+    readonly property int openEasingType: Easing.OutBack
+    readonly property real openOvershoot: 0.8
 }

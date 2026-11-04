@@ -21,42 +21,32 @@ Rectangle {
         if (!notif || !notif.actions) return [];
         return notif.actions.values && typeof notif.actions.values !== "function" ? notif.actions.values : notif.actions;
     }
-    implicitHeight: content.implicitHeight + 32
-    radius: PopupStyle.radius
-    border.width: 1
-    border.color: PopupStyle.border
+    implicitHeight: content.implicitHeight + 28
+    // Toast en verre ; un toast critique prend la teinte danger-glass.
+    radius: Theme.radiusToast
+    color: critical ? Theme.dangerGlass : Theme.glass
     clip: true
     opacity: entered && !(lifetime && lifetime.finishing) ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+    scale: entered ? 1 : 0.97
+    transformOrigin: Item.TopRight
+    Behavior on opacity { NumberAnimation { duration: Theme.animDurationSlow; easing.type: Theme.easingType } }
+    Behavior on scale { NumberAnimation { duration: Theme.animDurationSlow; easing.type: Theme.openEasingType; easing.overshoot: Theme.openOvershoot } }
     Component.onCompleted: entered = true
-    gradient: Gradient {
-        GradientStop { position: 0; color: "#f516202a" }
-        GradientStop { position: 1; color: "#fa0b0f14" }
-    }
     HoverHandler {
         id: hover
         onHoveredChanged: { if (root.lifetime && !root.lifetime.stopped) root.lifetime.paused = hovered; }
     }
     Component.onDestruction: { if (lifetime && !lifetime.stopped) lifetime.paused = false; }
     Timer { interval: 60000; running: root.visible; repeat: true; onTriggered: root.now = Date.now() }
-    Rectangle {
-        visible: root.critical
-        width: 2
-        anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        anchors.topMargin: 16
-        anchors.bottomMargin: 16
-        color: PopupStyle.warning
-        radius: 1
-    }
     ColumnLayout {
         id: content
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.margins: 16
-        spacing: 8
+        anchors.leftMargin: 16
+        anchors.rightMargin: 16
+        anchors.topMargin: 14
+        spacing: 6
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
@@ -68,8 +58,8 @@ Rectangle {
                     ? Quickshell.iconPath(root.notif.appIcon, true) || root.notif.appIcon : root.notif.image || ""
                 visible: source.toString() !== "" && status === Image.Ready
             }
-            PopupGlyph { visible: !appIcon.visible; text: "󰂚"; font.pixelSize: 16; color: root.critical ? PopupStyle.warning : PopupStyle.accentText }
-            PopupText { Layout.fillWidth: true; text: root.notif ? root.notif.appName || "Notification" : "Notification"; font.pixelSize: 11; color: Theme.textSecondary }
+            PopupGlyph { visible: !appIcon.visible; text: "󰂚"; font.pixelSize: 16; color: root.critical ? Theme.danger : Theme.accent }
+            PopupText { Layout.fillWidth: true; text: root.notif ? root.notif.appName || "Notification" : "Notification"; font.pixelSize: 11; font.weight: Font.Medium; color: root.critical ? Theme.danger : Theme.textDisabled }
             PopupText { text: root.toast ? Groups.relativeTime(root.toast.createdAt, root.now) : ""; font.pixelSize: 10; color: Theme.textDisabled }
             PopupIconButton { implicitWidth: 24; implicitHeight: 24; glyph: "󰅖"; description: "Masquer la notification"; onClicked: NotificationService.dismissToast(root.toast.id) }
         }
@@ -79,6 +69,7 @@ Rectangle {
             text: root.notif ? root.notif.summary || "" : ""
             font.pixelSize: 14
             font.weight: Font.DemiBold
+            font.letterSpacing: -0.1
             wrapMode: Text.Wrap
             maximumLineCount: 2
         }
@@ -107,20 +98,37 @@ Rectangle {
                     rightPadding: 10
                     focusPolicy: Qt.StrongFocus
                     Accessible.name: modelData.text || "Action"
-                    contentItem: PopupText { text: actionButton.modelData.text || "Action"; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; color: PopupStyle.accentText }
-                    background: Rectangle { radius: 8; color: actionButton.hovered ? PopupStyle.hoverSurface : PopupStyle.activeSurface; border.width: 1; border.color: actionButton.visualFocus ? PopupStyle.accent : PopupStyle.activeBorder }
+                    contentItem: PopupText { text: actionButton.modelData.text || "Action"; font.pixelSize: 12; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; color: Theme.textPrimary }
+                    // Action en capsule : élément secondaire (fill-subtle + trait).
+                    background: Rectangle { radius: height / 2; color: actionButton.hovered ? Theme.hover : Theme.fillSubtle; border.width: 1; border.color: actionButton.visualFocus ? Theme.accent : Theme.fillSubtleEdge }
                     onClicked: { if (modelData && typeof modelData.invoke === "function") modelData.invoke(); }
                 }
             }
         }
     }
+    // Jauge de durée de 2 px, sous le contenu.
     Rectangle {
         visible: root.lifetime && root.lifetime.durationMs > 0
-        height: 1
+        height: 2
+        radius: 1
         anchors.bottom: parent.bottom
+        anchors.bottomMargin: 8
         x: 16
-        width: root.lifetime ? Math.max(0, parent.width - 32) * root.lifetime.remainingMs / Math.max(1, root.lifetime.durationMs) : 0
-        color: PopupStyle.accent
-        opacity: 0.6
+        width: Math.max(0, parent.width - 32)
+        color: Theme.rim
+        Rectangle {
+            height: parent.height
+            radius: 1
+            width: root.lifetime ? parent.width * root.lifetime.remainingMs / Math.max(1, root.lifetime.durationMs) : 0
+            color: root.critical ? Theme.danger : Theme.accent
+        }
     }
+
+    Rectangle {
+        visible: !Theme.matte
+        x: root.radius; y: 1
+        width: Math.max(0, root.width - root.radius * 2); height: 1
+        color: Theme.sheen
+    }
+    GlassRim { anchors.fill: parent; radius: root.radius }
 }

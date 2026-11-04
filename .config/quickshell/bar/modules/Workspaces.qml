@@ -3,17 +3,19 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import "../../theme"
+import "../../components"
 import ".."
 
 Rectangle {
     id: root
 
-    implicitHeight: 22
-    implicitWidth: wsRow.implicitWidth + Theme.spacingXs * 2
-    radius: Theme.radiusSmall
-    color: "#08ffffff"
-    border.color: BarStyle.border
-    border.width: 1
+    // Groupe capsule discret ; le bureau actif est une lentille (SelectionLens).
+    implicitHeight: BarStyle.pillHeight
+    implicitWidth: wsRow.implicitWidth + 6
+    radius: height / 2
+    color: Theme.fillSubtle
+    border.color: Theme.matte ? Theme.rim : "transparent"
+    border.width: Theme.matte ? 1 : 0
 
     // Changement d'espace de travail résilient : activation d'objet Quickshell native
     // et dispatch Hyprland direct par socket IPC (zéro fork de sous-processus).
@@ -81,12 +83,12 @@ Rectangle {
     RowLayout {
         id: wsRow
         anchors.centerIn: parent
-        spacing: Theme.spacingXs
+        spacing: 2
 
         Repeater {
             model: root.workspaceIds
 
-            delegate: Rectangle {
+            delegate: Item {
                 id: wsButton
                 required property int modelData
 
@@ -97,28 +99,30 @@ Rectangle {
                 readonly property var wsObj: Hyprland.workspaces ? Hyprland.workspaces.values.find(function(w) { return w.id === wsId; }) : null
                 readonly property bool hasWindows: !!wsObj && !!wsObj.toplevels && wsObj.toplevels.values.length > 0
 
-                implicitWidth: 20
-                implicitHeight: 18
-                radius: Theme.radiusSmall
+                implicitWidth: isFocused ? 26 : 18
+                implicitHeight: 16
+                Behavior on implicitWidth { NumberAnimation { duration: Theme.animDurationSlow; easing.type: Theme.openEasingType; easing.overshoot: Theme.openOvershoot } }
 
-                color: isFocused ? BarStyle.activeSurface : (wsMouse.containsMouse ? BarStyle.hoverSurface : "transparent")
-                border.color: isFocused ? BarStyle.activeBorder : (wsMouse.containsMouse ? BarStyle.border : "transparent")
-                border.width: 1
-
-                Behavior on color {
-                    ColorAnimation { duration: Theme.animDurationFast; easing.type: Theme.easingType }
+                Rectangle {
+                    anchors.fill: parent
+                    radius: height / 2
+                    color: !wsButton.isFocused && wsMouse.containsMouse ? Theme.hover : "transparent"
+                    Behavior on color { ColorAnimation { duration: Theme.animDurationFast; easing.type: Theme.easingType } }
                 }
-                Behavior on border.color {
-                    ColorAnimation { duration: Theme.animDurationFast; easing.type: Theme.easingType }
+
+                SelectionLens {
+                    anchors.fill: parent
+                    shown: wsButton.isFocused
                 }
 
                 Text {
                     anchors.centerIn: parent
-                    text: isFocused ? "" : (hasWindows ? "" : wsId.toString())
-                    font.family: isFocused || hasWindows ? Theme.fontFamily : BarStyle.fontFamily
-                    font.pixelSize: isFocused || hasWindows ? Theme.fontSizeSmall : Theme.fontSizeTiny
-                    font.bold: isFocused
-                    color: isFocused ? BarStyle.accentText : (hasWindows ? Theme.textPrimary : Theme.textDisabled)
+                    text: wsButton.wsId.toString()
+                    font.family: BarStyle.fontFamily
+                    font.pixelSize: 11
+                    font.weight: wsButton.isFocused ? Font.DemiBold : Font.Medium
+                    font.features: { "tnum": 1 }
+                    color: wsButton.isFocused ? Theme.textPrimary : (wsButton.hasWindows ? Theme.textSecondary : Theme.textDisabled)
 
                     Behavior on color {
                         ColorAnimation { duration: Theme.animDurationFast; easing.type: Theme.easingType }
@@ -132,7 +136,7 @@ Rectangle {
                     cursorShape: Qt.PointingHandCursor
 
                     onClicked: {
-                        root.changeWorkspace(wsId);
+                        root.changeWorkspace(wsButton.wsId);
                     }
 
                     onWheel: function(wheel) {

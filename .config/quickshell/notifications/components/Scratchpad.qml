@@ -79,8 +79,8 @@ ColumnLayout {
         Layout.minimumHeight: implicitHeight
         Layout.maximumHeight: implicitHeight
         radius: Theme.radiusMedium
-        color: NotificationStyle.surface
-        border.color: notesEdit.activeFocus ? NotificationStyle.activeBorder : NotificationStyle.border
+        color: Theme.fillSubtle
+        border.color: notesEdit.activeFocus ? Theme.withAlpha(Theme.accent, 0.45) : Theme.fillSubtleEdge
         border.width: 1
 
         Behavior on border.color { ColorAnimation { duration: Theme.animDurationFast } }
@@ -107,7 +107,7 @@ ColumnLayout {
                 focus: true
                 width: notesFlickable.width
                 height: Math.max(notesFlickable.height, contentHeight)
-                font.family: Theme.fontFamily
+                font.family: Theme.monoFontFamily
                 font.pixelSize: Theme.fontSizeTiny
                 color: Theme.textPrimary
                 selectionColor: NotificationStyle.accent
@@ -124,7 +124,7 @@ ColumnLayout {
                 Text {
                     anchors.fill: parent
                     visible: !notesEdit.text && !notesEdit.activeFocus
-                    font.family: Theme.fontFamily
+                    font.family: Theme.monoFontFamily
                     font.pixelSize: Theme.fontSizeTiny
                     color: Theme.textDisabled
                     text: "Noter rapidement quelque chose..."

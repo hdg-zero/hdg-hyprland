@@ -14,7 +14,6 @@ BarPillButton {
     icon: NotificationService.dnd ? "󰂛" : (NotificationService.unreadCount > 0 ? "󱅫" : "󰂚")
     iconColor: NotificationService.dnd ? BarStyle.warning : (NotificationService.unreadCount > 0 ? BarStyle.accentText : Theme.textSecondary)
     text: NotificationService.unreadCount > 0 ? NotificationService.unreadCount.toString() : ""
-    textColor: Theme.textPrimary
     customPaddingH: Theme.spacingSm
     customPaddingV: 1
 

@@ -8,14 +8,16 @@ Rectangle {
     property string icon: ""
     property string text: ""
     property string labelFontFamily: Theme.fontFamily
+    property int labelPixelSize: Theme.fontSizeSmall
+    property int iconPixelSize: Theme.fontSizeMedium
     property color hoverIconColor: Theme.accent
     property color idleBorderColor: "transparent"
-    property color hoverBorderColor: Theme.glassBorder
+    property color hoverBorderColor: "transparent"
     property color iconColor: active ? Theme.accent : Theme.textSecondary
     property color textColor: active ? Theme.textPrimary : Theme.textSecondary
     property color baseColor: "transparent"
-    property color hoverColor: Theme.cardBackgroundHover
-    property color activeColor: Theme.cardBackground
+    property color hoverColor: Theme.hover
+    property color activeColor: Theme.active
     property bool active: false
     property real customRadius: Theme.radiusPill
     property int customPaddingH: Theme.spacingSm
@@ -53,7 +55,7 @@ Rectangle {
     radius: customRadius
     color: mouseArea.pressed ? activeColor : (mouseArea.containsMouse ? hoverColor : baseColor)
     border.color: mouseArea.containsMouse ? hoverBorderColor : idleBorderColor
-    border.width: 1
+    border.width: border.color.a > 0 ? 1 : 0
 
     Behavior on color {
         ColorAnimation { duration: Theme.animDurationFast; easing.type: Theme.easingType }
@@ -71,8 +73,8 @@ Rectangle {
         Text {
             visible: root.icon !== ""
             text: root.icon
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSizeMedium
+            font.family: Theme.iconFontFamily
+            font.pixelSize: root.iconPixelSize
             color: mouseArea.containsMouse ? root.hoverIconColor : root.iconColor
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: Text.AlignHCenter
@@ -86,8 +88,9 @@ Rectangle {
             visible: root.text !== ""
             text: root.text
             font.family: root.labelFontFamily
-            font.pixelSize: Theme.fontSizeSmall
-            font.bold: root.active
+            font.pixelSize: root.labelPixelSize
+            font.weight: Font.Medium
+            font.features: { "tnum": 1 }
             color: mouseArea.containsMouse ? Theme.textPrimary : root.textColor
             verticalAlignment: Text.AlignVCenter
             Layout.fillWidth: root.widthPercent > 0 || root.customWidth > 0

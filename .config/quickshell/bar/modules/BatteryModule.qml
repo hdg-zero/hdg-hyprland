@@ -49,7 +49,7 @@ Item {
 
         iconColor: root.isCharging ? BarStyle.success : (root.isCritical ? BarStyle.destructive : (root.isWarning ? BarStyle.warning : BarStyle.accentText))
         text: root.rawPercentage + "%"
-        textColor: root.isCritical ? BarStyle.destructive : Theme.textPrimary
+        textColor: root.isCritical ? BarStyle.destructive : (isHovered ? Theme.textPrimary : Theme.textSecondary)
         customPaddingH: Theme.spacingSm
         customPaddingV: 1
 

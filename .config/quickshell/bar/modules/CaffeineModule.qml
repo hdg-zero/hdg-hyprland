@@ -15,7 +15,7 @@ BarPillButton {
     icon: CaffeineService.active ? "󰅶" : "󰾪"
     iconColor: CaffeineService.active ? BarStyle.accentText : Theme.textDisabled
     text: CaffeineService.active ? "ON" : ""
-    textColor: CaffeineService.active ? BarStyle.accentText : Theme.textPrimary
+    textColor: CaffeineService.active ? Theme.accent : Theme.textSecondary
     customPaddingH: Theme.spacingSm
     customPaddingV: 1
 

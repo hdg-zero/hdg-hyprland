@@ -87,26 +87,29 @@ PopupWindow {
     Rectangle {
         id: card
         anchors.fill: parent
+        // Plaque de verre : teinte glass sur le flou Hyprland (règle blur_popups de qs-bar).
         radius: PopupStyle.radius
-        border.width: 1
-        border.color: PopupStyle.border
-        gradient: Gradient {
-            GradientStop { position: 0; color: "#f516202a" }
-            GradientStop { position: 1; color: "#fa0b0f14" }
-        }
+        color: Theme.glass
         opacity: root.isOpen ? 1 : 0
-        scale: root.isOpen ? 1 : 0.98
+        scale: root.isOpen ? 1 : 0.96
         transformOrigin: Item.Top
         clip: true
+        // Ouverture 240 ms avec léger rebond, fermeture 140 ms sans rebond.
         Behavior on opacity {
             NumberAnimation {
                 id: opacityAnimation
-                duration: 150
-                easing.type: Easing.OutCubic
+                duration: root.isOpen ? Theme.animDurationSlow : Theme.animDurationFast
+                easing.type: Theme.easingType
                 onRunningChanged: { if (!running) root.finishClose(); }
             }
         }
-        Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+        Behavior on scale {
+            NumberAnimation {
+                duration: root.isOpen ? Theme.animDurationSlow : Theme.animDurationFast
+                easing.type: root.isOpen ? Theme.openEasingType : Theme.easingType
+                easing.overshoot: Theme.openOvershoot
+            }
+        }
         HoverHandler { id: cardHover }
         Flickable {
             id: scroller
@@ -124,5 +127,13 @@ PopupWindow {
                 height: Math.max(0, root.contentHeight - root.contentPadding * 2)
             }
         }
+        // Lumière interne et contour spéculaire, au-dessus du contenu.
+        Rectangle {
+            visible: !Theme.matte
+            x: card.radius; y: 1
+            width: Math.max(0, card.width - card.radius * 2); height: 1
+            color: Theme.sheen
+        }
+        GlassRim { anchors.fill: parent; radius: card.radius }
     }
 }

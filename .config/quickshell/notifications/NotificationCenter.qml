@@ -84,11 +84,12 @@ PanelWindow {
     // Rafraîchissement initial à l'ouverture : l'état audio/volume étant désormais réactif
     // en direct via Quickshell.Services.Pipewire, tout polling périodique est éliminé.
 
-    // Fond assombri dismissible au clic
+    // Voile dismissible au clic. Son opacité reste sous le seuil ignore_alpha de la règle
+    // de flou Hyprland : seul le panneau est flouté, pas tout l'écran.
     Rectangle {
         id: backdrop
         anchors.fill: parent
-        color: Qt.rgba(0.02, 0.03, 0.05, 0.50)
+        color: Theme.scrim
 
         MouseArea {
             anchors.fill: parent
@@ -106,14 +107,17 @@ PanelWindow {
         width: Math.min(Theme.notificationPanelWidth, Math.max(0, parent.width - Theme.spacingLg * 2))
         height: Math.min(panelCol.implicitHeight + Theme.spacingLg * 2,
             Math.max(0, parent.height - anchors.topMargin - Theme.spacingLg))
-        radius: 22
-        border.color: Qt.rgba(1, 1, 1, 0.09)
-        border.width: 1
-        gradient: Gradient {
-            GradientStop { position: 0; color: "#f516202a" }
-            GradientStop { position: 1; color: "#fa0b0f14" }
-        }
+        radius: Theme.radiusLarge
+        color: Theme.glass
         clip: true
+
+        // Ouverture : léger rebond (240 ms).
+        opacity: 0
+        scale: 0.97
+        transformOrigin: Item.Top
+        Component.onCompleted: { opacity = 1; scale = 1; }
+        Behavior on opacity { NumberAnimation { duration: Theme.animDurationSlow; easing.type: Theme.easingType } }
+        Behavior on scale { NumberAnimation { duration: Theme.animDurationSlow; easing.type: Theme.openEasingType; easing.overshoot: Theme.openOvershoot } }
 
         // Les clics dans les espaces de la carte ne ferment pas le panneau.
         MouseArea { anchors.fill: parent }
@@ -156,12 +160,6 @@ PanelWindow {
                     }
                     Item { Layout.fillWidth: true }
                     PanelIconButton {
-                        glyph: NotificationService.dnd ? "󰂛" : "󰂚"
-                        description: "Ne pas déranger"
-                        selected: NotificationService.dnd
-                        onClicked: NotificationService.toggleDnd()
-                    }
-                    PanelIconButton {
                         glyph: "󰃢"
                         description: "Effacer les notifications"
                         enabled: NotificationService.unreadCount > 0
@@ -171,6 +169,43 @@ PanelWindow {
                         glyph: "󰅖"
                         description: "Fermer"
                         onClicked: NotificationService.panelVisible = false
+                    }
+                }
+
+                // Ne pas déranger : une ligne avec interrupteur (radius-md, fill-subtle).
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: 44
+                    radius: Theme.radiusMedium
+                    color: Theme.fillSubtle
+                    border.width: 1
+                    border.color: Theme.fillSubtleEdge
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: Theme.spacingMd
+                        anchors.rightMargin: Theme.spacingSm + 2
+                        spacing: Theme.spacingSm + 2
+
+                        Text {
+                            text: NotificationService.dnd ? "󰂛" : "󰂚"
+                            font.family: Theme.iconFontFamily
+                            font.pixelSize: 16
+                            color: NotificationService.dnd ? Theme.accent : Theme.textSecondary
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: "Ne pas déranger"
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSizeSmall
+                            font.weight: Font.Medium
+                            color: Theme.textPrimary
+                        }
+                        GlassSwitch {
+                            checked: NotificationService.dnd
+                            Accessible.name: "Ne pas déranger"
+                            onToggled: NotificationService.toggleDnd()
+                        }
                     }
                 }
 
@@ -203,5 +238,13 @@ PanelWindow {
                 }
             }
         }
+
+        Rectangle {
+            visible: !Theme.matte
+            x: panelCard.radius; y: 1
+            width: Math.max(0, panelCard.width - panelCard.radius * 2); height: 1
+            color: Theme.sheen
+        }
+        GlassRim { anchors.fill: parent; radius: panelCard.radius }
     }
 }

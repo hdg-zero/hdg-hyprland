@@ -64,14 +64,16 @@ ColumnLayout {
             visible: NotificationService.unreadCount > 0
             implicitWidth: countLabel.implicitWidth + Theme.spacingMd
             implicitHeight: 18
-            radius: Theme.radiusSmall
-            color: NotificationStyle.activeSurface
+            // Badge : aplat accent, texte sombre.
+            radius: height / 2
+            color: Theme.accent
             Text {
                 id: countLabel
                 anchors.centerIn: parent
                 font.family: NotificationStyle.fontFamily
                 font.pixelSize: Theme.fontSizeMicro
-                color: NotificationStyle.accentText
+                font.weight: Font.DemiBold
+                color: Theme.accentInk
                 text: NotificationService.unreadCount.toString()
             }
         }
@@ -110,7 +112,9 @@ ColumnLayout {
                 width: groupList.width
                 implicitHeight: groupColumn.implicitHeight + Theme.spacingXs * 2
                 radius: Theme.radiusMedium
-                color: NotificationStyle.surface
+                color: Theme.fillSubtle
+                border.width: 1
+                border.color: Theme.fillSubtleEdge
 
                 ColumnLayout {
                     id: groupColumn
@@ -138,7 +142,7 @@ ColumnLayout {
                             background: Rectangle {
                                 radius: Theme.radiusSmall
                                 color: groupToggle.hovered ? NotificationStyle.hoverSurface : "transparent"
-                                border.width: groupToggle.activeFocus ? 1 : 0
+                                border.width: groupToggle.visualFocus ? 1 : 0
                                 border.color: NotificationStyle.accent
                             }
                             contentItem: RowLayout {
@@ -159,7 +163,7 @@ ColumnLayout {
                                     Text {
                                         anchors.centerIn: parent
                                         visible: !appIcon.visible
-                                        font.family: Theme.fontFamily
+                                        font.family: Theme.iconFontFamily
                                         font.pixelSize: Theme.fontSizeRegular
                                         color: NotificationStyle.accentText
                                         text: "󰂚"
@@ -181,7 +185,7 @@ ColumnLayout {
                                     text: groupCard.modelData.notifications.length.toString()
                                 }
                                 Text {
-                                    font.family: Theme.fontFamily
+                                    font.family: Theme.iconFontFamily
                                     font.pixelSize: Theme.fontSizeTiny
                                     color: Theme.textSecondary
                                     text: groupCard.expanded ? "󰅃" : "󰅀"
@@ -272,8 +276,8 @@ ColumnLayout {
                                         rightPadding: Theme.spacingSm
                                         Accessible.name: text
                                         background: Rectangle {
-                                            radius: Theme.radiusSmall
-                                            color: actionButton.hovered ? NotificationStyle.hoverSurface : NotificationStyle.activeSurface
+                                            radius: height / 2
+                                            color: actionButton.hovered ? NotificationStyle.hoverSurface : Theme.fillSubtle
                                             border.width: actionButton.activeFocus ? 1 : 0
                                             border.color: NotificationStyle.accent
                                         }

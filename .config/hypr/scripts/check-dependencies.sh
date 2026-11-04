@@ -68,6 +68,19 @@ else
   missing_required=$((missing_required + 1))
 fi
 
+# Polices du shell (design Verre noir) : Manrope pour l'interface, la Nerd Font pour les icônes.
+# Manrope n'est pas dans les dépôts officiels et le paquet AUR ttf-manrope est cassé (404) :
+#   curl -L -o ~/.local/share/fonts/manrope/Manrope.ttf \
+#     "https://github.com/google/fonts/raw/main/ofl/manrope/Manrope%5Bwght%5D.ttf" && fc-cache -f
+for font in "Manrope" "JetBrainsMono Nerd Font"; do
+  if fc-list ":family=$font" family 2>/dev/null | grep -q .; then
+    printf '  [OK]       %s\n' "police $font"
+  else
+    printf '  [MANQUANT] %s\n' "police $font"
+    missing_required=$((missing_required + 1))
+  fi
+done
+
 echo ""
 echo "-- Dépendances optionnelles --"
 

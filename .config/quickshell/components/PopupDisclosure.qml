@@ -20,11 +20,8 @@ ColumnLayout {
             PopupText { Layout.fillWidth: true; text: root.label; font.pixelSize: 11; color: Theme.textSecondary }
             PopupGlyph { text: root.expanded ? "󰅃" : "󰅀"; font.pixelSize: 12; color: Theme.textSecondary }
         }
-        background: Rectangle {
-            radius: 6
-            color: toggle.hovered ? PopupStyle.hoverSurface : "transparent"
-            border.width: toggle.activeFocus ? 1 : 0
-            border.color: PopupStyle.accent
+        background: Item {
+            SelectionLens { anchors.fill: parent; shown: toggle.hovered || toggle.visualFocus }
         }
     }
     ColumnLayout {

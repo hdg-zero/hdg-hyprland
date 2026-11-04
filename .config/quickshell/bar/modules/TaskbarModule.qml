@@ -15,7 +15,7 @@ Item {
 
     property real maximumWidth: Infinity
     implicitWidth: visible ? Math.min(maximumWidth, taskRow.implicitWidth) : 0
-    implicitHeight: 22
+    implicitHeight: BarStyle.pillHeight
 
     function revealFocused() {
         for (var i = 0; i < taskRow.children.length; i++) {
@@ -140,12 +140,13 @@ Item {
                     visible: appClass !== ""
 
                     implicitWidth: 26
-                    implicitHeight: 22
+                    implicitHeight: BarStyle.pillHeight
                     radius: BarStyle.radius
 
+                    // Fenêtre focalisée : module actif (`active`), survol : `hover`.
                     color: isFocused ? BarStyle.activeSurface : (taskMouse.containsMouse ? BarStyle.hoverSurface : "transparent")
-                    border.color: isFocused ? BarStyle.activeBorder : (taskMouse.containsMouse ? BarStyle.border : "transparent")
-                    border.width: 1
+                    border.color: "transparent"
+                    border.width: 0
 
                     Behavior on color {
                         ColorAnimation {
@@ -191,7 +192,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         visible: !appIcon.visible
-                        font.family: Theme.fontFamily
+                        font.family: Theme.iconFontFamily
                         font.pixelSize: Theme.fontSizeHeader
                         color: isFocused ? BarStyle.accentText : Theme.textPrimary
                         text: {

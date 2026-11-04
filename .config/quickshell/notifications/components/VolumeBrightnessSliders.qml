@@ -12,8 +12,10 @@ Rectangle {
 
     property var targetScreen: null
     implicitHeight: 84
-    radius: Theme.radiusLarge
-    color: NotificationStyle.surface
+    radius: Theme.radiusMedium
+    color: Theme.fillSubtle
+    border.width: 1
+    border.color: Theme.fillSubtleEdge
 
     // Suivi réactif natif PipeWire pour le volume
     PwObjectTracker {
@@ -72,7 +74,7 @@ Rectangle {
             width: control.availableWidth
             height: 5
             radius: 3
-            color: Qt.rgba(1, 1, 1, 0.07)
+            color: Theme.rim
             Rectangle {
                 width: control.visualPosition * parent.width
                 height: parent.height
@@ -104,7 +106,7 @@ Rectangle {
             Layout.fillWidth: true
             spacing: Theme.spacingSm
             Text {
-                font.family: Theme.fontFamily
+                font.family: Theme.iconFontFamily
                 font.pixelSize: Theme.fontSizeLarge
                 color: root.audioMuted ? Theme.destructive : Theme.textSecondary
                 text: root.audioMuted ? "󰝟" : "󰕾"
@@ -136,7 +138,7 @@ Rectangle {
             Layout.fillWidth: true
             spacing: Theme.spacingSm
             Text {
-                font.family: Theme.fontFamily
+                font.family: Theme.iconFontFamily
                 font.pixelSize: Theme.fontSizeLarge
                 color: Theme.textSecondary
                 text: "󰃠"

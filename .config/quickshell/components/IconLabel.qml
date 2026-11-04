@@ -20,7 +20,7 @@ RowLayout {
         id: iconText
         visible: root.icon !== ""
         text: root.icon
-        font.family: Theme.fontFamily
+        font.family: Theme.iconFontFamily
         font.pixelSize: root.iconSize
         color: root.iconColor
         verticalAlignment: Text.AlignVCenter
@@ -37,7 +37,7 @@ RowLayout {
         text: root.text
         font.family: Theme.fontFamily
         font.pixelSize: root.textSize
-        font.bold: root.textBold
+        font.weight: root.textBold ? Font.DemiBold : Font.Normal
         color: root.textColor
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight

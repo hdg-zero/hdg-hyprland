@@ -25,11 +25,20 @@ hl.config({
             render_power = 3,
             color = "rgba(1a1a1aee)",
         },
+        -- Verre noir : le flou ne sert qu'aux surfaces Quickshell (règles de calque plus bas),
+        -- toutes les fenêtres en sont exclues (règle « no-blur-windows »).
+        -- Le thème Noir mat du shell le coupe à chaud via hyprctl eval.
         blur = {
-            enabled = false,
-            size = 3,
-            passes = 1,
-            vibrancy = 0.1696,
+            enabled = true,
+            size = 8,
+            passes = 2,
+            noise = 0.01,
+            contrast = 0.9,
+            brightness = 0.85,
+            vibrancy = 0.18,
+            new_optimizations = true,
+            xray = false,
+            popups = false,
         },
     },
     animations = {
@@ -106,8 +115,21 @@ hl.window_rule({
     no_focus = true,
 })
 
+-- Flou réservé au shell : aucune fenêtre n'est floutée, même translucide (kitty compris).
+hl.window_rule({
+    name = "no-blur-windows",
+    match = { class = ".*" },
+    no_blur = true,
+})
+
+-- Surfaces Quickshell (barre qs-bar, lanceur qs-launcher, panneau qs-panel, toasts qs-toast).
+-- ignore_alpha 0.4 : le verre (52–62 % d'opacité) est flouté, mais pas les coins
+-- transparents ni le voile de 36 % derrière le panneau et le lanceur.
+-- blur_popups : les popups de la barre sont des popups Wayland, pas des calques.
 hl.layer_rule({
     name = "quickshell-blur",
     match = { namespace = "qs-.*" },
     blur = true,
+    blur_popups = true,
+    ignore_alpha = 0.4,
 })

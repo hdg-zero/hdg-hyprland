@@ -440,7 +440,8 @@ PanelWindow {
     Rectangle {
         id: backdrop
         anchors.fill: parent
-        color: Qt.rgba(0.02, 0.03, 0.05, 0.70)
+        // Voile léger : sous le seuil ignore_alpha du flou, seul le lanceur est flouté.
+        color: Theme.scrim
         opacity: root.animProgress
 
         MouseArea {
@@ -449,17 +450,25 @@ PanelWindow {
         }
     }
 
-    // Carte centrale Glassmorphic Obsidian Glass & Glacier Blue (33% largeur écran)
+    // Plaque de verre Verre noir (33 % de la largeur d'écran, radius-xl)
     Rectangle {
         id: dialogCard
         anchors.centerIn: parent
         width: Math.max(480, Math.round(Theme.relWidth(0.33, root.screen)))
         implicitHeight: dialogLayout.implicitHeight + Theme.spacingLg * 2
         radius: Theme.radiusXLarge
-        color: Qt.rgba(0.043, 0.059, 0.078, 0.85) // Obsidian Glass
-        border.color: Theme.glassBorder           // Glacier Blue border
-        border.width: 1
+        color: Theme.glass
         clip: true
+
+        // Lumière interne et contour spéculaire, au-dessus du contenu (z).
+        Rectangle {
+            z: 10
+            visible: !Theme.matte
+            x: dialogCard.radius; y: 1
+            width: Math.max(0, dialogCard.width - dialogCard.radius * 2); height: 1
+            color: Theme.sheen
+        }
+        GlassRim { z: 10; anchors.fill: parent; radius: dialogCard.radius }
 
         // Animation d'ouverture et fermeture style Apple (Spotlight / Springboard)
         scale: 0.92 + (0.08 * root.animProgress)
@@ -493,8 +502,8 @@ PanelWindow {
                 Layout.fillWidth: true
                 height: 46
                 radius: Theme.radiusMedium
-                color: Qt.rgba(1.0, 1.0, 1.0, 0.06)
-                border.color: searchInput.activeFocus ? Theme.accent : Qt.rgba(1.0, 1.0, 1.0, 0.12)
+                color: Theme.fillSubtle
+                border.color: searchInput.activeFocus ? Theme.withAlpha(Theme.accent, 0.45) : Theme.fillSubtleEdge
                 border.width: 1
 
                 Behavior on border.color { ColorAnimation { duration: Theme.animDurationFast } }
@@ -509,7 +518,7 @@ PanelWindow {
 
                     // Icône de recherche Glacier Blue (ou terminal si mode commande)
                     Text {
-                        font.family: Theme.fontFamily
+                        font.family: Theme.iconFontFamily
                         font.pixelSize: Theme.fontSizeMedium
                         color: Theme.accent
                         text: root.isCommandMode ? "󰆍" : "󰍉"
@@ -523,7 +532,7 @@ PanelWindow {
                         font.pixelSize: Theme.fontSizeMedium
                         color: Theme.textPrimary
                         selectionColor: Theme.accent
-                        selectedTextColor: Theme.backgroundSolid
+                        selectedTextColor: Theme.accentInk
                         selectByMouse: true
                         activeFocusOnPress: true
 
@@ -563,11 +572,11 @@ PanelWindow {
                         width: 22
                         height: 22
                         radius: width / 2
-                        color: clearSearchMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.20) : "transparent"
+                        color: clearSearchMouse.containsMouse ? Theme.active : "transparent"
 
                         Text {
                             anchors.centerIn: parent
-                            font.family: Theme.fontFamily
+                            font.family: Theme.iconFontFamily
                             font.pixelSize: Theme.fontSizeTiny
                             color: Theme.textSecondary
                             text: "󰅖"
@@ -596,8 +605,8 @@ PanelWindow {
                 Layout.fillWidth: true
                 implicitHeight: cmdCol.implicitHeight + Theme.spacingLg * 2
                 radius: Theme.radiusLarge
-                color: Qt.rgba(1.0, 1.0, 1.0, 0.04)
-                border.color: Theme.accent
+                color: Theme.fillSubtle
+                border.color: Theme.fillSubtleEdge
                 border.width: 1
 
                 ColumnLayout {
@@ -619,13 +628,13 @@ PanelWindow {
                             width: 36
                             height: 36
                             radius: Theme.radiusSmall
-                            color: Qt.rgba(0.365, 0.678, 0.886, 0.15)
+                            color: Theme.withAlpha(Theme.accent, 0.15)
                             border.color: Theme.accent
                             border.width: 1
 
                             Text {
                                 anchors.centerIn: parent
-                                font.family: Theme.fontFamily
+                                font.family: Theme.iconFontFamily
                                 font.pixelSize: Theme.fontSizeLarge
                                 color: Theme.accent
                                 text: "󰆍"
@@ -649,8 +658,8 @@ PanelWindow {
                             height: 24
                             implicitWidth: enterRow.implicitWidth + Theme.spacingSm * 2
                             radius: Theme.radiusSmall
-                            color: Qt.rgba(1, 1, 1, 0.08)
-                            border.color: Qt.rgba(1, 1, 1, 0.15)
+                            color: Theme.hover
+                            border.color: Theme.fillSubtleEdge
                             border.width: 1
 
                             RowLayout {
@@ -659,7 +668,7 @@ PanelWindow {
                                 spacing: 4
 
                                 Text {
-                                    font.family: Theme.fontFamily
+                                    font.family: Theme.iconFontFamily
                                     font.pixelSize: Theme.fontSizeSmall
                                     color: Theme.accent
                                     text: "󰌑"
@@ -681,8 +690,8 @@ PanelWindow {
                         Layout.fillWidth: true
                         implicitHeight: 44
                         radius: Theme.radiusSmall
-                        color: Qt.rgba(0.02, 0.03, 0.05, 0.90)
-                        border.color: (root.selectedIndexCmd === -1 || promptMouse.containsMouse) ? Theme.accent : Qt.rgba(1, 1, 1, 0.12)
+                        color: Theme.ground
+                        border.color: (root.selectedIndexCmd === -1 || promptMouse.containsMouse) ? Theme.withAlpha(Theme.accent, 0.55) : Theme.fillSubtleEdge
                         border.width: 1
 
                         Behavior on border.color { ColorAnimation { duration: Theme.animDurationFast } }
@@ -705,7 +714,7 @@ PanelWindow {
 
                             Text {
                                 Layout.fillWidth: true
-                                font.family: "Monospace"
+                                font.family: Theme.monoFontFamily
                                 font.pixelSize: Theme.fontSizeMedium
                                 color: root.commandString !== "" ? Theme.textPrimary : Theme.textDisabled
                                 text: root.commandString !== "" ? root.commandString : "echo \"Bonjour monde\""
@@ -738,7 +747,7 @@ PanelWindow {
                             spacing: Theme.spacingXs
 
                             Text {
-                                font.family: Theme.fontFamily
+                                font.family: Theme.iconFontFamily
                                 font.pixelSize: Theme.fontSizeSmall
                                 color: Theme.accent
                                 text: "󰋚"
@@ -763,17 +772,16 @@ PanelWindow {
 
                                 Layout.fillWidth: true
                                 height: 34
-                                radius: Theme.radiusSmall
-                                color: (root.selectedIndexCmd === index || itemMouse.containsMouse)
-                                    ? Qt.rgba(0.365, 0.678, 0.886, 0.18)
-                                    : Qt.rgba(1.0, 1.0, 1.0, 0.03)
-                                border.color: (root.selectedIndexCmd === index || itemMouse.containsMouse)
-                                    ? Theme.accent
-                                    : Qt.rgba(1.0, 1.0, 1.0, 0.08)
-                                border.width: 1
+                                radius: height / 2
+                                color: Theme.fillSubtle
+                                border.color: Theme.fillSubtleEdge
+                                border.width: (root.selectedIndexCmd === index || itemMouse.containsMouse) ? 0 : 1
 
-                                Behavior on color { ColorAnimation { duration: Theme.animDurationFast } }
-                                Behavior on border.color { ColorAnimation { duration: Theme.animDurationFast } }
+                                // Commande choisie : lentille de verre.
+                                SelectionLens {
+                                    anchors.fill: parent
+                                    shown: root.selectedIndexCmd === historyItem.index || itemMouse.containsMouse
+                                }
 
                                 RowLayout {
                                     anchors {
@@ -784,7 +792,7 @@ PanelWindow {
                                     spacing: Theme.spacingSm
 
                                     Text {
-                                        font.family: Theme.fontFamily
+                                        font.family: Theme.iconFontFamily
                                         font.pixelSize: Theme.fontSizeSmall
                                         color: (root.selectedIndexCmd === index || itemMouse.containsMouse) ? Theme.accent : Theme.textDisabled
                                         text: "󰘳"
@@ -792,7 +800,7 @@ PanelWindow {
 
                                     Text {
                                         Layout.fillWidth: true
-                                        font.family: "Monospace"
+                                        font.family: Theme.monoFontFamily
                                         font.pixelSize: Theme.fontSizeSmall
                                         color: (root.selectedIndexCmd === index || itemMouse.containsMouse) ? Theme.textPrimary : Theme.textSecondary
                                         text: modelData.command
@@ -803,7 +811,7 @@ PanelWindow {
                                         height: 18
                                         implicitWidth: countTxt.implicitWidth + 10
                                         radius: 9
-                                        color: Qt.rgba(1, 1, 1, 0.06)
+                                        color: Theme.hover
 
                                         Text {
                                             id: countTxt
@@ -847,7 +855,7 @@ PanelWindow {
 
                     Text {
                         Layout.alignment: Qt.AlignHCenter
-                        font.family: Theme.fontFamily
+                        font.family: Theme.iconFontFamily
                         font.pixelSize: Math.round(Theme.fontSizeTitle * 1.6)
                         color: Theme.textDisabled
                         text: "󰱵"
@@ -898,14 +906,18 @@ PanelWindow {
                                 margins: 6
                             }
                             radius: Theme.radiusLarge
-                            color: (appMouse.containsMouse || isSelected) ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
-                            border.color: isSelected ? Theme.accent : (appMouse.containsMouse ? Qt.rgba(1.0, 1.0, 1.0, 0.16) : "transparent")
-                            border.width: isSelected ? 2 : 1
-                            scale: (appMouse.containsMouse || isSelected) ? 1.05 : 1.0
+                            color: appMouse.containsMouse && !isSelected ? Theme.hover : "transparent"
+                            scale: (appMouse.containsMouse || isSelected) ? 1.04 : 1.0
 
-                            Behavior on scale { NumberAnimation { duration: Theme.animDurationFast; easing.type: Easing.OutCubic } }
+                            Behavior on scale { NumberAnimation { duration: Theme.animDurationSlow; easing.type: Theme.openEasingType; easing.overshoot: Theme.openOvershoot } }
                             Behavior on color { ColorAnimation { duration: Theme.animDurationFast } }
-                            Behavior on border.color { ColorAnimation { duration: Theme.animDurationFast } }
+
+                            // Résultat choisi : lentille de verre, jamais d'aplat gris.
+                            SelectionLens {
+                                anchors.fill: parent
+                                radius: Theme.radiusLarge
+                                shown: delegateRoot.isSelected
+                            }
 
                             ColumnLayout {
                                 anchors {
@@ -936,13 +948,13 @@ PanelWindow {
                                         anchors.fill: parent
                                         visible: parent.iconSrc === ""
                                         radius: Theme.radiusLarge
-                                        color: isSelected ? Qt.rgba(0.365, 0.678, 0.886, 0.22) : Qt.rgba(1, 1, 1, 0.08)
-                                        border.color: isSelected ? Theme.accent : Qt.rgba(1.0, 1.0, 1.0, 0.12)
+                                        color: isSelected ? Theme.withAlpha(Theme.accent, 0.18) : Theme.fillSubtle
+                                        border.color: isSelected ? Theme.withAlpha(Theme.accent, 0.45) : Theme.fillSubtleEdge
                                         border.width: 1
 
                                         Text {
                                             anchors.centerIn: parent
-                                            font.family: Theme.fontFamily
+                                            font.family: Theme.iconFontFamily
                                             font.pixelSize: Math.round(Theme.fontSizeTitle * 1.6)
                                             color: isSelected ? Theme.accent : Theme.textSecondary
                                             text: root.getFallbackIcon(delegateRoot.modelData)

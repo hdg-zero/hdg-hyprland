@@ -38,7 +38,9 @@ ModulePopup {
                     PopupGlyph { text: action.modelData.glyph; font.pixelSize: 17; color: action.index === 4 ? PopupStyle.destructive : Theme.textSecondary }
                     PopupText { Layout.fillWidth: true; text: action.modelData.label; font.pixelSize: 12; color: action.index === 4 ? PopupStyle.destructive : Theme.textPrimary }
                 }
-                background: Rectangle { radius: 8; color: action.hovered ? PopupStyle.hoverSurface : "transparent"; border.width: action.activeFocus ? 1 : 0; border.color: PopupStyle.accent }
+                background: Item {
+                    SelectionLens { anchors.fill: parent; shown: action.hovered || action.visualFocus; tint: action.index === 4 ? PopupStyle.destructive : Theme.accent }
+                }
             }
         }
     }

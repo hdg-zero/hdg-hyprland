@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import "../../theme"
 import "../"
+import "../../components"
 
 Button {
     id: root
@@ -22,7 +23,7 @@ Button {
 
     contentItem: Text {
         text: root.glyph
-        font.family: Theme.fontFamily
+        font.family: Theme.iconFontFamily
         font.pixelSize: root.glyphSize
         color: !root.enabled ? Theme.textDisabled
             : root.destructive ? Theme.destructive
@@ -32,15 +33,23 @@ Button {
         verticalAlignment: Text.AlignVCenter
     }
 
-    background: Rectangle {
-        radius: root.tile ? Theme.radiusLarge : Theme.radiusMedium
-        color: root.down || root.hovered ? NotificationStyle.hoverSurface
-            : root.selected ? NotificationStyle.activeSurface
-            : root.tile ? NotificationStyle.surface : "transparent"
-        border.width: 1
-        border.color: root.activeFocus ? NotificationStyle.accent
-            : root.selected ? NotificationStyle.activeBorder
-            : root.tile ? NotificationStyle.border : "transparent"
-        Behavior on color { ColorAnimation { duration: Theme.animDurationFast } }
+    // Tuile : élément secondaire (fill-subtle + trait), état actif en lentille.
+    // Bouton simple : capsule transparente, survol `hover`.
+    background: Item {
+        Rectangle {
+            anchors.fill: parent
+            radius: root.tile ? Theme.radiusMedium : height / 2
+            color: root.down || root.hovered ? Theme.hover
+                : root.tile ? Theme.fillSubtle : "transparent"
+            border.width: root.tile || root.visualFocus ? 1 : 0
+            border.color: root.visualFocus ? Theme.accent : Theme.fillSubtleEdge
+            Behavior on color { ColorAnimation { duration: Theme.animDurationFast } }
+        }
+        SelectionLens {
+            anchors.fill: parent
+            radius: root.tile ? Theme.radiusMedium : height / 2
+            shown: root.selected
+            tint: root.destructive ? Theme.danger : Theme.accent
+        }
     }
 }

@@ -17,7 +17,8 @@ Item {
         text: root.windowTitle
         textFormat: Text.PlainText
         font.family: BarStyle.fontFamily
-        font.pixelSize: Theme.fontSizeSmall
+        font.pixelSize: 12
+        font.weight: Font.Medium
         color: Theme.textSecondary
         elide: Text.ElideRight
         verticalAlignment: Text.AlignVCenter

@@ -25,6 +25,8 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
+    // Namespace qs-* : la règle de flou Hyprland « quickshell-blur » s'applique aux toasts.
+    WlrLayershell.namespace: "qs-toast"
     visible: NotificationService.activeToasts.length > 0
 
     Flickable {

@@ -62,8 +62,8 @@ ModulePopup {
             PopupText {
                 Layout.fillWidth: true
                 text: "Presse-papiers"
-                font.pixelSize: 13
-                font.bold: true
+                font.pixelSize: 15
+                font.weight: Font.DemiBold
             }
             PopupIconButton {
                 glyph: "󰩺"
@@ -95,9 +95,11 @@ ModulePopup {
 
                 Layout.fillWidth: true
                 implicitHeight: 28
-                radius: 8
-                color: entryMouse.containsMouse ? PopupStyle.hoverSurface : "transparent"
+                radius: height / 2
+                color: "transparent"
                 Accessible.name: preview
+
+                SelectionLens { anchors.fill: parent; shown: entryMouse.containsMouse }
 
                 RowLayout {
                     anchors.fill: parent
@@ -105,7 +107,7 @@ ModulePopup {
                     anchors.rightMargin: 7
                     spacing: Theme.spacingMd
 
-                    PopupText {
+                    PopupGlyph {
                         text: entryItem.isImage ? "󰋩" : "󰅍"
                         font.pixelSize: 13
                         opacity: 0.7
@@ -138,8 +140,8 @@ ModulePopup {
         PopupText {
             visible: root.entries.length > 0
             text: "Clic : recopier · clic milieu : supprimer"
-            font.pixelSize: 10
-            opacity: 0.5
+            font.pixelSize: 11
+            color: Theme.textDisabled
         }
     }
 }

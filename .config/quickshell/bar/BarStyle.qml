@@ -1,21 +1,23 @@
 pragma Singleton
 import QtQuick
 import "../theme"
-import "../notifications"
 
+// Alias de barre vers les tokens Verre noir (theme/Theme.qml).
 QtObject {
-    readonly property color background: "#f511171d"
-    readonly property color accent: NotificationStyle.accent
-    readonly property color accentText: NotificationStyle.accentText
-    readonly property color hoverSurface: NotificationStyle.hoverSurface
-    readonly property color activeSurface: NotificationStyle.activeSurface
-    readonly property color activeBorder: NotificationStyle.activeBorder
-    readonly property color border: "#15ffffff"
-    readonly property color warning: "#bd9b7e"
-    readonly property color destructive: "#c69292"
-    readonly property color success: "#91aa9c"
-    readonly property string fontFamily: NotificationStyle.fontFamily
-    readonly property int radius: 7
+    readonly property color background: Theme.bar
+    readonly property color accent: Theme.accent
+    readonly property color accentText: Theme.accent
+    readonly property color hoverSurface: Theme.hover
+    readonly property color activeSurface: Theme.active
+    readonly property color activeBorder: "transparent"
+    readonly property color border: Theme.rim
+    readonly property color warning: Theme.warning
+    readonly property color destructive: Theme.danger
+    readonly property color success: Theme.success
+    readonly property string fontFamily: Theme.fontFamily
+    readonly property int radius: Theme.radiusPill
+    readonly property int pillHeight: Theme.pillHeight
+    readonly property real fontSize: 12.5
     readonly property int taskSpacing: 6
     function metricWidth(width) { return Math.max(72, Math.round(width * Theme.moduleWidthPercentMetrics)); }
     function networkWidth(width) { return Math.max(90, Math.round(width * Theme.moduleWidthPercentNetwork)); }
