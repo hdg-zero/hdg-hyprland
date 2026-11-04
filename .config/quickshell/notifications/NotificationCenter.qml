@@ -51,6 +51,8 @@ PanelWindow {
     }
 
     property bool initialized: false
+    // Sélecteur de fond d'écran et de thème, replié par défaut.
+    property bool themeExpanded: false
     visible: NotificationService.panelVisible
 
     function refreshStatus() {
@@ -158,6 +160,12 @@ PanelWindow {
                             SessionService.shutdown();
                         }
                     }
+                    PanelIconButton {
+                        glyph: "󰸉"
+                        description: "Fond d'écran et thème"
+                        selected: root.themeExpanded
+                        onClicked: root.themeExpanded = !root.themeExpanded
+                    }
                     Item { Layout.fillWidth: true }
                     PanelIconButton {
                         glyph: "󰃢"
@@ -170,6 +178,11 @@ PanelWindow {
                         description: "Fermer"
                         onClicked: NotificationService.panelVisible = false
                     }
+                }
+
+                WallpaperPicker {
+                    Layout.fillWidth: true
+                    visible: root.themeExpanded
                 }
 
                 // Ne pas déranger : une ligne avec interrupteur (radius-md, fill-subtle).

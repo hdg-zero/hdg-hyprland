@@ -15,4 +15,3 @@ SystemTrayModule 1.0 SystemTrayModule.qml
 PowerButton 1.0 PowerButton.qml
 CaffeineModule 1.0 CaffeineModule.qml
 ClipboardModule 1.0 ClipboardModule.qml
-WallpaperModule 1.0 WallpaperModule.qml

@@ -68,8 +68,9 @@ Singleton {
     readonly property color success: successColor
 
     // --- Typographie ---------------------------------------------------------------------
-    // Manrope pour l'interface, la Nerd Font pour les glyphes et les chemins.
-    readonly property string fontFamily: "Manrope"
+    // Inter pour l'interface (essai du 2026-11-04, Manrope avant), la Nerd Font pour les
+    // glyphes et les chemins.
+    readonly property string fontFamily: "Inter"
     readonly property string iconFontFamily: "JetBrainsMono Nerd Font"
     readonly property string monoFontFamily: "JetBrainsMono Nerd Font"
     readonly property int fontSizeMicro: 11      // hint

@@ -30,7 +30,6 @@ Singleton {
         { group: "photos", name: "Désert", path: pictureDir + "/wd_red.jpg", accent: "#e8a08c" },
         { group: "photos", name: "Volcan", path: pictureDir + "/wd_red2.jpg", accent: "#f29a6e" },
         { group: "photos", name: "Graphite", path: pictureDir + "/w1.jpg", accent: "#a9b3bc" },
-        { group: "photos", name: "Noir pur", path: noirPath, accent: "#8297a6" },
         { group: "verre-noir", name: "Ardoise", path: designDir + "/vn-ardoise.jpg", accent: "#9fb6c6" },
         { group: "verre-noir", name: "Nébuleuse", path: designDir + "/vn-nebuleuse.jpg", accent: "#c2a8ff" },
         { group: "verre-noir", name: "Orbite", path: designDir + "/vn-orbite.jpg", accent: "#8fc4ff" },
@@ -38,7 +37,8 @@ Singleton {
         { group: "verre-noir", name: "Prisme", path: designDir + "/vn-prisme.jpg", accent: "#8fb8ff" },
         { group: "verre-noir", name: "Isométrie", path: designDir + "/vn-isometrie.jpg", accent: "#7fd2ff" },
         { group: "verre-noir", name: "Ondes", path: designDir + "/vn-ondes.jpg", accent: "#7fdcc6" },
-        { group: "verre-noir", name: "Aube", path: designDir + "/vn-aube.jpg", accent: "#f3c97a" }
+        { group: "verre-noir", name: "Aube", path: designDir + "/vn-aube.jpg", accent: "#f3c97a" },
+        { group: "verre-noir", name: "Noir pur", path: noirPath, accent: "#8297a6" }
     ]
 
     function wallpapersIn(group) {
