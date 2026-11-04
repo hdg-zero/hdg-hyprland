@@ -19,8 +19,8 @@ Singleton {
     // Fonds connus. Un fichier ajouté plus tard au dossier n'apparaît qu'une fois listé ici :
     // l'accent est un choix de design, pas une extraction automatique.
     // group « photos » : tes images ; group « verre-noir » : les fonds de la maquette
-    // (exportés en 3840 × 2160 dans picture/verre-noir/).
-    readonly property string designDir: pictureDir + "/verre-noir"
+    // (exportés en 3840 × 2160, préfixe vn-, dans le même dossier picture/).
+    readonly property string designDir: pictureDir
     readonly property var wallpapers: [
         { group: "photos", name: "Nuit", path: pictureDir + "/wd_4.jpg", accent: "#8fc9c9" },
         { group: "photos", name: "Lac", path: pictureDir + "/wd_blue.jpg", accent: "#7fc8e0" },

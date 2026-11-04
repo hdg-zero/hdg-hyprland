@@ -39,7 +39,7 @@ Un `hyprctl reload` remet le flou ; le shell le recoupe au prochain changement d
 
 ## Fonds d'écran
 
-La liste et l'accent de chaque fond sont dans `WallpaperService.wallpapers` : tes images de `picture/`, puis les huit fonds de la maquette dans `picture/verre-noir/` (Noir pur n'apparaît qu'une fois). Le changement passe par l'IPC de hyprpaper (`hyprctl hyprpaper wallpaper ', <chemin>, cover'`, puis un appel par écran). Le choix, l'option Thème assorti et Noir mat sont enregistrés dans `~/.local/state/quickshell/by-shell/<id>/appearance.json` et réappliqués au démarrage ; `hyprpaper.conf` garde `wd_4.jpg` comme fond de départ.
+La liste et l'accent de chaque fond sont dans `WallpaperService.wallpapers` : tes images de `picture/`, puis les huit fonds de la maquette, dans le même dossier `picture/` (préfixe `vn-`) (Noir pur n'apparaît qu'une fois). Le changement passe par l'IPC de hyprpaper (`hyprctl hyprpaper wallpaper ', <chemin>, cover'`, puis un appel par écran). Le choix, l'option Thème assorti et Noir mat sont enregistrés dans `~/.local/state/quickshell/by-shell/<id>/appearance.json` et réappliqués au démarrage ; `hyprpaper.conf` garde `wd_4.jpg` comme fond de départ.
 
 ## Installation
 
