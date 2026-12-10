@@ -51,7 +51,7 @@ ModulePopup {
         spacing: Theme.spacingSm
         RowLayout {
             Layout.fillWidth: true
-            Image { id: appIcon; Layout.preferredWidth: 20; Layout.preferredHeight: 20; source: root.iconSource; asynchronous: true; sourceSize: Qt.size(20, 20); fillMode: Image.PreserveAspectFit; visible: status === Image.Ready }
+            IconImage { id: appIcon; Layout.preferredWidth: 20; Layout.preferredHeight: 20; implicitSize: 20; asynchronous: true; source: root.iconSource; visible: root.iconSource !== "" && status === Image.Ready }
             PopupGlyph { visible: !appIcon.visible; text: "󰣆" }
             PopupText { Layout.fillWidth: true; text: root.appName; font.pixelSize: 12; color: Theme.textSecondary }
             PopupText { visible: root.workspaceName !== ""; text: "WS " + root.workspaceName; font.pixelSize: 10; color: Theme.textSecondary }

@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 
 // Fond d'écran et apparence du shell.
 //  - Liste des fonds de ~/.config/hypr/picture, chacun avec son accent (fixé à la main).
@@ -78,6 +79,17 @@ Singleton {
     function syncBlur() {
         Quickshell.execDetached(["hyprctl", "eval",
             "hl.config({ decoration = { blur = { enabled = " + (settings.matte ? "false" : "true") + " } } })"]);
+    }
+
+    // Un hyprctl reload recharge hyprland.lua (qui réactive le flou) : on recoupe
+    // immédiatement le flou si le thème Noir mat est actif.
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event && event.name === "configreloaded" && settings.matte) {
+                root.syncBlur();
+            }
+        }
     }
 
     // Un appel par écran, plus le fond de secours (écrans branchés plus tard).

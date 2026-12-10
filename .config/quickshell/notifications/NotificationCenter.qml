@@ -53,7 +53,15 @@ PanelWindow {
     property bool initialized: false
     // Sélecteur de fond d'écran et de thème, replié par défaut.
     property bool themeExpanded: false
+    property bool shutdownArmed: false
     visible: NotificationService.panelVisible
+
+    Timer {
+        id: shutdownArmTimer
+        interval: 3000
+        repeat: false
+        onTriggered: root.shutdownArmed = false
+    }
 
     function refreshStatus() {
         quickSettings.refresh();
@@ -67,6 +75,8 @@ PanelWindow {
             scratchpad.loadNotes();
             Qt.callLater(scratchpad.focusEditor);
         } else {
+            root.shutdownArmed = false;
+            shutdownArmTimer.stop();
             NotificationService.flushNotes();
         }
     }
@@ -154,8 +164,17 @@ PanelWindow {
                     }
                     PanelIconButton {
                         glyph: "⏻"
-                        description: "Éteindre"
+                        description: root.shutdownArmed ? "Cliquer à nouveau pour éteindre" : "Éteindre"
+                        selected: root.shutdownArmed
+                        destructive: root.shutdownArmed
                         onClicked: {
+                            if (!root.shutdownArmed) {
+                                root.shutdownArmed = true;
+                                shutdownArmTimer.restart();
+                                return;
+                            }
+                            root.shutdownArmed = false;
+                            shutdownArmTimer.stop();
                             NotificationService.panelVisible = false;
                             SessionService.shutdown();
                         }

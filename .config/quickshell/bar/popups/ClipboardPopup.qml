@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
@@ -80,8 +81,17 @@ ModulePopup {
             opacity: 0.6
         }
 
-        Repeater {
+        ListView {
+            id: historyList
+            reuseItems: true
+            visible: root.entries.length > 0
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.min(360, root.entries.length * 30)
             model: root.entries
+            spacing: 2
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
             delegate: Rectangle {
                 id: entryItem
@@ -93,8 +103,8 @@ ModulePopup {
                 }
                 readonly property bool isImage: preview.indexOf("[[ binary data") === 0
 
-                Layout.fillWidth: true
-                implicitHeight: 28
+                width: historyList.width
+                height: 28
                 radius: height / 2
                 color: "transparent"
                 Accessible.name: preview

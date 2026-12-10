@@ -183,6 +183,8 @@ Singleton {
     // Maintenu dans le singleton pour survivre à la destruction/recréation du Loader
     // dans shell.qml et garantir une écriture atomique sur disque même lors d'une fermeture rapide.
     property string scratchpadText: ""
+    property bool scratchpadLoaded: false
+    property bool scratchpadDirty: false
 
     Process {
         id: ensureStateDir
@@ -193,11 +195,13 @@ Singleton {
     FileView {
         id: scratchpadFile
         path: Quickshell.statePath("scratchpad.txt")
-        blockLoading: true
+        preload: true
+        blockLoading: false
         printErrors: false
 
         onLoaded: root.loadNotesFromDisk()
         onFileChanged: root.loadNotesFromDisk()
+        onLoadFailed: root.scratchpadLoaded = true
     }
 
     Timer {
@@ -205,28 +209,40 @@ Singleton {
         interval: 300
         repeat: false
         onTriggered: {
+            if (!root.scratchpadLoaded) return;
             scratchpadFile.setText(root.scratchpadText);
+            root.scratchpadDirty = false;
         }
     }
 
     function loadNotesFromDisk() {
+        root.scratchpadLoaded = true;
         var content = scratchpadFile.text();
-        if (content !== undefined && content !== null) {
+        if (!root.scratchpadDirty && content !== undefined && content !== null) {
             root.scratchpadText = content;
         }
     }
 
     function updateNotes(text) {
+        if (!root.scratchpadLoaded) return;
+        root.scratchpadDirty = true;
         root.scratchpadText = text;
         saveNotesTimer.restart();
     }
 
     function flushNotes(text) {
-        if (text !== undefined && text !== null) {
+        if (!root.scratchpadLoaded) {
+            return;
+        }
+        if (text !== undefined && text !== null && text !== root.scratchpadText) {
             root.scratchpadText = text;
+            root.scratchpadDirty = true;
         }
         saveNotesTimer.stop();
-        scratchpadFile.setText(root.scratchpadText);
+        if (root.scratchpadDirty) {
+            scratchpadFile.setText(root.scratchpadText);
+            root.scratchpadDirty = false;
+        }
     }
 
     onPanelVisibleChanged: {

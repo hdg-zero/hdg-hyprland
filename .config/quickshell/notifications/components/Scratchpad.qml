@@ -10,6 +10,7 @@ ColumnLayout {
 
     property var targetScreen: null
     property bool isHydrating: false
+    property bool userEdited: false
     spacing: Theme.spacingSm
 
     // Synchronisation avec le singleton NotificationService (préservé en mémoire lors
@@ -18,6 +19,9 @@ ColumnLayout {
         if (notesEdit.text !== NotificationService.scratchpadText) {
             root.isHydrating = true;
             notesEdit.text = NotificationService.scratchpadText;
+            if (notesEdit.activeFocus) {
+                notesEdit.cursorPosition = notesEdit.text.length;
+            }
             root.isHydrating = false;
         }
     }
@@ -35,8 +39,16 @@ ColumnLayout {
         Qt.callLater(focusEditor);
     }
 
+    Connections {
+        target: NotificationService
+        function onScratchpadTextChanged() {
+            if (!root.userEdited) root.loadNotes();
+        }
+    }
+
     Component.onDestruction: {
-        NotificationService.flushNotes(notesEdit.text);
+        if (root.userEdited) NotificationService.flushNotes(notesEdit.text);
+        else NotificationService.flushNotes();
     }
 
     RowLayout {
@@ -62,8 +74,11 @@ ColumnLayout {
             implicitHeight: 28
             glyph: "󰃢"
             description: "Effacer les notes"
+            enabled: NotificationService.scratchpadLoaded
             onClicked: {
+                root.userEdited = true;
                 notesEdit.text = "";
+                NotificationService.updateNotes("");
                 NotificationService.flushNotes("");
                 root.focusEditor();
             }
@@ -105,6 +120,7 @@ ColumnLayout {
             TextEdit {
                 id: notesEdit
                 focus: true
+                readOnly: !NotificationService.scratchpadLoaded
                 width: notesFlickable.width
                 height: Math.max(notesFlickable.height, contentHeight)
                 font.family: Theme.monoFontFamily
@@ -132,6 +148,7 @@ ColumnLayout {
 
                 onTextChanged: {
                     if (!root.isHydrating && notesEdit.text !== NotificationService.scratchpadText) {
+                        root.userEdited = true;
                         NotificationService.updateNotes(notesEdit.text);
                     }
                 }

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
+import Quickshell.Widgets
 import "../../theme"
 import "../"
 import "../NotificationGroups.js" as Groups
@@ -150,15 +151,14 @@ ColumnLayout {
                                 Item {
                                     implicitWidth: 20
                                     implicitHeight: 20
-                                    Image {
+                                    IconImage {
                                         id: appIcon
                                         anchors.fill: parent
+                                        implicitSize: 20
                                         asynchronous: true
-                                        sourceSize: Qt.size(20, 20)
-                                        fillMode: Image.PreserveAspectFit
                                         source: groupCard.modelData.appIcon
                                             ? Quickshell.iconPath(groupCard.modelData.appIcon, true) || groupCard.modelData.appIcon : ""
-                                        visible: status === Image.Ready
+                                        visible: source.toString() !== "" && status === Image.Ready
                                     }
                                     Text {
                                         anchors.centerIn: parent

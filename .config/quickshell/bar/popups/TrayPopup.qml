@@ -54,6 +54,7 @@ ModulePopup {
                         Layout.preferredWidth: 18
                         Layout.preferredHeight: 18
                         implicitSize: 18
+                        asynchronous: true
                         source: (trayItem.item && trayItem.item.icon) ? (Quickshell.iconPath(trayItem.item.icon, true) || trayItem.item.icon) : ""
                         visible: source !== ""
                     }

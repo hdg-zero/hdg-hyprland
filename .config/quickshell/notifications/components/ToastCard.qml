@@ -54,6 +54,7 @@ Rectangle {
                 id: appIcon
                 Layout.preferredWidth: 20
                 Layout.preferredHeight: 20
+                asynchronous: true
                 source: !root.notif ? "" : root.notif.appIcon
                     ? Quickshell.iconPath(root.notif.appIcon, true) || root.notif.appIcon : root.notif.image || ""
                 visible: source.toString() !== "" && status === Image.Ready

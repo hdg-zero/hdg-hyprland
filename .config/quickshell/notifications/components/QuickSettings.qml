@@ -40,6 +40,13 @@ ColumnLayout {
         onExited: { root.btEnabled = (btOut.text.trim() === "true"); }
     }
 
+    Process {
+        id: toggleBt
+        property string targetState: "on"
+        command: ["bluetoothctl", "power", targetState]
+        onExited: root.refresh()
+    }
+
     function refresh() {
         if (!getBtStatus.running) getBtStatus.running = true;
     }
@@ -67,10 +74,11 @@ ColumnLayout {
             glyph: root.btEnabled ? "󰂯" : "󰂲"
             description: "Bluetooth"
             selected: root.btEnabled
+            enabled: !toggleBt.running
             onClicked: {
-                Quickshell.execDetached(["bluetoothctl", "power", root.btEnabled ? "off" : "on"]);
-                root.btEnabled = !root.btEnabled;
-                if (!getBtStatus.running) getBtStatus.running = true;
+                if (toggleBt.running) return;
+                toggleBt.targetState = root.btEnabled ? "off" : "on";
+                toggleBt.running = true;
             }
         }
 
