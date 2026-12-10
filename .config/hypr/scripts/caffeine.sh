@@ -5,14 +5,9 @@
 
 set -euo pipefail
 
-STATE_FILE="${XDG_RUNTIME_DIR:-/tmp}/caffeine.state"
-
-get_status() {
-  if [ -f "$STATE_FILE" ] && [ "$(cat "$STATE_FILE")" = "enabled" ]; then
-    return 0
-  fi
-  return 1
-}
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp}"
+STATE_FILE="$RUNTIME_DIR/caffeine.state"
+PID_FILE="$RUNTIME_DIR/caffeine.pid"
 
 qs_call() {
   local method="$1"
@@ -25,14 +20,50 @@ qs_call() {
   fi
 }
 
+stop_inhibitor() {
+  if [ -f "$PID_FILE" ]; then
+    local pid
+    pid="$(cat "$PID_FILE" 2>/dev/null || true)"
+    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+      kill "$pid" 2>/dev/null || true
+    fi
+    rm -f "$PID_FILE"
+  fi
+}
+
+get_status() {
+  if pidof quickshell >/dev/null 2>&1; then
+    local qs_status
+    if qs_status="$(qs_call "status" 2>/dev/null)"; then
+      [ "$qs_status" = "enabled" ]
+      return $?
+    fi
+  fi
+
+  if [ -f "$STATE_FILE" ] && [ "$(cat "$STATE_FILE" 2>/dev/null || true)" = "enabled" ]; then
+    if [ -f "$PID_FILE" ]; then
+      local pid
+      pid="$(cat "$PID_FILE" 2>/dev/null || true)"
+      [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null
+      return $?
+    fi
+    return 0
+  fi
+  return 1
+}
+
 enable_caffeine() {
   if pidof quickshell >/dev/null 2>&1 && qs_call "enable"; then
     return 0
   fi
 
-  mkdir -p "$(dirname "$STATE_FILE")"
+  mkdir -p "$RUNTIME_DIR"
+  stop_inhibitor
+  if command -v systemd-inhibit >/dev/null 2>&1; then
+    systemd-inhibit --what=idle --who="Caffeine" --why="Mode Caféine" --mode=block sleep infinity >/dev/null 2>&1 &
+    printf '%s' "$!" > "$PID_FILE"
+  fi
   printf '%s' "enabled" > "$STATE_FILE"
-  killall -STOP hypridle 2>/dev/null || true
 
   if command -v brightnessctl >/dev/null 2>&1; then
     brightnessctl -r >/dev/null 2>&1 || true
@@ -52,9 +83,9 @@ disable_caffeine() {
     return 0
   fi
 
-  mkdir -p "$(dirname "$STATE_FILE")"
+  mkdir -p "$RUNTIME_DIR"
+  stop_inhibitor
   printf '%s' "disabled" > "$STATE_FILE"
-  killall -CONT hypridle 2>/dev/null || true
 
   if command -v notify-send >/dev/null 2>&1; then
     notify-send -a "Caffeine" -u normal "☕ Mode Caféine désactivé" "Gestion normale de l'inactivité rétablie." >/dev/null 2>&1 || true

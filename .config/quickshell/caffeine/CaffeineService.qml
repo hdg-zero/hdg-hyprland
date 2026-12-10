@@ -9,6 +9,15 @@ Singleton {
 
     property bool active: false
 
+    // Inhibiteur systemd natif actif en parallèle de l'IdleInhibitor Wayland :
+    // garantit le maintien de l'écran allumé même lorsqu'une fenêtre plein écran
+    // masque la barre (surface Wayland non visible).
+    Process {
+        id: systemdInhibitor
+        command: ["systemd-inhibit", "--what=idle", "--who=Caffeine", "--why=Mode Caféine", "--mode=block", "sleep", "infinity"]
+        running: root.active
+    }
+
     function toggle(): void {
         setActive(!root.active);
     }
@@ -27,9 +36,42 @@ Singleton {
         syncState();
     }
 
-    function syncState(): void {
+    Process {
+        id: syncInitialState
+        command: ["sh", "-c",
+            "d=\"${XDG_RUNTIME_DIR:-/tmp}\"; mkdir -p \"$d\"; "
+            + "state=$(cat \"$d/caffeine.state\" 2>/dev/null || true); "
+            + "pid=$(cat \"$d/caffeine.pid\" 2>/dev/null || true); "
+            + "if [ \"$state\" = \"enabled\" ] && [ -n \"$pid\" ] && kill -0 \"$pid\" 2>/dev/null; then "
+            + "kill \"$pid\" 2>/dev/null || true; rm -f \"$d/caffeine.pid\"; echo takeover; "
+            + "else rm -f \"$d/caffeine.pid\"; printf '%s' disabled > \"$d/caffeine.state\"; echo disabled; fi"]
+        stdout: StdioCollector { id: initialStateOut }
+        onExited: {
+            if (initialStateOut.text.trim() === "takeover") {
+                root.active = true;
+            }
+        }
+    }
+
+    Component.onCompleted: syncInitialState.running = true
+
+    function writeStateFile(): void {
         var stateStr = root.active ? "enabled" : "disabled";
-        Quickshell.execDetached(["sh", "-c", "mkdir -p \"${XDG_RUNTIME_DIR:-/tmp}\" && printf '%s' " + stateStr + " > \"${XDG_RUNTIME_DIR:-/tmp}/caffeine.state\""]);
+        if (root.active) {
+            Quickshell.execDetached(["sh", "-c",
+                "d=\"${XDG_RUNTIME_DIR:-/tmp}\"; mkdir -p \"$d\" && printf '%s' \"$1\" > \"$d/caffeine.state\"",
+                "--", stateStr]);
+        } else {
+            Quickshell.execDetached(["sh", "-c",
+                "d=\"${XDG_RUNTIME_DIR:-/tmp}\"; mkdir -p \"$d\" && printf '%s' \"$1\" > \"$d/caffeine.state\"; "
+                + "if [ -f \"$d/caffeine.pid\" ]; then p=$(cat \"$d/caffeine.pid\" 2>/dev/null || true); "
+                + "[ -n \"$p\" ] && kill \"$p\" 2>/dev/null || true; rm -f \"$d/caffeine.pid\"; fi",
+                "--", stateStr]);
+        }
+    }
+
+    function syncState(): void {
+        writeStateFile();
 
         if (root.active) {
             // Rétablissement de l'affichage si l'écran était atténué ou éteint via socket IPC direct
