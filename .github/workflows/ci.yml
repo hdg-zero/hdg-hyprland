@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install ShellCheck and Lua
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends shellcheck lua5.4
+
+      - name: Lint shell scripts
+        run: shellcheck .config/hypr/scripts/*.sh
+
+      - name: Check bash syntax
+        run: bash -n .bashrc .config/hypr/scripts/*.sh
+
+      - name: Run JavaScript tests
+        run: node --test tests/*.test.cjs
+
+      - name: Check Lua syntax
+        run: |
+          for f in .config/hypr/*.lua .config/hypr/profiles/*.lua; do
+            luac5.4 -p "$f"
+          done

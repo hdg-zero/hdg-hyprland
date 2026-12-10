@@ -24,3 +24,6 @@ credentials
 
 # Idées locales à explorer
 /roadmap.md
+
+# Git worktrees locaux
+.worktrees/
