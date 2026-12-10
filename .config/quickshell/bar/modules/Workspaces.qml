@@ -17,19 +17,10 @@ Rectangle {
     border.color: Theme.matte ? Theme.rim : "transparent"
     border.width: Theme.matte ? 1 : 0
 
-    // Changement d'espace de travail résilient : activation d'objet Quickshell native
-    // et dispatch Hyprland direct par socket IPC (zéro fork de sous-processus).
-    // Doc officielle Quickshell v0.3.1 (https://quickshell.org/docs/v0.3.1/types/Quickshell.Hyprland/Hyprland/#dispatch) :
-    // Hyprland.dispatch() communique directement via le socket IPC sans fork de processus externe.
+    // Changement d'espace de travail via dispatch Hyprland direct par socket IPC (zéro fork).
     function changeWorkspace(target) {
         var str = target.toString();
-        if (typeof target === "number") {
-            var ws = Hyprland.workspaces ? Hyprland.workspaces.values.find(function(w) { return w.id === target; }) : null;
-            if (ws && typeof ws.activate === "function") {
-                ws.activate();
-            }
-        }
-        // Hyprland 0.56 (config Lua) : `dispatch` attend une expression Lua, plus l'ancienne syntaxe.
+        // Hyprland 0.56+ (config Lua) : dispatch unique au format Lua via socket IPC.
         Hyprland.dispatch("hl.dsp.focus({ workspace = " + (typeof target === "number" ? str : JSON.stringify(str)) + " })");
     }
 
