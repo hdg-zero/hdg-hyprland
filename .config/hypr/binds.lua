@@ -1,14 +1,14 @@
 return function(programs)
     local main_mod = "SUPER"
 
-    hl.bind(main_mod .. " + Q", hl.dsp.exec_cmd(programs.terminal), { description = "Ouvrir le terminal" })
+    hl.bind(main_mod .. " + Q", hl.dsp.exec_cmd("uwsm app -- " .. programs.terminal), { description = "Ouvrir le terminal" })
     hl.bind(main_mod .. " + C", hl.dsp.window.close(), { description = "Fermer la fenêtre active" })
-    hl.bind(main_mod .. " + E", hl.dsp.exec_cmd(programs.file_manager), { description = "Ouvrir le gestionnaire de fichiers" })
+    hl.bind(main_mod .. " + E", hl.dsp.exec_cmd("uwsm app -- " .. programs.file_manager), { description = "Ouvrir le gestionnaire de fichiers" })
     hl.bind(main_mod .. " + V", hl.dsp.window.float({ action = "toggle" }), { description = "Basculer la fenêtre en flottant" })
     hl.bind(main_mod .. " + SPACE", hl.dsp.exec_cmd(programs.menu), { description = "Ouvrir le lanceur d'applications" })
     hl.bind(main_mod .. " + P", hl.dsp.window.pseudo(), { description = "Basculer le pseudo-tiling" })
-    hl.bind(main_mod .. " + B", hl.dsp.exec_cmd("bitwarden-desktop"), { description = "Ouvrir Bitwarden" })
-    hl.bind(main_mod .. " + R", hl.dsp.exec_cmd("command -v mullvad-gui >/dev/null 2>&1 && mullvad-gui || notify-send -a Hyprland 'Dépendance manquante' 'mullvad-gui est introuvable'"), { description = "Ouvrir Mullvad" })
+    hl.bind(main_mod .. " + B", hl.dsp.exec_cmd("command -v bitwarden-desktop >/dev/null 2>&1 && uwsm app -- bitwarden-desktop || notify-send -a Hyprland 'Dépendance manquante' 'bitwarden-desktop est introuvable'"), { description = "Ouvrir Bitwarden" })
+    hl.bind(main_mod .. " + R", hl.dsp.exec_cmd("command -v mullvad-vpn >/dev/null 2>&1 && uwsm app -- mullvad-vpn || notify-send -a Hyprland 'Dépendance manquante' 'mullvad-vpn est introuvable'"), { description = "Ouvrir Mullvad" })
 
     hl.bind(main_mod .. " + left", hl.dsp.focus({ direction = "left" }), { description = "Focus fenêtre gauche" })
     hl.bind(main_mod .. " + right", hl.dsp.focus({ direction = "right" }), { description = "Focus fenêtre droite" })
@@ -24,8 +24,8 @@ return function(programs)
         { key = "quotedbl", workspace = 3 },
         { key = "apostrophe", workspace = 4 },
         { key = "parenleft", workspace = 5 },
-        { key = "egrave", workspace = 6 },
-        { key = "minus", workspace = 7 },
+        { key = "minus", workspace = 6 },
+        { key = "egrave", workspace = 7 },
         { key = "underscore", workspace = 8 },
         { key = "ccedilla", workspace = 9 },
         { key = "agrave", workspace = 10 },
@@ -45,8 +45,8 @@ return function(programs)
         description = "Déplacer la fenêtre au scratchpad",
     })
 
-    hl.bind(main_mod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), { description = "Workspace précédent via molette" })
-    hl.bind(main_mod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }), { description = "Workspace suivant via molette" })
+    hl.bind(main_mod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), { description = "Workspace suivant via molette" })
+    hl.bind(main_mod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }), { description = "Workspace précédent via molette" })
 
     hl.bind(main_mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Déplacer une fenêtre à la souris" })
     hl.bind(main_mod .. " + Control_L", hl.dsp.window.drag(), { mouse = true, description = "Déplacer une fenêtre au touchpad" })
@@ -96,13 +96,13 @@ return function(programs)
 
     local SCREENSHOT_DIR = "$HOME/Pictures/Screenshots"
 
-    hl.bind(main_mod .. " + i", hl.dsp.exec_cmd('mkdir -p "' .. SCREENSHOT_DIR .. '" && hyprshot -m output -o "' .. SCREENSHOT_DIR .. '"'), {
+    hl.bind(main_mod .. " + i", hl.dsp.exec_cmd('mkdir -p "' .. SCREENSHOT_DIR .. '" && uwsm app -- hyprshot -m output -o "' .. SCREENSHOT_DIR .. '"'), {
         description = "Capture écran de la sortie",
     })
-    hl.bind(main_mod .. " + y", hl.dsp.exec_cmd('mkdir -p "' .. SCREENSHOT_DIR .. '" && hyprshot -m window -o "' .. SCREENSHOT_DIR .. '"'), {
+    hl.bind(main_mod .. " + y", hl.dsp.exec_cmd('mkdir -p "' .. SCREENSHOT_DIR .. '" && uwsm app -- hyprshot -m window -o "' .. SCREENSHOT_DIR .. '"'), {
         description = "Capture écran de la fenêtre",
     })
-    hl.bind(main_mod .. " + u", hl.dsp.exec_cmd('mkdir -p "' .. SCREENSHOT_DIR .. '" && hyprshot -m region -o "' .. SCREENSHOT_DIR .. '"'), {
+    hl.bind(main_mod .. " + u", hl.dsp.exec_cmd('mkdir -p "' .. SCREENSHOT_DIR .. '" && uwsm app -- hyprshot -m region -o "' .. SCREENSHOT_DIR .. '"'), {
         description = "Capture écran d'une région",
     })
 
@@ -117,6 +117,50 @@ return function(programs)
 
     hl.bind(main_mod .. " + SHIFT + C", hl.dsp.exec_cmd(programs.caffeine), {
         description = "Basculer le mode caféine (anti-sommeil)",
+    })
+
+    -- Gestes touchpad natifs Hyprland (bascule instantanée sans effet slide 1:1)
+    hl.gesture({
+        fingers = 3,
+        direction = "left",
+        action = function()
+            hl.dispatch(hl.dsp.focus({ workspace = "e+1" }))
+        end,
+    })
+    hl.gesture({
+        fingers = 3,
+        direction = "right",
+        action = function()
+            hl.dispatch(hl.dsp.focus({ workspace = "e-1" }))
+        end,
+    })
+    hl.gesture({
+        fingers = 3,
+        direction = "up",
+        action = function()
+            hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set" }))
+        end,
+    })
+    hl.gesture({
+        fingers = 3,
+        direction = "down",
+        action = function()
+            hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "unset" }))
+        end,
+    })
+    hl.gesture({
+        fingers = 4,
+        direction = "up",
+        action = function()
+            hl.dispatch(hl.dsp.exec_cmd("uwsm app -- " .. programs.terminal))
+        end,
+    })
+    hl.gesture({
+        fingers = 4,
+        direction = "down",
+        action = function()
+            hl.dispatch(hl.dsp.window.close())
+        end,
     })
 end
 
