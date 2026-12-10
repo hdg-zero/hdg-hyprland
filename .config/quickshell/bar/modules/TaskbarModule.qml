@@ -6,6 +6,7 @@ import Quickshell.Widgets
 import "../../theme"
 import ".."
 import "../../components"
+import "../../components/IconResolver.js" as IconResolver
 import "../popups"
 
 Item {
@@ -80,61 +81,11 @@ Item {
 
                     readonly property var desktopEntry: appClass ? DesktopEntries.heuristicLookup(appClass) : null
 
-                    readonly property string iconSource: {
-                        if (desktopEntry && desktopEntry.icon) {
-                            var p1 = Quickshell.iconPath(desktopEntry.icon, true);
-                            if (p1 && p1.length > 0)
-                                return p1;
-                        }
-                        if (appClass && appClass.length > 0) {
-                            var c = appClass.trim();
-                            var p2 = Quickshell.iconPath(c.toLowerCase(), true);
-                            if (p2 && p2.length > 0)
-                                return p2;
-
-                            var p3 = Quickshell.iconPath(c, true);
-                            if (p3 && p3.length > 0)
-                                return p3;
-
-                            var dashed = c.toLowerCase().replace(/\s+/g, "-");
-                            var p4 = Quickshell.iconPath(dashed, true);
-                            if (p4 && p4.length > 0)
-                                return p4;
-
-                            // Résolution sans préfixe reverse-DNS (ex: org.gnome.Nautilus -> nautilus)
-                            var dotParts = c.split(".");
-                            if (dotParts.length > 1) {
-                                var lastPart = dotParts[dotParts.length - 1].toLowerCase();
-                                var p5 = Quickshell.iconPath(lastPart, true);
-                                if (p5 && p5.length > 0)
-                                    return p5;
-                            }
-
-                            // Alias et fallbacks d'icônes connus
-                            var lower = c.toLowerCase();
-                            if (lower.indexOf("codium") !== -1 || lower.indexOf("vsc") !== -1) {
-                                var pCodium = Quickshell.iconPath("vscodium", true) || Quickshell.iconPath("codium", true) || Quickshell.iconPath("code", true);
-                                if (pCodium)
-                                    return pCodium;
-                            }
-                            if (lower.indexOf("nautilus") !== -1) {
-                                var pNautilus = Quickshell.iconPath("org.gnome.Nautilus", true) || Quickshell.iconPath("nautilus", true) || Quickshell.iconPath("system-file-manager", true);
-                                if (pNautilus)
-                                    return pNautilus;
-                            }
-                            if (lower.indexOf("mullvad") !== -1 && lower.indexOf("browser") !== -1) {
-                                var pMullvad = Quickshell.iconPath("mullvad-browser", true);
-                                if (pMullvad)
-                                    return pMullvad;
-                            }
-                            if (lower.indexOf("bitwarden") !== -1) {
-                                var pBitwarden = Quickshell.iconPath("bitwarden", true);
-                                if (pBitwarden)
-                                    return pBitwarden;
-                            }
-                        }
-                        return "";
-                    }
+                    readonly property string iconSource: IconResolver.resolveWindowIcon(
+                        appClass,
+                        desktopEntry,
+                        function(name) { return Quickshell.iconPath(name, true); }
+                    )
 
                     // Ignorer les applications invisibles ou sans classe
                     visible: appClass !== ""
@@ -184,6 +135,7 @@ Item {
                         anchors.centerIn: parent
                         width: 20
                         height: 20
+                        asynchronous: true
                         source: taskItem.iconSource
                         visible: taskItem.iconSource !== "" && status === Image.Ready
                     }
@@ -195,26 +147,7 @@ Item {
                         font.family: Theme.iconFontFamily
                         font.pixelSize: Theme.fontSizeHeader
                         color: isFocused ? BarStyle.accentText : Theme.textPrimary
-                        text: {
-                            var cls = taskItem.appClass.toLowerCase();
-                            if (cls.indexOf("kitty") !== -1 || cls.indexOf("terminal") !== -1)
-                                return "󰆍";
-                            if (cls.indexOf("zen") !== -1 || cls.indexOf("firefox") !== -1 || cls.indexOf("chrome") !== -1 || cls.indexOf("browser") !== -1)
-                                return "󰖟";
-                            if (cls.indexOf("code") !== -1 || cls.indexOf("codium") !== -1 || cls.indexOf("cursor") !== -1 || cls.indexOf("vsc") !== -1)
-                                return "󰨞";
-                            if (cls.indexOf("nautilus") !== -1 || cls.indexOf("thunar") !== -1 || cls.indexOf("file") !== -1)
-                                return "󰉋";
-                            if (cls.indexOf("spotify") !== -1 || cls.indexOf("feishin") !== -1)
-                                return "󰓇";
-                            if (cls.indexOf("discord") !== -1 || cls.indexOf("vesktop") !== -1)
-                                return "󰙯";
-                            if (cls.indexOf("mullvad") !== -1 || cls.indexOf("vpn") !== -1)
-                                return "󰒄";
-                            if (cls.indexOf("slack") !== -1)
-                                return "󰒱";
-                            return "󰣆";
-                        }
+                        text: IconResolver.getWindowFallbackIcon(taskItem.appClass)
                     }
 
                     MouseArea {
@@ -242,31 +175,16 @@ Item {
                             }
 
                             if (mouse.button === Qt.LeftButton) {
-                                // 1. Déplacement automatique vers le bureau virtuel (workspace) de l'application
-                                if (taskItem.toplevel.workspace) {
-                                    if (typeof taskItem.toplevel.workspace.activate === "function") {
-                                        taskItem.toplevel.workspace.activate();
-                                    } else if (taskItem.toplevel.workspace.id !== undefined) {
-                                        // Doc Quickshell v0.3.1 : dispatch direct par socket IPC
-                                        Hyprland.dispatch("hl.dsp.focus({ workspace = " + taskItem.toplevel.workspace.id + " })");
-                                    }
-                                }
-
-                                // 2. Activation native Wayland via wlr-foreign-toplevel
-                                if (taskItem.toplevel.wayland && typeof taskItem.toplevel.wayland.activate === "function") {
+                                if (addr) {
+                                    // Focus atomique (bascule de workspace + focus fenêtre) via socket IPC Lua.
+                                    Hyprland.dispatch("hl.dsp.focus({ window = \"address:" + addr + "\" })");
+                                } else if (taskItem.toplevel.wayland && typeof taskItem.toplevel.wayland.activate === "function") {
                                     taskItem.toplevel.wayland.activate();
                                 }
-
-                                // 3. Focus explicite Hyprland par adresse mémoire via socket IPC natif
-                                if (addr) {
-                                    Hyprland.dispatch("hl.dsp.focus({ window = \"address:" + addr + "\" })");
-                                }
                             } else if (mouse.button === Qt.MiddleButton) {
-                                // Fermeture au clic milieu via activation Wayland et socket IPC
                                 if (taskItem.toplevel.wayland && typeof taskItem.toplevel.wayland.close === "function") {
                                     taskItem.toplevel.wayland.close();
-                                }
-                                if (addr) {
+                                } else if (addr) {
                                     Hyprland.dispatch("hl.dsp.window.close({ window = \"address:" + addr + "\" })");
                                 }
                             }
