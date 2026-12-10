@@ -1,6 +1,6 @@
 local programs = {
     terminal = "kitty",
-    file_manager = "nautilus",
+    file_manager = "nautilus -w",
     menu = "quickshell ipc call launcher toggle || qs ipc call launcher toggle",
     caffeine = "quickshell ipc call caffeine toggle || qs ipc call caffeine toggle || $HOME/.config/hypr/scripts/caffeine.sh toggle",
 }
@@ -14,8 +14,8 @@ local autostart_commands = {
     { check = "command -v rfkill >/dev/null 2>&1", name = "rfkill", command = "rfkill unblock bluetooth" },
     -- Agent BlueZ permanent : autorise les reconnexions et affiche les demandes d'appairage hors d'Overskride.
     { check = "command -v blueman-applet >/dev/null 2>&1", name = "blueman-applet", command = "uwsm app -- blueman-applet", optional = true },
-    { check = "command -v wl-paste >/dev/null 2>&1", name = "wl-paste", command = "uwsm app -- wl-paste --type text --watch cliphist store" },
-    { check = "command -v wl-paste >/dev/null 2>&1", name = "wl-paste", command = "uwsm app -- wl-paste --type image --watch cliphist store" },
+    { check = "command -v wl-paste >/dev/null 2>&1 && command -v cliphist >/dev/null 2>&1", name = "wl-paste / cliphist", command = "uwsm app -- wl-paste --type text --watch cliphist store" },
+    { check = "command -v wl-paste >/dev/null 2>&1 && command -v cliphist >/dev/null 2>&1", name = "wl-paste / cliphist", command = "uwsm app -- wl-paste --type image --watch cliphist store" },
 }
 
 hl.on("hyprland.start", function()
