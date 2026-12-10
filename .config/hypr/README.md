@@ -6,49 +6,46 @@ Ce dossier `~/.config/hypr` contient la configuration principale de la session H
 
 ## État & Architecture
 
-- **Date de mise à jour** : Juillet 2026
-- **Version cible** : Hyprland `>= 0.56.0` (Lua provider native)
+- **Date de mise à jour** : Décembre 2026
+- **Version cible** : Hyprland `>= 0.56.0` (testé `0.57+`, Lua provider natif)
 - **Session** : `hyprland-uwsm`
 
 ### Structure des Fichiers
 
 | Fichier / Dossier | Rôle |
 | --- | --- |
-| `hyprland.lua` | Configuration principale Lua : règles de fenêtres, imports et événements. |
-| `monitors.lua` | Machine à états de gestion dynamique des écrans (0.56) : inventaire `all = true`, priorisation écran externe, fallback capot. |
-| `profiles/default.lua` | Profil matériel par défaut (écran interne `eDP-1`, résolutions, rafraîchissement 90Hz, 10 bits/VRR). |
-| `programs.lua` | Applications par défaut et autostart. |
-| `binds.lua` | Raccourcis clavier/souris via `hl.bind` et `hl.dsp.*`. |
-| `hypridle.conf` | Gestionnaire d'inactivité avec `inhibit_sleep = true` pour sécuriser le verrouillage avant suspension. |
+| `hyprland.lua` | Configuration principale Lua : options, courbes, animations, règles de fenêtres et de calques. |
+| `monitors.lua` | Configuration déclarative des écrans alimentée par `profiles/default.lua` (écran interne, écrans externes connus, repli automatique). |
+| `profiles/default.lua` | Profil matériel par défaut (`eDP-1`, résolution, rafraîchissement 90 Hz, échelle 1.33, 10 bits, écrans externes et repli 8 bits). |
+| `programs.lua` | Applications par défaut et autostart UWSM. |
+| `binds.lua` | Raccourcis clavier/souris (`hl.bind`, `hl.dsp.*`) et gestes touchpad natifs (`hl.gesture`). |
+| `hypridle.conf` | Gestionnaire d'inactivité avec `inhibit_sleep = 3` (`lock notify`) pour garantir le verrouillage avant suspension. |
 | `hyprlock.conf` | Écran de verrouillage. |
-| `hyprpaper.conf` | Fond d'écran. |
+| `hyprpaper.conf` | Fond d'écran (syntaxe bloc `wallpaper { ... }`). |
 | `scripts/check-dependencies.sh` | Validation des dépendances obligatoires et optionnelles (retourne un code d'erreur non-nul en cas de manque). |
 
 ---
 
 ## Fonctionnement de la Gestion des Écrans (`monitors.lua`)
 
-1. **Inventaire complet** : `hl.get_monitors({ all = true })` interroge les sorties connectées (actives ou désactivées).
-2. **Priorité externe** :
-   - Écran externe connecté + capot ouvert : Écran externe prioritaire et actif (`EXTERNAL_PRIORITY_LID_OPEN`).
-   - Écran externe connecté + capot fermé : Écran externe actif seul (`EXTERNAL_CLAMSHELL`), écran interne désactivé.
-   - Aucun écran externe + capot ouvert : Écran interne actif (`INTERNAL_ONLY`).
-   - Aucun écran externe + capot fermé : Protection de sécurité (`SAFETY_FALLBACK`), écran interne maintenu actif.
-3. **Idempotence** : Évite les notifications ou applications récursives si l'état des écrans est inchangé.
+1. **Profil matériel (`profiles/default.lua`)** : définit l'écran interne (`internal_monitor`, `internal_mode`, `internal_scale`, `internal_bitdepth`), une liste d'écrans externes connus (`external_monitors`) et une règle de secours (`external_fallback`).
+2. **Application déclarative** : `monitors.lua` charge `profiles.default` via `pcall` (avec valeurs de repli si absent) et déclare chaque sortie dans l'ordre avec `hl.monitor(...)`.
+3. **Priorité et stabilité** : les écrans externes connus sont déclarés avant la règle wildcard `output = ""`, et les sorties externes utilisent par défaut `bitdepth = 8` pour la fiabilité du lien MST sur dock USB-C.
 
 ---
 
 ## Diagnostic & Validation
 
 ```bash
-# Vérifier la syntaxe et les dépendances
+# Vérifier les dépendances
 .config/hypr/scripts/check-dependencies.sh
 
-# Recharger Hyprland et vérifier les erreurs
+# Recharger Hyprland et vérifier les erreurs / options dépréciées (0.57+)
 hyprctl reload
 hyprctl configerrors
+hyprctl deprecated-config
 
-# Inspecter les moniteurs reconnus par 0.56
+# Inspecter les moniteurs reconnus
 hyprctl monitors all
 ```
 

@@ -1,15 +1,17 @@
-# 🚪 Menu de Session Quickshell (`hdg-quickshell-session`)
+# 🚪 Session Quickshell (`hdg-quickshell-session`)
 
-Documentation technique du Menu de Session plein écran natif (Power Menu) développé sous **[Quickshell](https://quickshell.outfoxxed.me/) v0.3.1+** pour l'environnement **Hyprland 0.56+ / Wayland**.
+Documentation du module de session développé sous **[Quickshell](https://quickshell.org/) v0.3.1+** pour l'environnement **Hyprland 0.56+ / Wayland**.
 
 ---
 
 ## 🎯 1. Vision & Architecture
 
-Le module de session réside dans `.config/quickshell/session/` et remplace intégralement `wlogout` :
-- **Zéro dépendance GTK :** Interface plein écran native Wayland en verre dépoli Obsidian Glass.
-- **Focus Exclusif Instantané :** `WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive` capture immédiatement toutes les touches dès l'ouverture.
-- **Raccourcis Directs :** Une touche unique par action pour une efficacité maximale.
+Le module réside dans `.config/quickshell/session/`. Il ne possède plus de fenêtre propre : l'ancien menu plein écran (`SessionWindow.qml`, raccourci <kbd>SUPER</kbd> + <kbd>M</kbd>) a été supprimé. Les actions de session passent par :
+- **Le menu énergie de la barre** (`PowerButton` + `PowerPopup`) : clic gauche ou droit sur ⏻ pour les cinq actions.
+- **La barre d'actions du centre de contrôle** : boutons Verrouiller et Éteindre.
+- **L'IPC Quickshell**, pour les scripts et les raccourcis Hyprland.
+
+Le module fournit aussi l'**alerte de batterie faible**, instanciée une seule fois dans `shell.qml`.
 
 ---
 
@@ -17,32 +19,41 @@ Le module de session réside dans `.config/quickshell/session/` et remplace int�
 
 ```
 .config/quickshell/session/
-├── SessionService.qml       # Singleton d'état, helper d'actions système et IpcHandler
-├── SessionWindow.qml        # Fenêtre plein écran Obsidian Glass avec 6 cartes d'actions
+├── SessionService.qml       # Singleton d'actions système et IpcHandler
+├── BatteryAlert.qml         # Alerte batterie faible (20 %) et critique (10 %) via UPower
 └── qmldir                   # Déclaration de module
 ```
 
 ---
 
-## ⌨️ 3. Cartes d'Actions & Raccourcis Clavier
+## ⚙️ 3. Actions Système (`SessionService.qml`)
 
-| Touche | Action | Commande Exécutée |
-|:---|:---|:---|
-| <kbd>L</kbd> | Verrouiller | `uwsm app -- hyprlock` |
-| <kbd>U</kbd> | Veille | `loginctl lock-session && systemctl suspend` |
-| <kbd>E</kbd> | Déconnexion | `uwsm stop` |
-| <kbd>R</kbd> | Redémarrer | `systemctl reboot` |
-| <kbd>S</kbd> | Éteindre | `systemctl poweroff` |
-| <kbd>Échap</kbd> | Annuler / Fermer | `SessionService.close()` |
+| Action | Commande exécutée |
+|:---|:---|
+| Verrouiller | `loginctl lock-session` (hypridle lance hyprlock) |
+| Veille | `loginctl lock-session && systemctl suspend` |
+| Déconnexion | `uwsm stop` |
+| Redémarrer | `systemctl reboot` |
+| Éteindre | `systemctl poweroff` |
+
+Le raccourci <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>L</kbd> verrouille aussi la session directement depuis `binds.lua`.
 
 ---
 
 ## 🔌 4. Interface IPC
 
-Le menu peut être contrôlé via l'outil IPC de Quickshell et les raccourcis Hyprland (<kbd>SUPER</kbd> + <kbd>M</kbd>) :
-
 ```bash
-quickshell ipc call session toggle
-quickshell ipc call session open
-quickshell ipc call session close
+quickshell ipc call session lock
+quickshell ipc call session suspend
+quickshell ipc call session logout
+quickshell ipc call session reboot
+quickshell ipc call session shutdown
 ```
+
+---
+
+## 🔋 5. Alerte Batterie (`BatteryAlert.qml`)
+
+- Lit `UPower.displayDevice` et réagit à chaque changement de pourcentage ou d'état.
+- Envoie une notification `normal` à 20 % et `critical` à 10 %, une seule fois par seuil pendant une même décharge (`notify-send -a Batterie`).
+- Se réarme dès que la batterie ne se décharge plus. Rien ne s'affiche sur une machine sans batterie.

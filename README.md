@@ -1,267 +1,94 @@
-```
-██╗  ██╗██████╗  ██████╗       ██╗  ██╗██╗   ██╗██████╗ ██████╗ ██╗      █████╗ ███╗   ██╗██████╗ 
-██║  ██║██╔══██╗██╔════╝       ██║  ██║╚██╗ ██╔╝██╔══██╗██╔══██╗██║     ██╔══██╗████╗  ██║██╔══██╗
-███████║██║  ██║██║  ███╗█████╗███████║ ╚████╔╝ ██████╔╝██████╔╝██║     ███████║██╔██╗ ██║██║  ██║
-██╔══██║██║  ██║██║   ██║╚════╝██╔══██║  ╚██╔╝  ██╔═══╝ ██╔══██╗██║     ██╔══██║██║╚██╗██║██║  ██║
-██║  ██║██████╔╝╚██████╔╝      ██║  ██║   ██║   ██║     ██║  ██║███████╗██║  ██║██║ ╚████║██████╔╝
-╚═╝  ╚═╝╚═════╝  ╚═════╝       ╚═╝  ╚═╝   ╚═╝   ╚═╝     ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝  ╚═══╝╚═════╝
-```
+<div align="center">
 
-Configuration de bureau Linux moderne, sobre et unifiée sous **Hyprland 0.56+** (Lua) orchestrée par **UWSM** (Universal Wayland Session Manager), avec une suite logicielle native complète développée sous **Quickshell v0.3.1+** (Barre d'état, Centre de Contrôle, Notifications D-Bus, Menu de Session et Lanceur d'applications).
+# hdg-hyprland
 
----
+**Un bureau Wayland sobre, sombre et cohérent : Hyprland en Lua, et tout le shell écrit à la main en Quickshell.**
 
-## 🎯 1. Vision Globale & Périmètre Métier
+[![Hyprland](https://img.shields.io/badge/Hyprland-0.56%2B-8297a6?style=flat-square&logo=hyprland&logoColor=white)](https://hypr.land)
+[![Quickshell](https://img.shields.io/badge/Quickshell-0.3.1%2B-8297a6?style=flat-square&logo=qt&logoColor=white)](https://quickshell.org)
+[![UWSM](https://img.shields.io/badge/session-UWSM-8297a6?style=flat-square)](https://github.com/Vladimir-csp/uwsm)
+[![Wayland](https://img.shields.io/badge/Wayland-natif-8297a6?style=flat-square&logo=wayland&logoColor=white)](https://wayland.freedesktop.org)
+[![Arch Linux](https://img.shields.io/badge/Arch_Linux-testé-8297a6?style=flat-square&logo=archlinux&logoColor=white)](https://archlinux.org)
+[![Version](https://img.shields.io/github/v/tag/hdg-zero/hdg-hyprland?style=flat-square&color=8297a6&label=version)](CHANGELOG.md)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-8297a6?style=flat-square)](LICENSE)
 
-Ce dépôt regroupe l'infrastructure complète d'un environnement de travail Wayland moderne, ultra-performant et esthétiquement soigné :
-- **Unification logicielle Quickshell :** Environnement réactif monolithique modulaire sous Quickshell v0.3.1+ (Barre d'état, Centre de Contrôle, Notifications D-Bus, Menu de Session et Lanceur d'applications).
-- **Design Obsidian & ardoise :** Barre, popups et notifications sombres, accent bleu grisé et bordures discrètes. La topbar conserve sa hauteur, ses interactions et l’icône Arch du lanceur ; les nombreuses fenêtres restent accessibles par défilement horizontal.
-- **Sobriété énergétique & performances :** Fenêtres secondaires chargées à la demande, services natifs réactifs et métriques lues en asynchrone à intervalles espacés. La consommation réelle dépend du matériel et doit être mesurée ; voir le [diagnostic des ralentissements](docs/diagnostic-lags.md).
-- **Dimensionnement 100% relatif :** Aucune dimension en pixels codée en dur ; adaptation instantanée et mathématique à toutes les résolutions et facteurs d'échelle (FHD, 2.8K 90Hz, 4K multi-écrans).
+</div>
 
-### Matrice Scope & Out-of-Scope
+Pas de Waybar, de SwayNC, de wlogout ni de rofi : la barre, les popups, le centre de contrôle, les notifications et le lanceur forment **une seule application Quickshell**, avec la même palette, les mêmes coins et la même typographie partout. Les fenêtres secondaires ne sont créées qu'à l'ouverture, et toutes les dimensions suivent la taille de l'écran, du 720p au 4K.
 
-| Domaine | Couvert (In-Scope) | Hors Périmètre (Out-of-Scope) |
-|---|---|---|
-| **Compositeur** | Hyprland 0.56+ avec machine de configuration Lua typée | Hyprland legacy (syntaxe `.conf` dépréciée) |
-| **Gestionnaire de Session** | UWSM (systemd user slice, variables XDG, launch tracking) | Scripts de session X11, Display Managers lourds |
-| **Interface & Shell** | Quickshell (Top Bar, Popups, Notifications, Session, Launcher) | Démons tiers hétérogènes (Waybar, SwayNC, Wlogout, etc.) |
-| **Audio & Multimédia** | PipeWire / WirePlumber (`pw-dump`, `PwObjectTracker`), MPRIS | PulseAudio legacy / ALSA direct |
-| **Affichage & Écrans** | Profils matériels Lua (`profiles/*.lua`), color depth 10-bit | Scripts bash de détection d'écrans non-déterministes |
+## Fonctionnalités
 
----
+### Barre d'état
+- Bureaux occupés et actifs, changement au clic ou à la molette.
+- CPU, RAM et débit réseau en direct, lus en asynchrone.
+- Lecteur de musique MPRIS avec pochette et commandes.
+- Fenêtres ouvertes défilantes, titre de la fenêtre active centré dans l'espace libre.
+- Tray regroupé dans une seule pastille, historique du presse-papier (cliphist), mode Caféine.
+- Luminosité et volume à la molette, batterie, horloge avec calendrier, menu énergie.
+- Une barre par écran, sur toutes les sorties connectées.
 
-## 🏛️ 2. Analyse Architecturale & Patterns
+### Centre de contrôle et notifications
+- Serveur de notifications D-Bus natif, sans démon tiers.
+- Cinq réglages rapides : Wi-Fi, Bluetooth, Caféine, micro et audio.
+- Curseurs de volume et de luminosité, mode Ne pas déranger.
+- Notifications groupées par application, avec dépliage et suppression par groupe.
+- Bloc-notes persistant, prêt à la saisie dès l'ouverture (<kbd>SUPER</kbd> + <kbd>F</kbd>).
+- Toasts qui se mettent en pause au survol, quatre au maximum, sans doublons.
+- Alerte de batterie faible (20 %) et critique (10 %).
 
-### Modèle Architectural
+### Lanceur
+- Grille de 5 colonnes, triée selon tes applications les plus lancées.
+- Mode commande : tape `>` pour exécuter une commande dans Kitty, avec le top 5 de ton historique.
+- Navigation entièrement au clavier, animation d'ouverture légère.
 
-L'architecture repose sur une séparation stricte des responsabilités en couches découplées :
-1. **Couche Déclarative Système (Hyprland Lua) :** Déclaration centralisée des raccourcis (`binds.lua`), de l'autostart sécurisé (`programs.lua`) et des profils d'affichage (`monitors.lua`).
-2. **Couche Services & Singletons QML (Quickshell) :** Gestionnaires d'état réactifs (`Theme.qml`, `LauncherService.qml`, `NotificationService.qml`, `SessionService.qml`) communicant via D-Bus et IPC Quickshell.
-3. **Couche UI / Vues Déclaratives (Wayland Layer-Shell Surfaces) :** Fenêtres `PanelWindow` WlrLayershell réparties dynamiquement sur chaque écran connecté (`Variants { model: Quickshell.screens }`).
+### Hyprland et session
+- Configuration Hyprland 100 % Lua : raccourcis, gestes touchpad (`hl.gesture`), programmes, règles et écrans.
+- Profils matériels Lua (`profiles/default.lua`) : écran interne, écrans externes connus et repli automatique.
+- Session UWSM : chaque application tourne dans sa propre unité systemd.
+- Veille et verrouillage avec hypridle et hyprlock, verrouillage garanti avant la suspension (`inhibit_sleep = 3`).
 
-```mermaid
-graph TD
-    subgraph HYPR["Hyprland 0.56+ & UWSM"]
-        HL["hyprland.lua"] --> BINDS["binds.lua"]
-        HL --> PROG["programs.lua"]
-        HL --> MON["monitors.lua (profiles/default.lua)"]
-    end
+## Design
 
-    subgraph QS_CORE["Quickshell ShellRoot (shell.qml)"]
-        VAR["Variants (Quickshell.screens)"]
-        THEME["Theme.qml (Tokens Obsidian Glass)"]
-        
-        VAR --> BW["BarWindow.qml (Top Bar)"]
-        VAR --> LW["LauncherWindow.qml (33% Overlay)"]
-        VAR --> NT["NotificationToastWindow.qml"]
-        VAR --> NC["NotificationCenter.qml"]
-        VAR --> SW["SessionWindow.qml (Power Menu)"]
-    end
+Le shell suit le système de design **Verre noir** (voir [quickshell-verre-noir.md](docs/quickshell-verre-noir.md)) : fond noir pur (`#000000`) pensé pour les écrans AMOLED, plaques de verre translucides (ou thème **Noir mat** opaque sans flou), typographie **Inter** + **JetBrainsMono Nerd Font**, et couleur d'accent adaptée au fond d'écran actif.
 
-    subgraph QS_SERVICES["Services Réactifs & IPC"]
-        LS["LauncherService (MRU + DesktopEntries)"]
-        NS["NotificationService (org.freedesktop.Notifications)"]
-        SS["SessionService (Actions système)"]
-    end
+| | Couleur | Usage |
+|:---:|:---|:---|
+| ![](https://img.shields.io/badge/-%20%20%20%20-000000?style=flat-square) | `#000000` | Fond de la barre et thème Noir mat |
+| ![](https://img.shields.io/badge/-%20%20%20%20-9fb6c6?style=flat-square) | `#9fb6c6` | Accent par défaut (ou assorti au fond d'écran) |
+| ![](https://img.shields.io/badge/-%20%20%20%20-eef1f4?style=flat-square) | `#eef1f4` | Texte principal |
+| ![](https://img.shields.io/badge/-%20%20%20%20-9fcbb0?style=flat-square) | `#9fcbb0` | Succès |
+| ![](https://img.shields.io/badge/-%20%20%20%20-e2bd8f?style=flat-square) | `#e2bd8f` | Avertissement |
+| ![](https://img.shields.io/badge/-%20%20%20%20-e8928c?style=flat-square) | `#e8928c` | Énergie, actions destructives |
 
-    BINDS -->|IPC / Raccourcis| QS_SERVICES
-    LW <--> LS
-    NC <--> NS
-    NT <--> NS
-    SW <--> SS
-```
+Quelques principes :
+- **Une seule identité visuelle** pour la barre, les popups, le panneau et les toasts.
+- **Des proportions, pas des pixels** : la barre mesure 2,4 % de la hauteur de l'écran (24 px en 720p, 26 px en 1080p, 35 px en 1440p) et les modules prennent un pourcentage de la largeur.
+- **Rien d'inutile à l'écran** : les icônes remplacent les libellés évidents, les noms complets restent accessibles.
 
-### 📁 Arborescence Intégrale du Projet
+Les maquettes interactives des choix de design sont dans `docs/` : [barre](docs/topbar-proposal.html), [popups](docs/floating-popups-proposal.html) et [centre de notifications](docs/notification-panel-proposal.html).
 
-```
-.
-├── .bashrc                              # Configuration utilisateur du shell Bash interactif
-├── CHANGELOG.md                         # Journal des modifications conforme à Keep a Changelog
-├── LICENSE                              # Licence MIT
-├── README.md                            # Documentation d'architecture principale
-├── docs/                                # Documentations techniques détaillées
-│   ├── bash.md                          # Guide de configuration du shell Bash & intégration Wayland
-│   ├── quickshell-bar.md                # Guide de la barre d'état et popups (LazyPopup)
-│   ├── quickshell-launcher.md           # Guide du lanceur d'applications & mode terminal '>'
-│   ├── quickshell-notifications.md      # Guide du serveur de notifications & Centre de Contrôle
-│   └── quickshell-session.md           # Guide du menu de session plein écran (Power Menu)
-└── .config/
-    ├── hypr/
-    │   ├── hyprland.lua                 # Point d'entrée de configuration Hyprland (Lua)
-    │   ├── binds.lua                    # Table typée des raccourcis clavier & souris
-    │   ├── monitors.lua                 # Configuration des écrans & profils matériels
-    │   ├── programs.lua                 # Déclaration des applications et autostart sécurisé
-    │   ├── hypridle.conf                # Démon d'inactivité avec inhibit_sleep
-    │   ├── hyprlock.conf                # Écran de verrouillage graphique
-    │   ├── hyprpaper.conf               # Gestionnaire de fond d'écran (bloc wallpaper{})
-    │   ├── picture/                     # Fonds d'écran officiels
-    │   ├── profiles/                    # Profils de configuration matérielle
-    │   │   └── default.lua              # Profil écran principal (2.8K 90Hz, scale 1.25, 10-bit)
-    │   └── scripts/                     # Scripts utilitaires idempotents
-    │       ├── caffeine.sh              # Contrôle du mode caféine (anti-sommeil, inhibition Wayland)
-    │       └── check-dependencies.sh    # Validation automatisée de l'environnement (exit code)
-    ├── kitty/
-    │   └── kitty.conf                   # Émulateur de terminal GPU Kitty
-    ├── quickshell/                      # Écosystème complet Quickshell v0.3.1
-    │   ├── shell.qml                    # Point d'entrée ShellRoot (lazy loading des fenêtres)
-    │   ├── theme/                       # Design tokens & Thème
-    │   │   ├── Theme.qml                # Singleton de couleurs, typographie, espacements et ratios
-    │   │   └── qmldir                   # Déclaration de module
-    │   ├── components/                  # Composants graphiques réutilisables
-    │   │   ├── GlassCard.qml            # Carte en verre translucide avec bordure lumineuse
-    │   │   ├── PillButton.qml           # Bouton pilule interactif avec animation
-    │   │   ├── IconLabel.qml            # Label réactif icône + texte
-    │   │   ├── ModulePopup.qml          # Fenêtre popup flottante avec survol intelligent
-    │   │   ├── LazyPopup.qml            # Loader paresseux avec cycle de vie destroy-on-close
-    │   │   └── qmldir                   # Déclaration de module
-    │   ├── caffeine/                    # Gestion du mode Caféine (Anti-sommeil)
-    │   │   ├── CaffeineService.qml      # Singleton d'inhibition Wayland et IPC
-    │   │   └── qmldir                   # Déclaration de module
-    │   ├── launcher/                    # Lanceur d'applications natif (Obsidian Glass)
-    │   │   ├── LauncherService.qml      # Singleton IPC et gestionnaire de visibilité
-    │   │   ├── LauncherWindow.qml       # Fenêtre overlay 33%, mode terminal '>', Top 5 MRU
-    │   │   └── qmldir                   # Déclaration de module
-    │   ├── notifications/               # Serveur D-Bus & Centre de Contrôle
-    │   │   ├── NotificationService.qml  # Démon D-Bus, filtrage des alertes vides, état DND
-    │   │   ├── NotificationToastWindow.qml # Toasts flottants 380px avec jauge fluide à 60fps
-    │   │   ├── NotificationCenter.qml   # Centre de Contrôle haut-centré (480px max, ardoise)
-    │   │   ├── NotificationStyle.qml    # Palette bleu ardoise et typographie du panneau
-    │   │   ├── NotificationGroups.js    # Regroupement, tri et temps relatifs
-    │   │   ├── components/              # Sous-composants modulaires du centre
-    │   │   │   ├── PanelIconButton.qml  # Commandes par icônes avec infobulles
-    │   │   │   ├── QuickSettings.qml    # Toggles 64px carrés (Wi-Fi, BT, Caféine, Micro, Audio)
-    │   │   │   ├── VolumeBrightnessSliders.qml # Curseurs fins, volume et luminosité
-    │   │   │   ├── NotificationList.qml # Notifications groupées par application (200px max)
-    │   │   │   └── Scratchpad.qml       # Mini bloc-notes persistant à hauteur relative 40% (scratchpad.txt)
-    │   │   └── qmldir                   # Déclaration de module
-    │   ├── session/                     # Menu de session plein écran (Power Menu)
-    │   │   ├── SessionService.qml       # Singleton d'actions système et IpcHandler
-    │   │   ├── SessionWindow.qml        # Fenêtre plein écran Obsidian Glass avec touches directes
-    │   │   └── qmldir                   # Déclaration de module
-    │   └── bar/                         # Barre d'état supérieure
-    │       ├── BarWindow.qml            # Surface Layer-Shell Top avec zone exclusive et IdleInhibitor
-    │       ├── BarContent.qml           # Disposition des sections Gauche, Centre, Droite
-    │       ├── sections/                # Sous-sections modulaires de la barre
-    │       │   ├── LeftSection.qml      # Lanceur, Workspaces, CPU/RAM/Réseau, MPRIS
-    │       │   ├── CenterSection.qml    # Titre de la fenêtre active
-    │       │   └── RightSection.qml     # Tâches, tray, jauges, notifications, horloge, power
-    │       ├── modules/                 # Modules visibles de la barre
-    │       │   ├── LauncherButton.qml   # Bouton déclencheur du lanceur Quickshell
-    │       │   ├── Workspaces.qml       # Sélecteur réactif de bureaux virtuels
-    │       │   ├── CpuModule.qml        # Jauge et charge CPU (3.8% largeur écran)
-    │       │   ├── MemoryModule.qml     # Jauge et consommation RAM (3.8% largeur écran)
-    │       │   ├── NetworkModule.qml    # Statut réseau et débits temps réel (3.8% écran)
-    │       │   ├── MprisModule.qml      # Lecteur multimédia MPRIS compact (12% écran)
-    │       │   ├── ActiveWindow.qml     # Titre de l'application active
-    │       │   ├── TaskbarModule.qml    # Icônes des fenêtres ouvertes avec IconImage
-    │       │   ├── SystemTrayModule.qml # Zone de notification système SNI filtrée
-    │       │   ├── CaffeineModule.qml   # Module Caféine (anti-sommeil)
-    │       │   ├── BacklightModule.qml  # Jauge de luminosité
-    │       │   ├── VolumeModule.qml     # Jauge de volume PipeWire réactive (sans polling)
-    │       │   ├── BatteryModule.qml    # Jauge de batterie UPower
-    │       │   ├── NotificationButton.qml # Bouton cloche & compteur non lu
-    │       │   ├── ClockModule.qml      # Horloge système cadencée à la minute
-    │       │   ├── PowerButton.qml      # Bouton d'accès au menu énergie
-    │       │   └── qmldir               # Déclaration de module
-    │       └── popups/                  # Popups détaillées au survol / clic
-    │           ├── AppPopup.qml         # Aperçu de fenêtre, statut et action Fermer
-    │           ├── ClockPopup.qml       # Calendrier dynamique du mois, secondes et uptime
-    │           ├── MprisPopup.qml       # Pochette HD centrée et contrôles multimédias
-    │           ├── NetworkPopup.qml     # IP, passerelle, débits et boutons nmtui/VPN
-    │           ├── PowerPopup.qml       # Menu compact d'extinction rapide
-    │           └── qmldir               # Déclaration de module
-    └── starship.toml                    # Configuration du prompt Starship
-```
+## Installation
 
----
+### Prérequis
 
-## 🗄️ 3. Modélisation des Données & Persistance
+Une distribution Linux sous Wayland (testé sur Arch Linux) avec :
 
-- **Tokens & Ratios Globaux (`Theme.qml`) :** Singleton centralisant les palettes de couleurs (`Qt.rgba`), les polices typographiques, les constantes d'animation, les dimensions fixes standardisées (`notificationPanelWidth: 480`, `notificationToastWidth: 380`) et les fonctions de calcul proportionnel d'écran (`relWidth`, `relHeight`, `relFontSize`).
-- **Historique de Fréquence des Applications (`launcher_history.json`) :** Suivi persistant du nombre de lancements par application sous `$XDG_STATE_HOME/quickshell/launcher_history.json` pour garantir un tri MRU (Most Recently/Frequently Used) instantané.
-- **Historique des Commandes Terminal (`cmd_history.json`) :** Suivi persistant de la fréquence des commandes shell lancées via le préfixe `>` dans `$XDG_STATE_HOME/quickshell/cmd_history.json` pour alimenter le Top 5 interactif.
-- **Bloc-Notes Persistant (`scratchpad.txt`) :** Sauvegarde asynchrone débouncée des notes rapides du Centre de Contrôle sous `$XDG_STATE_HOME/quickshell/scratchpad.txt`.
-- **Profils Matériels d'Écran (`profiles/*.lua`) :** Modélisation déclarative des écrans (nom, résolution, taux de rafraîchissement, position, échelle, profondeur de couleur 10-bit et variable de secours).
+- **Obligatoires :** `hyprland` (0.56+), `quickshell` (0.3.1+), `uwsm`, `kitty`, `hypridle`, `hyprlock`, `hyprpaper`, `hyprshot`, `brightnessctl`, `playerctl`, `wireplumber` (`wpctl`), `wl-clipboard`, `cliphist`, `libnotify` (`notify-send`), polices `Inter` (`inter-font`) et `JetBrainsMono Nerd Font`, ainsi que `bat`, `eza`, `fd` et `ripgrep` pour les alias du `.bashrc`.
+- **Optionnels :** `starship`, `btop`, `pavucontrol`, `nautilus`, `networkmanager`, `blueman`, `hyprsunset`, `udiskie`, `jq`.
 
----
+Le script `check-dependencies.sh` vérifie tout ça pour toi (étape 2 ci-dessous).
 
-## ⚡ 4. Stack Technique Justifiée
-
-| Technologie / Outil | Version | Rôle | Justification du Choix |
-|:---|:---|:---|:---|
-| **Hyprland** | `>= 0.56.0` | Compositeur Wayland dynamique | Performance GPU, architecture Wayland native et configuration Lua typée. |
-| **UWSM** | `>= 0.20` | Gestionnaire de session Wayland | Intégration Systemd native, gestion des tranches cgroups et autostart standardisé. |
-| **Quickshell** | `>= 0.3.1` | Shell unifié (Bar, Notifs, Session, Launcher) | Moteur QtQuick/QML C++, réactivité événementielle, bindings Wayland directs et zéro surcoût. |
-| **PipeWire / WirePlumber**| `>= 1.0` | Serveur audio & multimédia | Suivi événementiel sans polling via `PwObjectTracker`, latence ultra-faible. |
-| **UPower** | Standard | Gestion énergétique & profils de batterie | API D-Bus standard pour suivi en temps réel et sélection de profils d'alimentation. |
-| **Kitty** | Standard | Émulateur de terminal GPU | Rendu OpenGL matériel, support étendu des polices Nerd Font et faible latence. |
-| **Starship** | Standard | Prompt de shell universel | Vitesse d'exécution en Rust, compatibilité multi-shell. |
-| **Bash** | Standard | Shell interactif & environnement utilisateur | Shell POSIX standard, gestion portable du PATH local, umask sécurisé et intégration portails Wayland. |
-
----
-
-## 🛡️ 5. Stratégie de Sécurité & Robustesse
-
-1. **Isolation des Processus & Sandboxing UWSM :**
-   - Toutes les applications et commandes terminal lancées depuis le lanceur Quickshell, la barre des tâches ou les raccourcis Hyprland sont exécutées dans leur propre unité Systemd via `uwsm app -- <commande>`.
-2. **Gestion Sécurisée de la Veille (`hypridle.conf`) :**
-   - Directive `inhibit_sleep = true` activée pour empêcher la mise en veille avant que le verrouillage par `hyprlock` ne soit effectif, éliminant tout risque de session visible lors de la reprise.
-3. **Idempotence & Sécurité des Scripts Shell :**
-   - Tous les scripts utilitaires respectent strictement la directive `set -euo pipefail`.
-   - Contrôle systématique via `shellcheck` et absence de toute variable non initialisée.
-4. **Zéro Chemin en Dur & Confidentialité :**
-   - Utilisation exclusive des variables d'environnement `$HOME`, `$XDG_CONFIG_HOME`, `$XDG_STATE_HOME` et `os.getenv("HOME")`.
-   - Exclusion absolue des fichiers secrets (`credentials`, `.env`) dans `.gitignore`.
-
----
-
-## 🚨 6. Résilience, Gestion des Erreurs & Observabilité
-
-- **Cascade de Résolution d'Icônes Infaillible :**
-  - Moteur de recherche d'icônes à 5 niveaux dans `LauncherWindow.qml` (chemin direct, recherche minuscules, suppression du préfixe reverse-DNS `org.gnome.*`, dictionnaire d'alias et icône de secours Nerd Font thématique contextuelle selon la catégorie).
-- **Filtrage Anti-Spam des Notifications :**
-  - Rejet automatique des notifications fantômes sans titre ni corps générées par les mises à jour DBus de certains démons d'arrière-plan (`StatusNotifierItem:IconName`).
-- **Validation Automatisée de l'Environnement :**
-  - Le script [`check-dependencies.sh`](file:///Projets/github/hdg-hyprland/.config/hypr/scripts/check-dependencies.sh) vérifie chaque dépendance obligatoire et optionnelle et émet un code de retour strict (`exit 0` / `exit 1`).
-
----
-
-## 🚀 7. Performance, Scalabilité & Caching
-
-- **Lazy Loading des Fenêtres Secondaires :**
-  - Le lanceur, le menu de session, le centre de contrôle et les toasts ne sont pas préchargés en mémoire. Ils sont instanciés via des `Loader` déclaratifs dans `shell.qml` uniquement lors de leur activation et détruits à la fermeture.
-- **Popups et toasts ardoise :**
-  - Onze popups compactes (220–300 px), contrôles natifs et bleu grisé partagé avec le panneau. Les toasts conservent leur temps restant pendant le survol et les changements de la pile. Voir [le design A](docs/floating-popups-design.md).
-- **Cycle de Vie Destroy-on-Close des Popups (`LazyPopup.qml`) :**
-  - Les 11 popups de la barre d'état détruisent leur surface Wayland et buffers GPU dès l'animation de fermeture terminée, libérant intégralement la mémoire vive.
-- **Élimination Intégrale du Polling :**
-  - Volume audio PipeWire suivi réactivement par `PwObjectTracker`.
-  - Horloge cadencée à la minute (`SystemClock.Minutes`).
-  - Débit réseau et monitoring système désactivés tant que les popups associées ne sont pas ouvertes (`running: root.isOpen`).
-- **Maintien du Thread Graphique Dédié :**
-  - Utilisation exclusive du composant natif et thread-safe `IconImage` (`Quickshell.Widgets`) pour éviter tout risque de crash de texture sous Qt 6 / Wayland.
-  - Exécutions externes toujours asynchrones via `Quickshell.execDetached`.
-
----
-
-## 🛠️ 8. Guide de Démarrage & Standard de Qualité
-
-### Prérequis Système
-- Distribution Linux avec Wayland (Arch Linux, Fedora, Debian Sid, NixOS).
-- Packages obligatoires : `hyprland>=0.56.0`, `quickshell>=0.3.1`, `uwsm`, `kitty`, `hypridle`, `hyprlock`, `hyprpaper`, `brightnessctl`, `playerctl`, `wpctl`, `wl-copy`, `wl-paste`, `cliphist`.
-
-### Procédure d'Installation
+### Mise en place
 
 ```bash
-# 1. Cloner le dépôt dans votre répertoire de travail
+# 1. Cloner le dépôt
 git clone https://github.com/hdg-zero/hdg-hyprland.git
 cd hdg-hyprland
 
-# 2. Valider la conformité des dépendances
+# 2. Vérifier les dépendances
 .config/hypr/scripts/check-dependencies.sh
 
-# 3. Créer les liens symboliques vers ~/.config/
+# 3. Lier les configurations dans ~/.config (les anciennes sont gardées en .bak)
 REPO_PATH="$(pwd)"
 
 for dir in hypr kitty quickshell; do
@@ -278,42 +105,82 @@ for file in starship.toml; do
   ln -sf "$REPO_PATH/.config/$file" "$HOME/.config/$file"
 done
 
-# 4. Créer le lien symbolique pour ~/.bashrc
+# 4. Lier le .bashrc
 if [ -f "$HOME/.bashrc" ] && [ ! -L "$HOME/.bashrc" ]; then
   mv "$HOME/.bashrc" "$HOME/.bashrc.bak"
 fi
 ln -sf "$REPO_PATH/.bashrc" "$HOME/.bashrc"
 ```
 
-### Raccourcis Clavier Principaux
+Lance ensuite la session **Hyprland (UWSM)** depuis ton gestionnaire de connexion, ou `uwsm start hyprland.desktop` depuis un TTY.
+
+## Raccourcis clavier
+
+Les raccourcis des bureaux suivent un clavier **AZERTY** (rangée `&`, `é`, `"`…).
 
 | Raccourci | Action |
 |:---|:---|
-| <kbd>SUPER</kbd> + <kbd>Espace</kbd> | Lanceur d'applications Quickshell (Obsidian Glass 5 colonnes / Mode `>`) |
-| <kbd>SUPER</kbd> + <kbd>Entrée</kbd> | Terminal Kitty |
-| <kbd>SUPER</kbd> + <kbd>E</kbd> | Gestionnaire de fichiers Nautilus |
-| <kbd>SUPER</kbd> + <kbd>M</kbd> | Menu de session plein écran (Power Menu) |
-| <kbd>SUPER</kbd> + <kbd>F</kbd> | Centre de Contrôle & Notifications (Haut-centré) |
-| <kbd>SUPER</kbd> + <kbd>Q</kbd> | Fermer la fenêtre active |
-| <kbd>SUPER</kbd> + <kbd>V</kbd> | Basculer en mode flottant |
-| <kbd>SUPER</kbd> + <kbd>P</kbd> | Capture d'écran zone interactive (`hyprshot`) |
-| <kbd>SUPER</kbd> + <kbd>W</kbd> | Historique du presse-papier |
-| <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>C</kbd> | Mode Caféine (Anti-sommeil, écran maintenu allumé) |
+| <kbd>SUPER</kbd> + <kbd>Espace</kbd> | Lanceur d'applications |
+| <kbd>SUPER</kbd> + <kbd>F</kbd> | Centre de contrôle et notifications |
+| <kbd>SUPER</kbd> + <kbd>Q</kbd> | Terminal (Kitty) |
+| <kbd>SUPER</kbd> + <kbd>E</kbd> | Gestionnaire de fichiers (Nautilus) |
+| <kbd>SUPER</kbd> + <kbd>C</kbd> | Fermer la fenêtre active |
+| <kbd>SUPER</kbd> + <kbd>V</kbd> | Basculer la fenêtre en flottant |
+| <kbd>SUPER</kbd> + <kbd>P</kbd> | Pseudo-tiling |
+| <kbd>SUPER</kbd> + <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> | Changer de fenêtre |
+| <kbd>SUPER</kbd> + <kbd>ALT</kbd> + flèches | Redimensionner la fenêtre |
+| <kbd>SUPER</kbd> + <kbd>&</kbd> … <kbd>à</kbd> | Aller au bureau 1 à 10 |
+| <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>&</kbd> … <kbd>à</kbd> | Envoyer la fenêtre au bureau 1 à 10 |
+| <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>←</kbd> <kbd>→</kbd> | Bureau précédent / suivant |
+| <kbd>SUPER</kbd> + <kbd>S</kbd> | Afficher le bureau spécial (scratchpad) |
+| <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>S</kbd> | Envoyer la fenêtre au scratchpad |
+| <kbd>SUPER</kbd> + <kbd>I</kbd> / <kbd>Y</kbd> / <kbd>U</kbd> | Capture de l'écran / de la fenêtre / d'une zone |
+| <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>L</kbd> | Verrouiller la session |
+| <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>C</kbd> | Mode Caféine (écran maintenu allumé) |
+| <kbd>SUPER</kbd> + <kbd>A</kbd> | Changer de disposition clavier |
+| <kbd>SUPER</kbd> + <kbd>B</kbd> / <kbd>R</kbd> | Bitwarden / Mullvad |
 
----
+À la souris : <kbd>SUPER</kbd> + clic gauche pour déplacer une fenêtre, <kbd>SUPER</kbd> + clic droit pour la redimensionner, <kbd>SUPER</kbd> + molette pour changer de bureau. Les touches multimédia (volume, luminosité, lecture) fonctionnent aussi écran verrouillé.
 
-## 🔮 9. Dette Technique & Vision Moyen Terme
+Au touchpad (`hl.gesture`) : 3 doigts gauche/droite pour changer de bureau (instantané, sans slide), 3 doigts haut/bas pour activer/quitter le plein écran, 4 doigts haut pour ouvrir Kitty, 4 doigts bas pour fermer la fenêtre active.
 
-- [x] Barre d'état Quickshell interactive multi-écrans et popups détaillées avec `LazyPopup.qml`.
-- [x] Serveur de notifications D-Bus et Centre de Contrôle haut-centré (480px max, accent ardoise, toggles 64px, notifications groupées par application et bloc-notes à 40% de la hauteur d’écran).
-- [x] Menu de Session plein écran natif Quickshell sous UWSM.
-- [x] Lanceur d'applications natif Quickshell avec mode terminal `>` et Top 5 des commandes shell.
-- [x] Lazy loading intégral et cycle de vie destroy-on-close sur toutes les fenêtres secondaires et popups.
-- [ ] Support d'un sélecteur graphique de fonds d'écran intégré à Quickshell.
-- [ ] Module de gestion de profils d'affichage multi-écrans à la volée depuis le Centre de Contrôle.
+## Personnalisation
 
----
+| Je veux changer… | Fichier |
+|:---|:---|
+| Les raccourcis | `.config/hypr/binds.lua` |
+| Le terminal, le gestionnaire de fichiers, les programmes au démarrage | `.config/hypr/programs.lua` |
+| Mon écran (résolution, fréquence, échelle) | `.config/hypr/profiles/default.lua` |
+| Le fond d'écran | `.config/hypr/hyprpaper.conf` (images dans `.config/hypr/picture/`) |
+| Les couleurs, polices et rayons du shell | `.config/quickshell/theme/Theme.qml` |
+| Les fonds d'écran et leurs accents associés | `.config/quickshell/wallpaper/WallpaperService.qml` |
+| Les modules de la barre et leur ordre | `.config/quickshell/bar/sections/` |
+| L'écran de verrouillage et la veille | `.config/hypr/hyprlock.conf`, `.config/hypr/hypridle.conf` |
 
-## 📄 Licence
+## Documentation
 
-Ce projet est distribué sous licence MIT. Voir le fichier [LICENSE](LICENSE) pour plus d'informations.
+| Document | Contenu |
+|:---|:---|
+| [Architecture](docs/architecture.md) | Fonctionnement d'ensemble, arborescence, données, sécurité, performances |
+| [Design Verre noir](docs/quickshell-verre-noir.md) | Tokens de thème, flou Hyprland, thème Noir mat et fonds d'écran |
+| [Barre d'état](docs/quickshell-bar.md) | Modules, popups et chargement à la demande |
+| [Centre de contrôle et notifications](docs/quickshell-notifications.md) | Serveur D-Bus, panneau, toasts |
+| [Lanceur](docs/quickshell-launcher.md) | Recherche, historique, mode commande |
+| [Session](docs/quickshell-session.md) | Actions système, IPC, alerte batterie |
+| [Configuration Hyprland](.config/hypr/README.md) | Fichiers Lua et gestion des écrans |
+| [Bash](docs/bash.md) | `.bashrc`, alias et correctif Bluetooth |
+| [Diagnostic des ralentissements](docs/diagnostic-lags.md) | Mesurer CPU, mémoire, disque et GPU |
+| [Changelog](CHANGELOG.md) | Historique des versions |
+
+## Feuille de route
+
+- [x] Barre d'état multi-écrans et popups chargées à la demande
+- [x] Serveur de notifications et centre de contrôle
+- [x] Lanceur natif avec mode commande
+- [x] Historique du presse-papier et alerte batterie
+- [x] Sélecteur de fonds d'écran intégré à Quickshell
+- [ ] Gestion des profils d'écran à la volée depuis le centre de contrôle
+
+## Licence
+
+Distribué sous licence MIT. Voir [LICENSE](LICENSE).

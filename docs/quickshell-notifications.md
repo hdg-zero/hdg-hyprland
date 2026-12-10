@@ -9,13 +9,13 @@ Documentation technique du sous-système de notifications D-Bus et du Centre de 
 Le sous-système de notifications réside dans `.config/quickshell/notifications/` et remplace intégralement SwayNC :
 - **Serveur D-Bus Natif :** Implémentation complète de la spécification standard `org.freedesktop.Notifications`.
 - **Centre de Contrôle Inspiré d'Apple :** Positionné en **haut au milieu** de l'écran (centré horizontalement sur l'axe X, calé sous la barre d'état sur l'axe Y), avec fond assombri dismissible au clic (`backdrop`) ou via la touche <kbd>Échap</kbd>.
-- **Design Obsidian & Ardoise :** Fond sombre en dégradé discret, bordure neutre et accent bleu grisé `#8297a6`. La palette et la typographie sans-serif de `NotificationStyle.qml` sont reprises par les toasts et les popups via `PopupStyle.qml`. La barre conserve son thème propre.
+- **Design Verre noir :** Tokens centralisés dans `Theme.qml` (fond verre translucide ou thème *Noir mat* opaque, accent `#9fb6c6` ou assorti au fond d'écran, typographie `Inter`). `NotificationStyle.qml` et `PopupStyle.qml` restent des alias vers `Theme.qml` partagés avec les toasts et popups.
 - **Dimensions Fixes & Proportions Carrées :**
   - **Largeur standardisée :** 480 px (`Theme.notificationPanelWidth: 480`) avec réduction uniquement si la largeur disponible est inférieure. La carte est bornée à la hauteur disponible et défile sur les petits écrans.
   - **Toggles tactiles rapides :** Pavés quasi carrés de 64 px de hauteur (Wi-Fi, Bluetooth, Caféine, Micro, Audio), sans libellés permanents ; noms accessibles et commandes accessibles au clavier, sans infobulles au survol.
   - **Curseurs fins :** Volume et luminosité regroupés dans une surface de 84 px, avec icônes, poignées et pourcentages en direct. Réglage par glissement ou au clavier.
-  - **Barre d'actions par icônes :** Verrouiller, Éteindre, Ne pas déranger, Effacer les notifications et Fermer (32 px).
-  - **Bloc-notes persistant (Scratchpad) :** Zone de saisie proportionnelle à 40% de la hauteur d'écran (`Theme.scratchpadHeightRatio: 0.40`).
+  - **Barre d'actions par icônes :** Verrouiller, Éteindre (confirmation en 2 clics dans une fenêtre de 3 s), Fond d'écran et thème (`WallpaperPicker.qml`), Effacer les notifications et Fermer (32 px).
+  - **Bloc-notes persistant (Scratchpad) :** Zone de saisie proportionnelle à 40 % de la hauteur d'écran (`Theme.scratchpadHeightRatio: 0.40`), chargée de manière asynchrone avec verrouillage `readOnly` tant que la lecture initiale n'est pas terminée (`scratchpadLoaded`).
   - **Historique groupé par application :** Une notification récente visible par groupe, compteur et dépliage. Suppression individuelle, par groupe ou globale. Hauteur de défilement adaptative de 80 à 200 px pour préserver la place du bloc-notes.
 - **Toasts OSD Éphémères :** Alertes visuelles animées de 380 px de large avec ligne de compte à rebours de 1 px, mise à jour à 10 Hz et pause réelle au survol. Quatre cartes au maximum ; une notification remplacée sous le même identifiant n’est pas dupliquée.
 - **Lazy Loading & Destructibilité :** Instanciation à la demande par `Loader` dans `shell.qml` et destruction à la fermeture pour une consommation mémoire nulle hors utilisation.
@@ -40,6 +40,7 @@ Le sous-système de notifications réside dans `.config/quickshell/notifications
     ├── QuickSettings.qml        # 5 toggles de 64px (Wi-Fi, BT, Caféine, Micro, Audio)
     ├── VolumeBrightnessSliders.qml # Deux curseurs fins dans une surface de 84px
     ├── NotificationList.qml     # Groupes dépliables (200px max), actions et état vide
+    ├── WallpaperPicker.qml      # Sélecteur de fonds d'écran et réglages Verre noir / Noir mat
     └── Scratchpad.qml           # Mini bloc-notes persistant à hauteur relative 40% (scratchpad.txt)
 ```
 
@@ -72,7 +73,7 @@ Le sous-système de notifications réside dans `.config/quickshell/notifications
 - **`VolumeBrightnessSliders.qml` :** Curseurs Qt Quick Controls stylisés, volume réactif via PipeWire et luminosité via brightnessctl avec debounce de 40 ms.
 - **`NotificationList.qml` :** Groupes triés par réception récente ; identité `desktopEntry` avec repli sur `appName`. Un groupe replié affiche sa notification la plus récente. L’état déplié survit aux changements de la liste pendant l’ouverture. Les actions reviennent à la ligne ; `invoke()` respecte le comportement des notifications résidentes.
 - **`NotificationGroups.js` :** Fonctions de regroupement et de temps relatif, testables sans session graphique. Les compteurs indiquent le nombre de notifications suivies, sans distinction lu/non lu.
-- **`Scratchpad.qml` :** Bloc-notes persistant à hauteur relative (40% de la hauteur d'écran via `Theme.scratchpadHeightRatio`) synchronisé automatiquement dans `$XDG_STATE_HOME/quickshell/scratchpad.txt` avec raccourci de copie instantanée dans le presse-papier (`wl-copy`).
+- **`Scratchpad.qml` :** Bloc-notes persistant à hauteur relative (40 % de la hauteur d'écran via `Theme.scratchpadHeightRatio`) synchronisé de manière asynchrone dans `$XDG_STATE_HOME/quickshell/scratchpad.txt` (verrouillé `readOnly` avant `scratchpadLoaded`), avec raccourci de copie instantanée dans le presse-papier (`wl-copy`).
 
 
 ## Validation

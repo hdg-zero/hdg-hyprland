@@ -13,7 +13,7 @@ La barre d'état Quickshell est déployée dynamiquement sur tous les moniteurs 
 - **Découpage modulaire :** [`BarContent.qml`](file:///Projets/github/hdg-hyprland/.config/quickshell/bar/BarContent.qml) structure 3 sous-sections indépendantes sous `.config/quickshell/bar/sections/` :
   - **`LeftSection.qml`** : Lanceur, Workspaces, métriques matérielles (CPU, RAM, Réseau) et lecteur multimédia MPRIS.
   - **`CenterSection.qml`** : Titre épuré de l'application active (`ActiveWindow`).
-  - **`RightSection.qml`** : Barre des tâches (`TaskbarModule`), System Tray, curseurs et jauges (Luminosité, Volume, Batterie, Notifications, Horloge, Power).
+  - **`RightSection.qml`** : Barre des tâches (`TaskbarModule`), System Tray regroupé, presse-papier, Caféine, curseurs et jauges (Luminosité, Volume, Batterie, Notifications, Horloge, Power).
 
 ---
 
@@ -42,7 +42,8 @@ La barre d'état Quickshell est déployée dynamiquement sur tous les moniteurs 
 │   ├── MprisModule.qml      # Lecteur musical MPRIS (12% écran)
 │   ├── ActiveWindow.qml     # Titre de la fenêtre active
 │   ├── TaskbarModule.qml    # Icônes natives, débordement horizontal et focus visible
-│   ├── SystemTrayModule.qml # Zone de notification système SNI filtrée
+│   ├── SystemTrayModule.qml # Tray SNI regroupé en une pastille (ouvre TrayPopup)
+│   ├── ClipboardModule.qml  # Historique du presse-papier cliphist (ouvre ClipboardPopup)
 │   ├── CaffeineModule.qml   # Module Caféine (anti-sommeil, inhibition Wayland)
 │   ├── BacklightModule.qml  # Jauge de rétroéclairage
 │   ├── VolumeModule.qml     # Jauge de volume PipeWire réactive
@@ -53,10 +54,12 @@ La barre d'état Quickshell est déployée dynamiquement sur tous les moniteurs 
 │   └── qmldir               # Déclaration de module
 └── popups/                  # Fenêtres flottantes interactives (survol / clic)
     ├── AppPopup.qml         # Aperçu d'application, badges d'état et action Fermer
+    ├── ClipboardPopup.qml   # 40 dernières entrées cliphist : recopier, supprimer, tout effacer
     ├── ClockPopup.qml       # Calendrier dynamique du mois, secondes et uptime
     ├── MprisPopup.qml       # Pochette HD centrée et contrôles multimédias
     ├── NetworkPopup.qml     # Adresse locale, débits ↑/↓ et boutons nmtui/VPN
-    ├── PowerPopup.qml       # Menu compact d'extinction rapide
+    ├── PowerPopup.qml       # Menu compact : verrouiller, veille, déconnexion, redémarrer, éteindre
+    ├── TrayPopup.qml        # Applications du tray et leurs menus (conservée après la 1re ouverture)
     └── qmldir               # Déclaration de module
 ```
 
@@ -64,15 +67,17 @@ La barre d'état Quickshell est déployée dynamiquement sur tous les moniteurs 
 
 ## 🎨 3. Design Tokens & Ratios (`Theme.qml`)
 
+Tokens globaux, encore utilisés par le lanceur (accent Glacier Blue). La barre, les popups, le panneau et les toasts utilisent la palette ardoise de `BarStyle.qml` et `NotificationStyle.qml` (accent `#8297a6`), décrite plus bas.
+
 | Token | Valeur | Rôle |
 |:---|:---|:---|
-| `background` | `rgba(11, 15, 20, 0.88)` | Fond principal Obsidian Glass de la barre |
+| `background` | `rgba(11, 15, 20, 0.88)` | Fond Obsidian Glass global (lanceur) |
 | `cardBackground` | `rgba(18, 25, 32, 0.94)` | Fond des popups flottantes et cartes |
 | `cardBackgroundHover` | `rgba(35, 47, 60, 0.98)` | Fond des éléments interactifs au survol |
 | `glassBorder` | `rgba(93, 173, 226, 0.25)` | Bordure subtile façon verre (Glacier Blue) |
 | `accent` | `#5dade2` | Couleur d'accent principale (Glacier Blue) |
 | `accentSecondary` | `#85c1e9` | Couleur d'accent secondaire (Glacier Light Blue) |
-| `barHeightRatio` | `0.024` | Ratio de hauteur relative de la barre (~25px en 1080p, ~34px en 1440p) |
+| `barHeightRatio` | `0.024` | Ratio de hauteur relative de la barre (26 px en 1080p, 35 px en 1440p, minimum 24 px) |
 | `notificationPanelWidth` | `480` | Largeur fixe standardisée du Centre de Contrôle (haut-centré) |
 | `notificationToastWidth` | `380` | Largeur fixe standardisée des toasts de notifications OSD |
 | `moduleWidthPercentMetrics` | `0.038` | Largeur relative des modules CPU / RAM (3.8% écran) |
@@ -95,7 +100,8 @@ La barre d'état Quickshell est déployée dynamiquement sur tous les moniteurs 
 
 ### 📌 Section Droite (`RightSection.qml`)
 - **Barre des Tâches (`TaskbarModule` + `AppPopup`) :** Icônes des fenêtres ouvertes avec rendu thread-safe `IconImage`. Popup au survol avec statut plein écran/flottant, workspace assigné et boutons Focus/Fermer.
-- **System Tray (`SystemTrayModule`) :** Zone de notification SNI native Wayland filtrée.
+- **System Tray (`SystemTrayModule` + `TrayPopup`) :** Applications SNI regroupées derrière une seule pastille ; survol ou clic pour afficher la liste et leurs menus.
+- **Presse-papier (`ClipboardModule` + `ClipboardPopup`) :** Clic pour parcourir l'historique cliphist ; clic sur une entrée pour la recopier, clic milieu pour la supprimer.
 - **󰅶 Mode Caféine (`CaffeineModule`) :** Bascule directe au clic du maintien de l'écran allumé (inhibition Wayland native `idle-inhibit-unstable-v1`).
 - **󰃠 Luminosité (`BacklightModule`) :** Réglage à la molette (pas de 3%).
 - **󰕾 Volume Audio (`VolumeModule`) :** Réglage à la molette (pas de 5%), mixeur Pavucontrol au clic droit.
@@ -109,7 +115,7 @@ La barre d'état Quickshell est déployée dynamiquement sur tous les moniteurs 
 ## ⚡ 5. Modèle d'Interaction, Lazy Loading & Destroy-on-Close
 
 Dans [`LazyPopup.qml`](file:///Projets/github/hdg-hyprland/.config/quickshell/components/LazyPopup.qml) et [`ModulePopup.qml`](file:///Projets/github/hdg-hyprland/.config/quickshell/components/ModulePopup.qml) :
-- **Instanciation Paresseuse & Destroy-on-Close :** Les 11 popups de la barre ne sont pas maintenues en mémoire vive. Le composant `LazyPopup` n'instancie la surface `PopupWindow` et ses vues QML qu'à l'entrée du curseur (`hoverRequested`) ou au clic (`clickRequested`), et détruit immédiatement l'instance dès la fin de l'animation de fermeture (`onFullyClosed`).
+- **Instanciation Paresseuse & Destroy-on-Close :** Les sept popups de la barre ne sont pas maintenues en mémoire vive (sauf `TrayPopup`, déclarée `keepAlive` : conservée après sa première ouverture). Le composant `LazyPopup` n'instancie la surface `PopupWindow` et ses vues QML qu'à l'entrée du curseur (`hoverRequested`) ou au clic (`clickRequested`), et détruit immédiatement l'instance dès la fin de l'animation de fermeture (`onFullyClosed`).
 - **Délai d'ouverture anti-spam (`140 ms`) :** Évite les instanciations et ouvertures accidentelles lors d'un simple balayage rapide du curseur.
 - **Délai de fermeture fluide (`320 ms`) :** Permet la transition naturelle du curseur entre le bouton de la barre et la popup flottante sans rupture d'ancrage.
 - **Animations cubiques fluides :** Fondu d'opacité `0.0 ➔ 1.0` en 150ms (`Easing.OutCubic`) et micro-zoom d'apparition `0.98 ➔ 1.0`.

@@ -9,11 +9,10 @@ Du verre très sombre posé sur du noir pur, pensé pour les écrans AMOLED. Ré
 | `theme/Theme.qml` | Seul jeu de tokens : couleurs (Verre et Noir mat), polices, rayons, mouvement. Garde les anciens noms (`textPrimary`, `cardBackground`…) en alias. |
 | `bar/BarStyle.qml`, `components/PopupStyle.qml`, `notifications/NotificationStyle.qml` | Alias vers `Theme`, gardés pour ne pas toucher aux fichiers qui les lisent. |
 | `components/GlassRim.qml` | Contour spéculaire en dégradé (Shape, deux sous-chemins pair-impair, sans shader). |
-| `components/GlassCard.qml` | Plaque de verre : teinte, lumière interne, contour. |
 | `components/SelectionLens.qml` | Toute sélection : bureau actif, jour courant, résultat du lanceur, survol des listes. |
 | `components/GlassSwitch.qml` | Interrupteur : Ne pas déranger, Thème assorti, Noir mat. |
 | `wallpaper/WallpaperService.qml` | Fonds d'écran (accent fixé par fond), hyprpaper, choix mémorisés. |
-| `bar/modules/WallpaperModule.qml`, `bar/popups/WallpaperPopup.qml` | Sélecteur dans la barre. |
+| `notifications/components/WallpaperPicker.qml` | Sélecteur de fonds d'écran et de thème dans le centre de contrôle. |
 
 ## Règles
 
@@ -23,7 +22,7 @@ Du verre très sombre posé sur du noir pur, pensé pour les écrans AMOLED. Ré
 4. `accent` ne marque qu'un état. Il suit le fond d'écran quand « Thème assorti » est actif.
 5. La barre est discrète : valeurs au repos en `textSecondary`.
 6. Capsules partout (`radiusPill`) ; plaques `radiusLarge` 22, toasts `radiusToast` 20, lanceur `radiusXLarge` 26.
-7. Polices : `Theme.fontFamily` (Manrope) pour le texte, `Theme.iconFontFamily` pour tout glyphe Nerd Font, `Theme.monoFontFamily` pour les chemins et commandes.
+7. Polices : `Theme.fontFamily` (`Inter`) pour le texte, `Theme.iconFontFamily` pour tout glyphe Nerd Font, `Theme.monoFontFamily` pour les chemins et commandes.
 
 ## Flou (Hyprland)
 
@@ -35,7 +34,7 @@ Noir mat rend toutes les surfaces opaques et coupe le flou à chaud :
 hyprctl eval 'hl.config({ decoration = { blur = { enabled = false } } })'
 ```
 
-Un `hyprctl reload` remet le flou ; le shell le recoupe au prochain changement de thème ou redémarrage. Le script `bench-blur.sh`, fourni à part avec la maquette, mesure le coût du flou.
+Un `hyprctl reload` remet le flou côté Hyprland ; `WallpaperService.qml` écoute l'événement `configreloaded` via `Hyprland.rawEvent` et recoupe aussitôt le flou si le thème Noir mat est actif. Le script `bench-blur.sh`, fourni à part avec la maquette, mesure le coût du flou.
 
 ## Fonds d'écran
 
@@ -43,12 +42,10 @@ La liste et l'accent de chaque fond sont dans `WallpaperService.wallpapers` : te
 
 ## Installation
 
-Manrope n'est pas dans les dépôts officiels et le paquet AUR `ttf-manrope` est cassé (404 sur sa source) :
+La police `Inter` est disponible dans les dépôts officiels Arch Linux (`inter-font`) avec `ttf-jetbrains-mono-nerd` :
 
-```
-mkdir -p ~/.local/share/fonts/manrope
-curl -L -o ~/.local/share/fonts/manrope/Manrope.ttf "https://github.com/google/fonts/raw/main/ofl/manrope/Manrope%5Bwght%5D.ttf"
-fc-cache -f
+```bash
+sudo pacman -S inter-font ttf-jetbrains-mono-nerd
 ```
 
-`check-dependencies.sh` vérifie Manrope et la Nerd Font.
+`check-dependencies.sh` vérifie `Inter` et `JetBrainsMono Nerd Font`.
