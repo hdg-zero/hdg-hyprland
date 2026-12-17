@@ -5,8 +5,7 @@ import "../wallpaper"
 
 // Verre noir : jeu de tokens unique du shell (design system « Verre noir », 2026-11-04).
 // Deux thèmes : Verre (translucide, flou Hyprland) et Noir mat (opaque, sans flou).
-// Toutes les couleurs du shell passent par ce fichier ; BarStyle, PopupStyle et
-// NotificationStyle n'en sont que des alias pour garder leurs noms historiques.
+// Toutes les couleurs, dimensions et fonctions de mise en page du shell passent par ce fichier.
 Singleton {
     id: root
 
@@ -119,6 +118,26 @@ Singleton {
 
     readonly property int notificationPanelWidth: 480
     readonly property int notificationToastWidth: 380
+
+    // --- Constantes de barre et popups ---------------------------------------------------
+    readonly property int taskSpacing: 6
+    readonly property int popupPadding: spacingLg
+    readonly property int popupMetricWidth: 300
+    readonly property int popupMetricHeight: 150
+
+    function metricWidth(width) {
+        return Math.max(72, Math.round(width * moduleWidthPercentMetrics));
+    }
+
+    function networkWidth(width) {
+        return Math.max(90, Math.round(width * moduleWidthPercentNetwork));
+    }
+
+    function musicWidth(width) {
+        var extra = 2 * (metricWidth(width) - Math.round(width * moduleWidthPercentMetrics))
+            + networkWidth(width) - Math.round(width * moduleWidthPercentNetwork);
+        return Math.max(48, Math.round(width * moduleWidthPercentMpris) - extra);
+    }
 
     function relWidth(ratio, screen) {
         var w = (screen && screen.width > 0) ? screen.width : 1920;

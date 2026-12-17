@@ -16,7 +16,7 @@ Item {
         anchors.fill: parent
         text: root.windowTitle
         textFormat: Text.PlainText
-        font.family: BarStyle.fontFamily
+        font.family: Theme.fontFamily
         font.pixelSize: 12
         font.weight: Font.Medium
         color: Theme.textSecondary

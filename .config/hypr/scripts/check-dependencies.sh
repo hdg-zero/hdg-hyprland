@@ -12,8 +12,10 @@ REQUIRED_DEPS=(
   hyprshot
   kitty
   notify-send
+  pidof
   playerctl
   quickshell
+  systemd-inhibit
   uwsm
   wl-copy
   wl-paste
@@ -37,6 +39,7 @@ OPTIONAL_DEPS=(
   nm-connection-editor
   nmcli
   pavucontrol
+  rfkill
   starship
   udiskie
 )

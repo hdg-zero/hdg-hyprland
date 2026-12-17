@@ -8,12 +8,10 @@ import "../../caffeine"
 BarPillButton {
     id: root
 
-    property var parentWindow: null
-
     active: CaffeineService.active
     description: CaffeineService.active ? "Caféine activée" : "Caféine désactivée"
     icon: CaffeineService.active ? "󰅶" : "󰾪"
-    iconColor: CaffeineService.active ? BarStyle.accentText : Theme.textDisabled
+    iconColor: CaffeineService.active ? Theme.accent : Theme.textDisabled
     text: CaffeineService.active ? "ON" : ""
     textColor: CaffeineService.active ? Theme.accent : Theme.textSecondary
     customPaddingH: Theme.spacingSm

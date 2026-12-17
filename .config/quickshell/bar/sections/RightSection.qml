@@ -24,7 +24,7 @@ RowLayout {
     BacklightModule { id: backlight; parentWindow: root.parentWindow }
     VolumeModule { id: volume; parentWindow: root.parentWindow }
     BatteryModule { id: battery; parentWindow: root.parentWindow }
-    NotificationButton { id: notifications }
+    NotificationButton { id: notifications; parentWindow: root.parentWindow }
     ClockModule { id: clock; parentWindow: root.parentWindow }
     PowerButton { id: power; parentWindow: root.parentWindow }
 }

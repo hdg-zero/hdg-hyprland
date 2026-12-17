@@ -11,7 +11,7 @@ BarPillButton {
     description: "Lanceur"
 
     icon: "󰣇"
-    iconColor: BarStyle.accentText
+    iconColor: Theme.accent
     customPaddingH: Theme.spacingSm
     customPaddingV: 1
     

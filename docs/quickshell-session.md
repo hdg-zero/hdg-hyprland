@@ -31,7 +31,7 @@ Le module fournit aussi l'**alerte de batterie faible**, instanciée une seule f
 | Action | Commande exécutée |
 |:---|:---|
 | Verrouiller | `loginctl lock-session` (hypridle lance hyprlock) |
-| Veille | `loginctl lock-session && systemctl suspend` |
+| Veille | `systemctl suspend` (`hypridle.conf` verrouille via `before_sleep_cmd` et `inhibit_sleep = 3`) |
 | Déconnexion | `uwsm stop` |
 | Redémarrer | `systemctl reboot` |
 | Éteindre | `systemctl poweroff` |

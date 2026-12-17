@@ -17,39 +17,22 @@ Singleton {
     readonly property string pictureDir: Quickshell.env("HOME") + "/.config/hypr/picture"
     readonly property string noirPath: Quickshell.shellPath("wallpaper/assets/noir-pur.png")
 
-    // Fonds connus. Un fichier ajouté plus tard au dossier n'apparaît qu'une fois listé ici :
-    // l'accent est un choix de design, pas une extraction automatique.
-    // group « photos » : tes images ; group « verre-noir » : les fonds de la maquette
-    // (exportés en 3840 × 2160, préfixe vn-, dans le même dossier picture/).
-    readonly property string designDir: pictureDir
+    // Fonds vectoriels/géométriques et Noir pur (8 entrées = grille 2×4).
     readonly property var wallpapers: [
-        { group: "photos", name: "Nuit", path: pictureDir + "/wd_4.jpg", accent: "#8fc9c9" },
-        { group: "photos", name: "Lac", path: pictureDir + "/wd_blue.jpg", accent: "#7fc8e0" },
-        { group: "photos", name: "Iceberg", path: pictureDir + "/w2.jpg", accent: "#a9c4ff" },
-        { group: "photos", name: "Lune", path: pictureDir + "/wd_3.jpg", accent: "#d6d0c4" },
-        { group: "photos", name: "Dune", path: pictureDir + "/wd_2.jpg", accent: "#b8c0c8" },
-        { group: "photos", name: "Désert", path: pictureDir + "/wd_red.jpg", accent: "#e8a08c" },
-        { group: "photos", name: "Volcan", path: pictureDir + "/wd_red2.jpg", accent: "#f29a6e" },
-        { group: "photos", name: "Graphite", path: pictureDir + "/w1.jpg", accent: "#a9b3bc" },
-        { group: "verre-noir", name: "Ardoise", path: designDir + "/vn-ardoise.jpg", accent: "#9fb6c6" },
-        { group: "verre-noir", name: "Nébuleuse", path: designDir + "/vn-nebuleuse.jpg", accent: "#c2a8ff" },
-        { group: "verre-noir", name: "Orbite", path: designDir + "/vn-orbite.jpg", accent: "#8fc4ff" },
-        { group: "verre-noir", name: "Éclipse", path: designDir + "/vn-eclipse.jpg", accent: "#f5c58c" },
-        { group: "verre-noir", name: "Prisme", path: designDir + "/vn-prisme.jpg", accent: "#8fb8ff" },
-        { group: "verre-noir", name: "Isométrie", path: designDir + "/vn-isometrie.jpg", accent: "#7fd2ff" },
-        { group: "verre-noir", name: "Ondes", path: designDir + "/vn-ondes.jpg", accent: "#7fdcc6" },
-        { group: "verre-noir", name: "Aube", path: designDir + "/vn-aube.jpg", accent: "#f3c97a" },
-        { group: "verre-noir", name: "Noir pur", path: noirPath, accent: "#8297a6" }
+        { name: "Ardoise", path: pictureDir + "/vn-ardoise.jpg", accent: "#9fb6c6" },
+        { name: "Isométrie", path: pictureDir + "/vn-isometrie.jpg", accent: "#7fd2ff" },
+        { name: "Ondes", path: pictureDir + "/vn-ondes.jpg", accent: "#7fdcc6" },
+        { name: "Prisme", path: pictureDir + "/vn-prisme.jpg", accent: "#8fb8ff" },
+        { name: "Orbite", path: pictureDir + "/vn-orbite.jpg", accent: "#8fc4ff" },
+        { name: "Éclipse", path: pictureDir + "/vn-eclipse.jpg", accent: "#f5c58c" },
+        { name: "Aube", path: pictureDir + "/vn-aube.jpg", accent: "#f3c97a" },
+        { name: "Noir pur", path: noirPath, accent: "#8297a6" }
     ]
 
-    function wallpapersIn(group) {
-        return wallpapers.filter(function(w) { return w.group === group; });
-    }
-
     // Fond appliqué par hyprpaper.conf au démarrage (avant que le shell ne réapplique le choix).
-    readonly property string defaultPath: pictureDir + "/wd_4.jpg"
+    readonly property string defaultPath: pictureDir + "/vn-ardoise.jpg"
 
-    readonly property string currentPath: settings.wallpaper !== "" ? settings.wallpaper : defaultPath
+    readonly property string currentPath: (settings.wallpaper !== "" && indexOf(settings.wallpaper) >= 0) ? settings.wallpaper : defaultPath
     readonly property int currentIndex: indexOf(currentPath)
     readonly property string currentAccent: currentIndex >= 0 ? wallpapers[currentIndex].accent : ""
     readonly property bool matchAccent: settings.matchAccent
@@ -160,7 +143,12 @@ Singleton {
     function restore() {
         if (restored) return;
         restored = true;
-        if (settings.wallpaper !== "" && settings.wallpaper !== defaultPath) apply(settings.wallpaper, 0);
+        if (settings.wallpaper !== "" && indexOf(settings.wallpaper) < 0) {
+            settings.wallpaper = defaultPath;
+            apply(defaultPath, 0);
+        } else if (settings.wallpaper !== "" && settings.wallpaper !== defaultPath) {
+            apply(settings.wallpaper, 0);
+        }
         if (settings.matte) syncBlur();
     }
 }

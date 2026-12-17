@@ -14,7 +14,8 @@ Singleton {
     }
 
     function suspend() {
-        Quickshell.execDetached(["sh", "-c", "loginctl lock-session && systemctl suspend"]);
+        // hypridle.conf assure le verrouillage via before_sleep_cmd et inhibit_sleep = 3.
+        Quickshell.execDetached(["systemctl", "suspend"]);
     }
 
     function logout() {

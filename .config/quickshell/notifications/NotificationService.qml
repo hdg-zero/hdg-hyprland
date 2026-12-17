@@ -7,10 +7,27 @@ import Quickshell.Services.Notifications as Notifs
 Singleton {
     id: root
 
-    property bool dnd: false
+    property bool dnd: notifSettings.dnd
     property bool panelVisible: false
     property var activeToasts: []
     property var receivedAt: ({})
+
+    FileView {
+        id: notifStateFile
+        path: Quickshell.statePath("notifications.json")
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onAdapterUpdated: writeAdapter()
+        onLoadFailed: function(error) {
+            if (error === FileViewError.FileNotFound) writeAdapter();
+        }
+
+        JsonAdapter {
+            id: notifSettings
+            property bool dnd: false
+        }
+    }
 
     // Validation stricte du contenu textuel d'une notification :
     // Élimine les notifications vides, les balises HTML orphelines (<p></p>, <span>),
@@ -51,7 +68,7 @@ Singleton {
         id: notifServer
 
         bodySupported: true
-        bodyMarkupSupported: true
+        bodyMarkupSupported: false
         imageSupported: true
         keepOnReload: false
 
@@ -82,14 +99,15 @@ Singleton {
                 root.dismissToast(receivedId);
             });
 
-            // Si en mode Ne Pas Déranger, ne pas afficher de toast flottant (sauvegardé directement dans l'historique)
-            if (root.dnd) return;
+            // En mode Ne Pas Déranger, seules les alertes critiques (ex: batterie 10 %) affichent un toast.
+            var isCritical = notif.urgency === Notifs.NotificationUrgency.Critical;
+            if (root.dnd && !isCritical) return;
 
             var timeoutMs = 6000;
             // Urgence
             if (notif.urgency === Notifs.NotificationUrgency.Low) {
                 timeoutMs = 3500;
-            } else if (notif.urgency === Notifs.NotificationUrgency.Critical) {
+            } else if (isCritical) {
                 timeoutMs = 0; // Infini pour les alertes critiques
             }
 
@@ -125,7 +143,7 @@ Singleton {
     }
 
     function toggleDnd() {
-        root.dnd = !root.dnd;
+        notifSettings.dnd = !notifSettings.dnd;
     }
 
     function clearAll() {

@@ -21,24 +21,26 @@ Pas de Waybar, de SwayNC, de wlogout ni de rofi : la barre, les popups, le centr
 ### Barre d'état
 - Bureaux occupés et actifs, changement au clic ou à la molette.
 - CPU, RAM et débit réseau en direct, lus en asynchrone.
-- Lecteur de musique MPRIS avec pochette et commandes.
+- Lecteur de musique MPRIS avec pochette, progression interactive et sélecteur de source.
 - Fenêtres ouvertes défilantes, titre de la fenêtre active centré dans l'espace libre.
-- Tray regroupé dans une seule pastille, historique du presse-papier (cliphist), mode Caféine.
-- Luminosité et volume à la molette, batterie, horloge avec calendrier, menu énergie.
+- Tray regroupé dans une seule pastille avec menus contextuels natifs, historique du presse-papier (cliphist), mode Caféine.
+- Luminosité et volume à la molette, basculement rapide des sorties audio au clic gauche, batterie (autonomie, watts et gouverneur CPU), horloge avec calendrier navigable, menu énergie sécurisé.
+- OSD flottant paresseux pour volume, micro et luminosité (pratique en plein écran).
 - Une barre par écran, sur toutes les sorties connectées.
 
 ### Centre de contrôle et notifications
 - Serveur de notifications D-Bus natif, sans démon tiers.
-- Cinq réglages rapides : Wi-Fi, Bluetooth, Caféine, micro et audio.
-- Curseurs de volume et de luminosité, mode Ne pas déranger.
+- Cinq réglages rapides natifs : Wi-Fi, Bluetooth, Caféine, micro et audio.
+- Sélecteur rapide de profils d'écrans à la volée (*Étendu*, *Interne seul*, *Externe seul*, *Miroir*) et sélecteur de fonds d'écran.
+- Curseurs de volume et de luminosité, mode Ne pas déranger persistant (les alertes critiques restent visibles).
 - Notifications groupées par application, avec dépliage et suppression par groupe.
-- Bloc-notes persistant, prêt à la saisie dès l'ouverture (<kbd>SUPER</kbd> + <kbd>F</kbd>).
+- Bloc-notes persistant avec suivi du curseur, prêt à la saisie dès l'ouverture (<kbd>SUPER</kbd> + <kbd>F</kbd>).
 - Toasts qui se mettent en pause au survol, quatre au maximum, sans doublons.
 - Alerte de batterie faible (20 %) et critique (10 %).
 
 ### Lanceur
 - Grille de 5 colonnes, triée selon tes applications les plus lancées.
-- Mode commande : tape `>` pour exécuter une commande dans Kitty, avec le top 5 de ton historique.
+- Modes intégrés par préfixe : `>` commande dans Kitty (avec top 5 historique), `=` calculatrice en direct, `@` saut rapide vers une fenêtre ouverte, `:` recherche dans l'historique du presse-papiers.
 - Navigation entièrement au clavier, animation d'ouverture légère.
 
 ### Hyprland et session
@@ -49,7 +51,7 @@ Pas de Waybar, de SwayNC, de wlogout ni de rofi : la barre, les popups, le centr
 
 ## Design
 
-Le shell suit le système de design **Verre noir** (voir [quickshell-verre-noir.md](docs/quickshell-verre-noir.md)) : fond noir pur (`#000000`) pensé pour les écrans AMOLED, plaques de verre translucides (ou thème **Noir mat** opaque sans flou), typographie **Inter** + **JetBrainsMono Nerd Font**, et couleur d'accent adaptée au fond d'écran actif.
+Le shell suit le système de design **Verre noir** (voir [quickshell-verre-noir.md](docs/quickshell-verre-noir.md)) : fond noir pur (`#000000`) pensé pour les écrans AMOLED (également appliqué à Kitty et Starship), plaques de verre translucides (ou thème **Noir mat** opaque sans flou), typographie **Inter** + **JetBrainsMono Nerd Font**, 8 fonds géométriques légers (et Noir pur), et couleur d'accent adaptée au fond d'écran actif.
 
 | | Couleur | Usage |
 |:---:|:---|:---|
@@ -88,59 +90,43 @@ cd hdg-hyprland
 # 2. Vérifier les dépendances
 .config/hypr/scripts/check-dependencies.sh
 
-# 3. Lier les configurations dans ~/.config (les anciennes sont gardées en .bak)
-REPO_PATH="$(pwd)"
-
-for dir in hypr kitty quickshell; do
-  if [ -e "$HOME/.config/$dir" ] && [ ! -L "$HOME/.config/$dir" ]; then
-    mv "$HOME/.config/$dir" "$HOME/.config/${dir}.bak"
-  fi
-  ln -sf "$REPO_PATH/.config/$dir" "$HOME/.config/$dir"
-done
-
-for file in starship.toml; do
-  if [ -f "$HOME/.config/$file" ] && [ ! -L "$HOME/.config/$file" ]; then
-    mv "$HOME/.config/$file" "$HOME/.config/${file}.bak"
-  fi
-  ln -sf "$REPO_PATH/.config/$file" "$HOME/.config/$file"
-done
-
-# 4. Lier le .bashrc
-if [ -f "$HOME/.bashrc" ] && [ ! -L "$HOME/.bashrc" ]; then
-  mv "$HOME/.bashrc" "$HOME/.bashrc.bak"
-fi
-ln -sf "$REPO_PATH/.bashrc" "$HOME/.bashrc"
+# 3. Simuler puis lier les configurations dans ~/.config et ~/.bashrc (sauvegarde auto .bak.<timestamp>)
+./install.sh --dry-run
+./install.sh
 ```
 
 Lance ensuite la session **Hyprland (UWSM)** depuis ton gestionnaire de connexion, ou `uwsm start hyprland.desktop` depuis un TTY.
 
 ## Raccourcis clavier
 
-Les raccourcis des bureaux suivent un clavier **AZERTY** (rangée `&`, `é`, `"`…).
+Les raccourcis des bureaux fonctionnent en **AZERTY (`fr`)** et en **QWERTY (`us`)** (double liaison `&`…`à` et `1`…`0`).
 
 | Raccourci | Action |
 |:---|:---|
 | <kbd>SUPER</kbd> + <kbd>Espace</kbd> | Lanceur d'applications |
 | <kbd>SUPER</kbd> + <kbd>F</kbd> | Centre de contrôle et notifications |
+| <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>F</kbd> | Basculer le plein écran |
 | <kbd>SUPER</kbd> + <kbd>Q</kbd> | Terminal (Kitty) |
 | <kbd>SUPER</kbd> + <kbd>E</kbd> | Gestionnaire de fichiers (Nautilus) |
 | <kbd>SUPER</kbd> + <kbd>C</kbd> | Fermer la fenêtre active |
 | <kbd>SUPER</kbd> + <kbd>V</kbd> | Basculer la fenêtre en flottant |
 | <kbd>SUPER</kbd> + <kbd>P</kbd> | Pseudo-tiling |
+| <kbd>SUPER</kbd> + <kbd>J</kbd> / <kbd>SHIFT</kbd> + <kbd>J</kbd> | Basculer / permuter le split (`dwindle`) |
 | <kbd>SUPER</kbd> + <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> | Changer de fenêtre |
+| <kbd>SUPER</kbd> + <kbd>CTRL</kbd> + <kbd>←</kbd> <kbd>→</kbd> | Focus écran gauche / droite |
 | <kbd>SUPER</kbd> + <kbd>ALT</kbd> + flèches | Redimensionner la fenêtre |
-| <kbd>SUPER</kbd> + <kbd>&</kbd> … <kbd>à</kbd> | Aller au bureau 1 à 10 |
-| <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>&</kbd> … <kbd>à</kbd> | Envoyer la fenêtre au bureau 1 à 10 |
+| <kbd>SUPER</kbd> + <kbd>&</kbd>…<kbd>à</kbd> / <kbd>1</kbd>…<kbd>0</kbd> | Aller au bureau 1 à 10 |
+| <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>&</kbd>…<kbd>à</kbd> / <kbd>1</kbd>…<kbd>0</kbd> | Envoyer la fenêtre au bureau 1 à 10 |
 | <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>←</kbd> <kbd>→</kbd> | Bureau précédent / suivant |
 | <kbd>SUPER</kbd> + <kbd>S</kbd> | Afficher le bureau spécial (scratchpad) |
 | <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>S</kbd> | Envoyer la fenêtre au scratchpad |
 | <kbd>SUPER</kbd> + <kbd>I</kbd> / <kbd>Y</kbd> / <kbd>U</kbd> | Capture de l'écran / de la fenêtre / d'une zone |
 | <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>L</kbd> | Verrouiller la session |
 | <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>C</kbd> | Mode Caféine (écran maintenu allumé) |
-| <kbd>SUPER</kbd> + <kbd>A</kbd> | Changer de disposition clavier |
+| <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>Espace</kbd> | Changer de disposition clavier (`fr`/`us`) |
 | <kbd>SUPER</kbd> + <kbd>B</kbd> / <kbd>R</kbd> | Bitwarden / Mullvad |
 
-À la souris : <kbd>SUPER</kbd> + clic gauche pour déplacer une fenêtre, <kbd>SUPER</kbd> + clic droit pour la redimensionner, <kbd>SUPER</kbd> + molette pour changer de bureau. Les touches multimédia (volume, luminosité, lecture) fonctionnent aussi écran verrouillé.
+À la souris et au touchpad : <kbd>SUPER</kbd> + clic gauche (ou <kbd>CTRL</kbd> gauche) pour déplacer une fenêtre, <kbd>SUPER</kbd> + clic droit (ou <kbd>ALT</kbd> gauche) pour la redimensionner, <kbd>SUPER</kbd> + molette pour changer de bureau. Les touches multimédia (volume, luminosité, lecture) fonctionnent aussi écran verrouillé.
 
 Au touchpad (`hl.gesture`) : 3 doigts gauche/droite pour changer de bureau (instantané, sans slide), 3 doigts haut/bas pour activer/quitter le plein écran, 4 doigts haut pour ouvrir Kitty, 4 doigts bas pour fermer la fenêtre active.
 
@@ -156,6 +142,7 @@ Au touchpad (`hl.gesture`) : 3 doigts gauche/droite pour changer de bureau (inst
 | Les fonds d'écran et leurs accents associés | `.config/quickshell/wallpaper/WallpaperService.qml` |
 | Les modules de la barre et leur ordre | `.config/quickshell/bar/sections/` |
 | L'écran de verrouillage et la veille | `.config/hypr/hyprlock.conf`, `.config/hypr/hypridle.conf` |
+| Les variables d'environnement UWSM | `.config/uwsm/env`, `.config/uwsm/env-hyprland` |
 
 ## Documentation
 
@@ -179,7 +166,8 @@ Au touchpad (`hl.gesture`) : 3 doigts gauche/droite pour changer de bureau (inst
 - [x] Lanceur natif avec mode commande
 - [x] Historique du presse-papier et alerte batterie
 - [x] Sélecteur de fonds d'écran intégré à Quickshell
-- [ ] Gestion des profils d'écran à la volée depuis le centre de contrôle
+- [x] Gestion des profils d'écran à la volée depuis le centre de contrôle
+- [x] OSD flottant et basculement des sorties audio / détails batterie
 
 ## Licence
 

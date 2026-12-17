@@ -76,7 +76,7 @@ hyprctl monitors
 sensors
 ```
 
-Vérifier les modes et fréquences réellement appliqués. Le profil de ce dépôt demande actuellement 2880 × 1800 à 90 Hz, échelle 1.33 et 10 bits ; cela constitue une piste à mesurer, pas une cause démontrée. Observer aussi les températures et, selon le matériel, l’utilisation GPU avec `nvtop`, `intel_gpu_top` ou `nvidia-smi`. Ces outils peuvent ne pas être installés ou ne pas prendre en charge le GPU utilisé.
+Vérifier les modes et fréquences réellement appliqués. Le profil de ce dépôt demande actuellement 2880 × 1800 à 90 Hz, échelle 1.333333 et 10 bits ; cela constitue une piste à mesurer, pas une cause démontrée. Observer aussi les températures et, selon le matériel, l’utilisation GPU avec `nvtop`, `intel_gpu_top` ou `nvidia-smi`. Ces outils peuvent ne pas être installés ou ne pas prendre en charge le GPU utilisé.
 
 Si Quickshell reste peu actif mais que toute la session saccade, examiner Hyprland, le pilote graphique, les températures et les fréquences d’écran. Un coût de rendu Quickshell peut aussi charger le compositeur : ne pas innocenter le shell sur son seul `%CPU`.
 

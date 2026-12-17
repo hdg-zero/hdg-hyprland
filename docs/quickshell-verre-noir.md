@@ -6,8 +6,8 @@ Du verre très sombre posé sur du noir pur, pensé pour les écrans AMOLED. Ré
 
 | Fichier | Rôle |
 | --- | --- |
-| `theme/Theme.qml` | Seul jeu de tokens : couleurs (Verre et Noir mat), polices, rayons, mouvement. Garde les anciens noms (`textPrimary`, `cardBackground`…) en alias. |
-| `bar/BarStyle.qml`, `components/PopupStyle.qml`, `notifications/NotificationStyle.qml` | Alias vers `Theme`, gardés pour ne pas toucher aux fichiers qui les lisent. |
+| `theme/Theme.qml` | Source de vérité unique : couleurs (Verre et Noir mat), polices, rayons, mouvement, budgets barre/popups. Garde les anciens noms (`textPrimary`, `cardBackground`…) en alias. |
+| `components/Formatters.js` | Fonctions pures de formatage (uptime, durée batterie, temps média, puissance en watts, calendrier). |
 | `components/GlassRim.qml` | Contour spéculaire en dégradé (Shape, deux sous-chemins pair-impair, sans shader). |
 | `components/SelectionLens.qml` | Toute sélection : bureau actif, jour courant, résultat du lanceur, survol des listes. |
 | `components/GlassSwitch.qml` | Interrupteur : Ne pas déranger, Thème assorti, Noir mat. |
@@ -26,7 +26,9 @@ Du verre très sombre posé sur du noir pur, pensé pour les écrans AMOLED. Ré
 
 ## Flou (Hyprland)
 
-`hyprland.lua` active le flou, l'interdit à toutes les fenêtres (`no-blur-windows`) et le réserve aux calques `qs-*` avec `blur_popups` (popups de la barre) et `ignore_alpha = 0.4` (coins transparents et voile de 36 % non floutés). Les toasts ont le namespace `qs-toast`.
+`hyprland.lua` active le flou, l'interdit à toutes les fenêtres (`no-blur-windows`) et scinde les règles des calques Quickshell :
+- `quickshell-bar-popups` (`^qs-bar$`) : `blur = false` (la barre est opaque `#000000`), `blur_popups = true` (popups de la barre floutées), `ignore_alpha = 0.4` et `no_anim = true`.
+- `quickshell-glass-layers` (`^qs-(launcher|panel|toast|osd)$`) : `blur = true`, `ignore_alpha = 0.4` (coins transparents et voile de 36 % non floutés) et `no_anim = true`.
 
 Noir mat rend toutes les surfaces opaques et coupe le flou à chaud :
 
@@ -34,11 +36,15 @@ Noir mat rend toutes les surfaces opaques et coupe le flou à chaud :
 hyprctl eval 'hl.config({ decoration = { blur = { enabled = false } } })'
 ```
 
-Un `hyprctl reload` remet le flou côté Hyprland ; `WallpaperService.qml` écoute l'événement `configreloaded` via `Hyprland.rawEvent` et recoupe aussitôt le flou si le thème Noir mat est actif. Le script `bench-blur.sh`, fourni à part avec la maquette, mesure le coût du flou.
+Un `hyprctl reload` remet le flou côté Hyprland ; `WallpaperService.qml` écoute l'événement `configreloaded` via `Hyprland.rawEvent` et recoupe aussitôt le flou si le thème Noir mat est actif.
 
 ## Fonds d'écran
 
-La liste et l'accent de chaque fond sont dans `WallpaperService.wallpapers` : tes images de `picture/`, puis les huit fonds de la maquette, dans le même dossier `picture/` (préfixe `vn-`) (Noir pur n'apparaît qu'une fois). Le changement passe par l'IPC de hyprpaper (`hyprctl hyprpaper wallpaper ', <chemin>, cover'`, puis un appel par écran). Le choix, l'option Thème assorti et Noir mat sont enregistrés dans `~/.local/state/quickshell/by-shell/<id>/appearance.json` et réappliqués au démarrage ; `hyprpaper.conf` garde `wd_4.jpg` comme fond de départ.
+La liste et l'accent de chaque fond sont dans `WallpaperService.wallpapers` : 7 rendus géométriques 4K de `picture/` (`vn-ardoise.jpg`, `vn-isometrie.jpg`, `vn-ondes.jpg`, `vn-prisme.jpg`, `vn-orbite.jpg`, `vn-eclipse.jpg`, `vn-aube.jpg`) et `noir-pur.png` (grille 2×4 dans le centre de contrôle). `hyprpaper` ne supportant pas le SVG nativement, ces rendus 4K légers offrent le rendu vectoriel souhaité. Le changement passe par l'IPC de hyprpaper (`hyprctl hyprpaper wallpaper ', <chemin>, cover'`, puis un appel par écran). Le choix, l'option Thème assorti et Noir mat sont enregistrés dans `~/.local/state/quickshell/by-shell/<id>/appearance.json` et réappliqués au démarrage ; `hyprpaper.conf` garde `vn-ardoise.jpg` comme fond de départ.
+
+## Terminal & Prompt (Kitty / Starship)
+
+[kitty.conf](../.config/kitty/kitty.conf) et [starship.toml](../.config/starship.toml) reprennent les tokens **Verre noir** (`#000000` AMOLED, texte `#eef1f4`, accent `#9fb6c6`, erreurs `#e8928c`, glyphes Nerd Font).
 
 ## Installation
 

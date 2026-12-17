@@ -27,7 +27,7 @@ Button {
         font.pixelSize: root.glyphSize
         color: !root.enabled ? Theme.textDisabled
             : root.destructive ? Theme.destructive
-            : root.selected ? NotificationStyle.accentText : Theme.textSecondary
+            : root.selected ? Theme.accent : Theme.textSecondary
         opacity: root.enabled ? 1 : 0.4
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

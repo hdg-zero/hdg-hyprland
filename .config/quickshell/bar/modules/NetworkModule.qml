@@ -45,11 +45,11 @@ BarPillButton {
     }
 
     icon: netIcon
-    iconColor: isConnected ? BarStyle.accentText : Theme.textDisabled
+    iconColor: isConnected ? Theme.accent : Theme.textDisabled
     text: isConnected ? totalSpeedFormatted : "Déconnecté"
     customPaddingH: Theme.spacingSm
     customPaddingV: 1
-    customWidth: BarStyle.networkWidth(screenWidth)
+    customWidth: Theme.networkWidth(screenWidth)
     description: "Réseau · " + text + " · clic droit : nmtui"
 
     onClicked: {
@@ -57,6 +57,6 @@ BarPillButton {
     }
 
     onRightClicked: {
-        Quickshell.execDetached(["kitty", "-e", "nmtui"]);
+        Quickshell.execDetached(["uwsm", "app", "--", "kitty", "-e", "nmtui"]);
     }
 }

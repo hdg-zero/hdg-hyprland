@@ -6,63 +6,94 @@ import "../../theme"
 import "../../components"
 import "../../session"
 
+// Menu d'énergie avec confirmation en 2 clics pour toutes les actions destructives
+// (Déconnexion, Redémarrer, Éteindre).
 ModulePopup {
     id: root
-    property bool shutdownArmed: false
+
+    property int armedIndex: -1
+
     cardWidth: 220
-    cardHeight: contentColumn.implicitHeight + PopupStyle.padding * 2
+    cardHeight: contentColumn.implicitHeight + Theme.popupPadding * 2
+
     onIsOpenChanged: {
         if (!isOpen) {
-            shutdownArmed = false;
-            shutdownArmTimer.stop();
+            armedIndex = -1;
+            armTimer.stop();
         }
     }
+
     Timer {
-        id: shutdownArmTimer
+        id: armTimer
         interval: 3000
         repeat: false
-        onTriggered: root.shutdownArmed = false
+        onTriggered: root.armedIndex = -1
     }
+
     ColumnLayout {
         id: contentColumn
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
         spacing: Theme.spacingXs
+
         Repeater {
             model: [
-                { label: "Verrouiller", glyph: "󰌾", action: function() { SessionService.lock(); } },
-                { label: "Veille", glyph: "󰤄", action: function() { SessionService.suspend(); } },
-                { label: "Déconnexion", glyph: "󰍃", action: function() { SessionService.logout(); } },
-                { label: "Redémarrer", glyph: "󰜉", action: function() { SessionService.reboot(); } },
-                { label: "Éteindre", glyph: "⏻", action: function() { SessionService.shutdown(); } }
+                { label: "Verrouiller", glyph: "󰌾", confirm: false, destructive: false, action: function() { SessionService.lock(); } },
+                { label: "Veille", glyph: "󰤄", confirm: false, destructive: false, action: function() { SessionService.suspend(); } },
+                { label: "Déconnexion", glyph: "󰍃", confirm: true, destructive: true, action: function() { SessionService.logout(); } },
+                { label: "Redémarrer", glyph: "󰜉", confirm: true, destructive: true, action: function() { SessionService.reboot(); } },
+                { label: "Éteindre", glyph: "⏻", confirm: true, destructive: true, action: function() { SessionService.shutdown(); } }
             ]
+
             delegate: Button {
                 id: action
                 required property var modelData
                 required property int index
+                readonly property bool isArmed: root.armedIndex === index
+
                 Layout.fillWidth: true
                 implicitHeight: 34
                 padding: 7
-                Accessible.name: (action.index === 4 && root.shutdownArmed) ? "Confirmer l'extinction" : modelData.label
+                Accessible.name: isArmed ? ("Confirmer : " + modelData.label) : modelData.label
+
                 onClicked: {
-                    if (action.index === 4 && !root.shutdownArmed) {
-                        root.shutdownArmed = true;
-                        shutdownArmTimer.restart();
+                    if (modelData.confirm && !isArmed) {
+                        root.armedIndex = action.index;
+                        armTimer.restart();
                         return;
                     }
-                    root.shutdownArmed = false;
-                    shutdownArmTimer.stop();
+                    root.armedIndex = -1;
+                    armTimer.stop();
                     root.close();
                     modelData.action();
                 }
+
                 contentItem: RowLayout {
                     spacing: Theme.spacingMd
-                    PopupGlyph { text: action.modelData.glyph; font.pixelSize: 17; color: action.index === 4 ? PopupStyle.destructive : Theme.textSecondary }
-                    PopupText { Layout.fillWidth: true; text: (action.index === 4 && root.shutdownArmed) ? "Confirmer ?" : action.modelData.label; font.pixelSize: 12; color: action.index === 4 ? PopupStyle.destructive : Theme.textPrimary }
+
+                    PopupGlyph {
+                        text: action.modelData.glyph
+                        font.pixelSize: 17
+                        color: (action.modelData.destructive && action.isArmed)
+                            ? Theme.danger
+                            : (action.modelData.destructive ? Theme.warning : Theme.textSecondary)
+                    }
+
+                    PopupText {
+                        Layout.fillWidth: true
+                        text: action.isArmed ? "Confirmer ?" : action.modelData.label
+                        font.pixelSize: 12
+                        color: action.isArmed ? Theme.danger : Theme.textPrimary
+                    }
                 }
+
                 background: Item {
-                    SelectionLens { anchors.fill: parent; shown: action.hovered || action.visualFocus || (action.index === 4 && root.shutdownArmed); tint: action.index === 4 ? PopupStyle.destructive : Theme.accent }
+                    SelectionLens {
+                        anchors.fill: parent
+                        shown: action.hovered || action.visualFocus || action.isArmed
+                        tint: action.isArmed ? Theme.danger : Theme.accent
+                    }
                 }
             }
         }

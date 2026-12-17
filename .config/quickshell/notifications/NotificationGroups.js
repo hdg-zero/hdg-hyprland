@@ -39,3 +39,31 @@ function relativeTime(received, now) {
     if (minutes < 1440) return Math.floor(minutes / 60) + " h";
     return Math.floor(minutes / 1440) + " j";
 }
+
+/**
+ * Convertit un texte ou corps HTML léger de notification en texte brut sûr
+ * pour un affichage uniforme en `Text.PlainText`.
+ * @param {string} str
+ * @returns {string}
+ */
+function plainText(str) {
+    if (str === undefined || str === null) return "";
+    var text = String(str)
+        .replace(/<br\s*\/?>/gi, " ")
+        .replace(/<\/p\s*>/gi, " ")
+        .replace(/<[^>]*>/g, "")
+        .replace(/&nbsp;/gi, " ")
+        .replace(/&amp;/gi, "&")
+        .replace(/&lt;/gi, "<")
+        .replace(/&gt;/gi, ">")
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/&#(\d+);/g, function(_, code) {
+            var num = parseInt(code, 10);
+            return (!isNaN(num) && num >= 32) ? String.fromCharCode(num) : " ";
+        })
+        .replace(/[\u200B\u00A0\uFEFF]+/g, " ")
+        .replace(/[ \t\r\n]+/g, " ")
+        .trim();
+    return text;
+}

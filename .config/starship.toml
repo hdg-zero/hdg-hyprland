@@ -1,31 +1,31 @@
 format = """
-$os$username$directory$git_branch$git_status$c$elixir$elm$golang$gradle$haskell$java$julia$nodejs$nim$python$rust$scala$docker_context$time
+$os$username$directory$git_branch$git_status$c$golang$java$nodejs$python$rust$docker_context$time
 $character"""
 
 # Disable the blank line at the start of the prompt
 add_newline = false
 
 [character]
-success_symbol = "[❯](bold #5dade2) "
-error_symbol = "[❯](bold #e74c3c) "
+success_symbol = "[❯](bold #9fb6c6) "
+error_symbol = "[❯](bold #e8928c) "
 
 [username]
 show_always = false
-style_user = "bold #7eb1dd"
-style_root = "bold #e74c3c"
+style_user = "bold #eef1f4"
+style_root = "bold #e8928c"
 format = "[$user]($style) "
 
 [os]
 disabled = false
-style = "bold #5dade2"
+style = "bold #9fb6c6"
 format = "[$symbol]($style) "
 
 [os.symbols]
 Arch = "󰣇 "
-Linux = "🐧 "
+Linux = " "
 
 [directory]
-style = "bold #7eb1dd"
+style = "bold #eef1f4"
 format = "[$path]($style) "
 truncation_length = 4
 truncation_symbol = "…/"
@@ -38,41 +38,50 @@ truncation_symbol = "…/"
 
 [git_branch]
 symbol = " "
-style = "bold #94a3b8"
+style = "bold #9aa6b0"
 format = "on [$symbol$branch]($style) "
 
 [git_status]
-style = "bold #ff6b6b"
+style = "bold #e8928c"
 format = "[($all_status$ahead_behind)]($style) "
 
 [c]
 symbol = " "
-style = "bold #64748b"
+style = "bold #5d6973"
 format = "[$symbol($version)]($style) "
 
 [rust]
 symbol = " "
-style = "bold #64748b"
+style = "bold #5d6973"
 format = "[$symbol($version)]($style) "
 
 [nodejs]
 symbol = " "
-style = "bold #64748b"
+style = "bold #5d6973"
 format = "[$symbol($version)]($style) "
 
 [golang]
 symbol = " "
-style = "bold #64748b"
+style = "bold #5d6973"
+format = "[$symbol($version)]($style) "
+
+[java]
+symbol = " "
+style = "bold #5d6973"
 format = "[$symbol($version)]($style) "
 
 [python]
-symbol = "🐍 "
-style = "bold #64748b"
+symbol = " "
+style = "bold #5d6973"
 format = "[$symbol($version )(\\($virtualenv\\) )]($style)"
 
+[docker_context]
+symbol = " "
+style = "bold #5d6973"
+format = "[$symbol$context]($style) "
 
 [time]
 disabled = false
 time_format = "%R"
-style = "bold #64748b"
+style = "bold #5d6973"
 format = "at [$time]($style)"

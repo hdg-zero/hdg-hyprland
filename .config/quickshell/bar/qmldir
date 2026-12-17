@@ -1,4 +1,4 @@
 BarWindow 1.0 BarWindow.qml
 BarContent 1.0 BarContent.qml
-singleton BarStyle 1.0 BarStyle.qml
+singleton BacklightService 1.0 BacklightService.qml
 singleton SystemMetricsService 1.0 SystemMetricsService.qml

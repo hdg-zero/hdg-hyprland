@@ -11,7 +11,15 @@ ColumnLayout {
     property var targetScreen: null
     property bool isHydrating: false
     property bool userEdited: false
+    property bool clearArmed: false
     spacing: Theme.spacingSm
+
+    Timer {
+        id: clearArmTimer
+        interval: 3000
+        repeat: false
+        onTriggered: root.clearArmed = false
+    }
 
     // Synchronisation avec le singleton NotificationService (préservé en mémoire lors
     // des destructions/recréations du Loader dans shell.qml)
@@ -56,7 +64,7 @@ ColumnLayout {
         spacing: Theme.spacingXs
 
         Text {
-            font.family: NotificationStyle.fontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeTiny
             color: Theme.textSecondary
             text: "Bloc-notes"
@@ -73,9 +81,18 @@ ColumnLayout {
             implicitWidth: 28
             implicitHeight: 28
             glyph: "󰃢"
-            description: "Effacer les notes"
-            enabled: NotificationService.scratchpadLoaded
+            description: root.clearArmed ? "Cliquer à nouveau pour effacer les notes" : "Effacer les notes"
+            enabled: NotificationService.scratchpadLoaded && notesEdit.text.length > 0
+            selected: root.clearArmed
+            destructive: root.clearArmed
             onClicked: {
+                if (!root.clearArmed) {
+                    root.clearArmed = true;
+                    clearArmTimer.restart();
+                    return;
+                }
+                root.clearArmed = false;
+                clearArmTimer.stop();
                 root.userEdited = true;
                 notesEdit.text = "";
                 NotificationService.updateNotes("");
@@ -115,7 +132,16 @@ ColumnLayout {
             contentWidth: width
             contentHeight: Math.max(height, notesEdit.contentHeight)
             interactive: notesEdit.contentHeight > height
+            boundsBehavior: Flickable.StopAtBounds
             clip: true
+
+            function ensureVisible(r) {
+                if (contentY >= r.y) {
+                    contentY = r.y;
+                } else if (contentY + height <= r.y + r.height) {
+                    contentY = r.y + r.height - height;
+                }
+            }
 
             TextEdit {
                 id: notesEdit
@@ -126,11 +152,13 @@ ColumnLayout {
                 font.family: Theme.monoFontFamily
                 font.pixelSize: Theme.fontSizeTiny
                 color: Theme.textPrimary
-                selectionColor: NotificationStyle.accent
+                selectionColor: Theme.accent
                 selectedTextColor: Theme.backgroundSolid
                 wrapMode: TextEdit.Wrap
                 selectByMouse: true
                 activeFocusOnPress: true
+
+                onCursorRectangleChanged: notesFlickable.ensureVisible(cursorRectangle)
 
                 Keys.onEscapePressed: function(event) {
                     NotificationService.panelVisible = false;
@@ -147,6 +175,8 @@ ColumnLayout {
                 }
 
                 onTextChanged: {
+                    root.clearArmed = false;
+                    clearArmTimer.stop();
                     if (!root.isHydrating && notesEdit.text !== NotificationService.scratchpadText) {
                         root.userEdited = true;
                         NotificationService.updateNotes(notesEdit.text);

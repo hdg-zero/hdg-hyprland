@@ -11,8 +11,6 @@ import "../popups"
 BarPillButton {
     id: root
 
-    property var parentWindow: null
-
     description: "Presse-papiers"
     icon: "󰅌"
     customPaddingH: Theme.spacingSm

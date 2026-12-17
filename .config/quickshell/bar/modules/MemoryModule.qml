@@ -12,14 +12,14 @@ BarPillButton {
     readonly property string memTotalGb: SystemMetricsService.memTotalGb
 
     icon: "󰍛"
-    iconColor: memPercent > 85 ? BarStyle.destructive : (memPercent > 70 ? BarStyle.warning : BarStyle.accentText)
+    iconColor: memPercent > 85 ? Theme.danger : (memPercent > 70 ? Theme.warning : Theme.accent)
     text: memPercent + "%"
     description: "RAM · " + text + " · clic droit : btop"
     customPaddingH: Theme.spacingSm
     customPaddingV: 1
-    customWidth: BarStyle.metricWidth(screenWidth)
+    customWidth: Theme.metricWidth(screenWidth)
 
     onRightClicked: {
-        Quickshell.execDetached(["kitty", "--title", "btop", "-e", "btop"]);
+        Quickshell.execDetached(["uwsm", "app", "--", "kitty", "--title", "btop", "-e", "btop"]);
     }
 }

@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import "../components/IconResolver.js" as IconResolver
 import "LauncherLogic.js" as LauncherLogic
 
@@ -12,6 +13,8 @@ Singleton {
     property var appHistory: ({})
     property var cmdHistory: ({})
     property var iconCache: ({})
+    property var clipboardEntries: []
+    property bool clipboardLoading: false
 
     readonly property var applicationIndex: {
         if (!DesktopEntries.applications) return [];
@@ -25,6 +28,20 @@ Singleton {
         id: ensureStateDir
         command: ["sh", "-c", "mkdir -p \"$(dirname \"$1\")\"", "--", Quickshell.statePath("launcher_history.json")]
         Component.onCompleted: running = true
+    }
+
+    Process {
+        id: clipListProc
+        command: ["cliphist", "list"]
+        stdout: StdioCollector { id: clipOut }
+        onExited: function(exitCode) {
+            root.clipboardLoading = false;
+            if (exitCode === 0) {
+                root.clipboardEntries = LauncherLogic.parseClipboardEntries(clipOut.text, 200);
+            } else {
+                root.clipboardEntries = [];
+            }
+        }
     }
 
     FileView {
@@ -162,6 +179,60 @@ Singleton {
 
     function close() {
         launcherVisible = false;
+        clearClipboardCache();
+    }
+
+    function evaluateExpression(expr) {
+        return LauncherLogic.evaluateExpression(expr);
+    }
+
+    function filterWindows(toplevels, query) {
+        return LauncherLogic.filterWindows(toplevels, query);
+    }
+
+    function focusWindow(winEntry) {
+        if (!winEntry) return;
+        root.close();
+        if (winEntry.address) {
+            Hyprland.dispatch("hl.dsp.focus({ window = \"address:" + winEntry.address + "\" })");
+        } else if (winEntry.toplevel && winEntry.toplevel.wayland && typeof winEntry.toplevel.wayland.activate === "function") {
+            winEntry.toplevel.wayland.activate();
+        }
+    }
+
+    function refreshClipboard() {
+        if (clipListProc.running) return;
+        root.clipboardLoading = true;
+        clipListProc.running = true;
+    }
+
+    function clearClipboardCache() {
+        root.clipboardEntries = [];
+        root.clipboardLoading = false;
+    }
+
+    function filterClipboard(query) {
+        return LauncherLogic.filterClipboardEntries(root.clipboardEntries, query, 40);
+    }
+
+    function copyClipboardEntry(rawLine) {
+        if (!rawLine) return;
+        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | cliphist decode | wl-copy", "--", rawLine]);
+        root.close();
+    }
+
+    function deleteClipboardEntry(rawLine) {
+        if (!rawLine) return;
+        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | cliphist delete", "--", rawLine]);
+        root.clipboardEntries = root.clipboardEntries.filter(function(entry) {
+            return entry.raw !== rawLine;
+        });
+    }
+
+    function copyText(text) {
+        if (text === undefined || text === null || String(text) === "") return;
+        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | wl-copy", "--", String(text)]);
+        root.close();
     }
 
     // Gestionnaire IPC dédié pour le lanceur.

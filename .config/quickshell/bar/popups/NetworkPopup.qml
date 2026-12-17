@@ -91,7 +91,7 @@ MetricPopup {
         spacing: 4
         RowLayout {
             Layout.fillWidth: true
-            PopupGlyph { text: root.isWifi ? "󰖩" : "󰌘"; color: root.isConnected ? PopupStyle.accentText : Theme.textDisabled }
+            PopupGlyph { text: root.isWifi ? "󰖩" : "󰌘"; color: root.isConnected ? Theme.accent : Theme.textDisabled }
             PopupText { Layout.fillWidth: true; text: root.isConnected ? root.ssid : "Déconnecté"; font.pixelSize: 12; color: Theme.textSecondary }
             PopupText { visible: root.isConnected && root.isWifi; text: root.signal + " %"; font.pixelSize: 11; color: Theme.textSecondary }
         }
@@ -115,9 +115,9 @@ MetricPopup {
                 color: Theme.textSecondary
                 Accessible.name: "Adresse locale : " + text
             }
-            PopupIconButton { Layout.alignment: Qt.AlignTop; implicitWidth: 28; implicitHeight: 28; glyph: "󰛳"; description: "Connexions"; onClicked: { Quickshell.execDetached(["nm-connection-editor"]); root.close(); } }
-            PopupIconButton { Layout.alignment: Qt.AlignTop; implicitWidth: 28; implicitHeight: 28; glyph: "󰆍"; description: "nmtui"; onClicked: { Quickshell.execDetached(["kitty", "-e", "nmtui"]); root.close(); } }
-            PopupIconButton { Layout.alignment: Qt.AlignTop; implicitWidth: 28; implicitHeight: 28; glyph: "󰒄"; description: "VPN"; onClicked: { Quickshell.execDetached(["sh", "-c", "command -v mullvad-vpn >/dev/null 2>&1 && mullvad-vpn || mullvad status"]); root.close(); } }
+            PopupIconButton { Layout.alignment: Qt.AlignTop; implicitWidth: 28; implicitHeight: 28; glyph: "󰛳"; description: "Connexions"; onClicked: { Quickshell.execDetached(["uwsm", "app", "--", "nm-connection-editor"]); root.close(); } }
+            PopupIconButton { Layout.alignment: Qt.AlignTop; implicitWidth: 28; implicitHeight: 28; glyph: "󰆍"; description: "nmtui"; onClicked: { Quickshell.execDetached(["uwsm", "app", "--", "kitty", "-e", "nmtui"]); root.close(); } }
+            PopupIconButton { Layout.alignment: Qt.AlignTop; implicitWidth: 28; implicitHeight: 28; glyph: "󰒄"; description: "VPN"; onClicked: { Quickshell.execDetached(["sh", "-c", "if command -v mullvad-vpn >/dev/null 2>&1; then uwsm app -- mullvad-vpn; else notify-send -a Hyprland 'Dépendance manquante' 'mullvad-vpn est introuvable'; fi"]); root.close(); } }
         }
     }
 }

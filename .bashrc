@@ -17,12 +17,12 @@ umask 0002
 PS1='[\u@\h \W]\$ '
 
 # BASH HISTORY
-export HISTSIZE=-1
-export HISTFILESIZE=-1
+export HISTSIZE=50000
+export HISTFILESIZE=100000
 
 export HISTCONTROL=ignoredups:erasedups # ignore les doublons
 shopt -s histappend			# ajoute au lieu d'ecraser
-export PROMPT_COMMAND="history -a;history -c; history -r; ${PROMPT_COMMAND:-}" # sauvegarde en temps reel
+export PROMPT_COMMAND="history -a; history -n${PROMPT_COMMAND:+; $PROMPT_COMMAND}" # partage temps reel sans relire tout le fichier
 
 # Starship
 if command -v starship >/dev/null 2>&1; then
@@ -43,10 +43,14 @@ alias convert="magick"
 
 alias compress-pdf="gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 -dPDFSETTINGS=/screen -dNOPAUSE -dQUIET -dBATCH -sOutputFile=output.pdf"
 
-alias cat="bat"
-alias grep="rg"
+alias cat="bat --paging=never"
 
-# Rappel plutôt qu'alias : un alias find=fd casserait la syntaxe des commandes find collées.
+# Rappels plutôt qu'alias : des alias grep=rg ou find=fd casseraient les options GNU collées.
+grep() {
+  [ -t 2 ] && printf '\e[2m(rappel : rg fait la même chose en plus rapide)\e[0m\n' >&2
+  command grep --color=auto "$@"
+}
+
 find() {
   [ -t 2 ] && printf '\e[2m(rappel : fd fait la même chose en plus simple)\e[0m\n' >&2
   command find "$@"

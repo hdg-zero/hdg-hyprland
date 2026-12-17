@@ -13,7 +13,7 @@ Item {
     // Fond de la barre collée aux bords de l'écran avec bordure inférieure
     Rectangle {
         anchors.fill: parent
-        color: BarStyle.background
+        color: Theme.bar
 
         Rectangle {
             anchors {
@@ -22,7 +22,7 @@ Item {
                 bottom: parent.bottom
             }
             height: 1
-            color: BarStyle.border
+            color: Theme.rim
         }
     }
 

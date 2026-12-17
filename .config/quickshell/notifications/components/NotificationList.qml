@@ -56,7 +56,7 @@ ColumnLayout {
         Layout.topMargin: Theme.spacingXs
         spacing: Theme.spacingSm
         Text {
-            font.family: NotificationStyle.fontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeTiny
             color: Theme.textSecondary
             text: "Notifications"
@@ -71,7 +71,7 @@ ColumnLayout {
             Text {
                 id: countLabel
                 anchors.centerIn: parent
-                font.family: NotificationStyle.fontFamily
+                font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeMicro
                 font.weight: Font.DemiBold
                 color: Theme.accentInk
@@ -89,7 +89,7 @@ ColumnLayout {
         Text {
             anchors.centerIn: parent
             visible: root.groups.length === 0
-            font.family: NotificationStyle.fontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeTiny
             color: Theme.textDisabled
             text: "Aucune notification"
@@ -142,9 +142,9 @@ ColumnLayout {
                             onClicked: root.toggleGroup(groupCard.modelData.key)
                             background: Rectangle {
                                 radius: Theme.radiusSmall
-                                color: groupToggle.hovered ? NotificationStyle.hoverSurface : "transparent"
+                                color: groupToggle.hovered ? Theme.hover : "transparent"
                                 border.width: groupToggle.visualFocus ? 1 : 0
-                                border.color: NotificationStyle.accent
+                                border.color: Theme.accent
                             }
                             contentItem: RowLayout {
                                 spacing: Theme.spacingSm
@@ -165,13 +165,13 @@ ColumnLayout {
                                         visible: !appIcon.visible
                                         font.family: Theme.iconFontFamily
                                         font.pixelSize: Theme.fontSizeRegular
-                                        color: NotificationStyle.accentText
+                                        color: Theme.accent
                                         text: "󰂚"
                                     }
                                 }
                                 Text {
                                     Layout.fillWidth: true
-                                    font.family: NotificationStyle.fontFamily
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeMicro
                                     color: Theme.textSecondary
                                     text: groupCard.modelData.appName
@@ -179,7 +179,7 @@ ColumnLayout {
                                     elide: Text.ElideRight
                                 }
                                 Text {
-                                    font.family: NotificationStyle.fontFamily
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeMicro
                                     color: Theme.textSecondary
                                     text: groupCard.modelData.notifications.length.toString()
@@ -219,14 +219,14 @@ ColumnLayout {
                                 visible: notificationItem.index > 0
                                 Layout.fillWidth: true
                                 implicitHeight: 1
-                                color: NotificationStyle.border
+                                color: Theme.fillSubtleEdge
                             }
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: Theme.spacingXs
                                 Text {
                                     Layout.fillWidth: true
-                                    font.family: NotificationStyle.fontFamily
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeSmall
                                     font.weight: Font.DemiBold
                                     color: Theme.textPrimary
@@ -235,7 +235,7 @@ ColumnLayout {
                                     elide: Text.ElideRight
                                 }
                                 Text {
-                                    font.family: NotificationStyle.fontFamily
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeMicro
                                     color: Theme.textSecondary
                                     text: Groups.relativeTime(NotificationService.receivedAt[notificationItem.modelData.id], root.now)
@@ -251,10 +251,11 @@ ColumnLayout {
                             Text {
                                 Layout.fillWidth: true
                                 visible: text !== ""
-                                font.family: NotificationStyle.fontFamily
+                                font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeTiny
                                 color: Theme.textSecondary
-                                text: notificationItem.modelData.body || ""
+                                text: Groups.plainText(notificationItem.modelData.body)
+                                textFormat: Text.PlainText
                                 wrapMode: Text.Wrap
                                 maximumLineCount: 3
                                 elide: Text.ElideRight
@@ -277,16 +278,16 @@ ColumnLayout {
                                         Accessible.name: text
                                         background: Rectangle {
                                             radius: height / 2
-                                            color: actionButton.hovered ? NotificationStyle.hoverSurface : Theme.fillSubtle
+                                            color: actionButton.hovered ? Theme.hover : Theme.fillSubtle
                                             border.width: actionButton.activeFocus ? 1 : 0
-                                            border.color: NotificationStyle.accent
+                                            border.color: Theme.accent
                                         }
                                         contentItem: Text {
                                             text: actionButton.text
                                             textFormat: Text.PlainText
-                                            font.family: NotificationStyle.fontFamily
+                                            font.family: Theme.fontFamily
                                             font.pixelSize: Theme.fontSizeMicro
-                                            color: NotificationStyle.accentText
+                                            color: Theme.accent
                                             elide: Text.ElideRight
                                             verticalAlignment: Text.AlignVCenter
                                         }

@@ -65,3 +65,9 @@ test('formate les temps relatifs et masque une réception inconnue', () => {
     assert.equal(groups.relativeTime(received, received + 7200000), '2 h');
     assert.equal(groups.relativeTime(received, received + 172800000), '2 j');
 });
+
+test('plainText décode le HTML basique et normalise les espaces', () => {
+    assert.equal(groups.plainText(null), '');
+    assert.equal(groups.plainText('<b>Alerte</b><br/>R&amp;D &lt;test&gt;&nbsp;\u200B'), 'Alerte R&D <test>');
+    assert.equal(groups.plainText('Texte &quot;brut&quot; &#39;ok&#39;'), 'Texte "brut" \'ok\'');
+});

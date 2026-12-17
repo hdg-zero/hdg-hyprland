@@ -29,7 +29,7 @@ BarPillButton {
     }
 
     icon: "󰥔"
-    iconColor: BarStyle.accentText
+    iconColor: Theme.accent
     text: Qt.formatDateTime(sysClock.date, "HH:mm")
     customPaddingH: Theme.spacingSm
     customPaddingV: 1

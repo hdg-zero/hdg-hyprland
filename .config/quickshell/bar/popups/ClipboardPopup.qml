@@ -13,9 +13,17 @@ ModulePopup {
     // Nombre d'entrées affichées (les plus récentes d'abord, ordre de `cliphist list`).
     readonly property int maxEntries: 40
     property var entries: []
+    property bool wipeArmed: false
+
+    Timer {
+        id: wipeArmTimer
+        interval: 3000
+        repeat: false
+        onTriggered: root.wipeArmed = false
+    }
 
     cardWidth: 340
-    cardHeight: contentColumn.implicitHeight + PopupStyle.padding * 2
+    cardHeight: contentColumn.implicitHeight + Theme.popupPadding * 2
 
     function refresh() {
         if (!listProc.running) listProc.running = true;
@@ -34,11 +42,20 @@ ModulePopup {
     }
 
     function wipe() {
+        root.wipeArmed = false;
+        wipeArmTimer.stop();
         Quickshell.execDetached(["cliphist", "wipe"]);
         root.entries = [];
     }
 
-    onIsOpenChanged: if (isOpen) refresh()
+    onIsOpenChanged: {
+        if (isOpen) {
+            refresh();
+        } else {
+            root.wipeArmed = false;
+            wipeArmTimer.stop();
+        }
+    }
     Component.onCompleted: refresh()
 
     Process {
@@ -68,9 +85,18 @@ ModulePopup {
             }
             PopupIconButton {
                 glyph: "󰩺"
-                description: "Tout effacer"
+                description: root.wipeArmed ? "Cliquer à nouveau pour tout effacer" : "Tout effacer"
                 enabled: root.entries.length > 0
-                onClicked: root.wipe()
+                selected: root.wipeArmed
+                destructive: root.wipeArmed
+                onClicked: {
+                    if (!root.wipeArmed) {
+                        root.wipeArmed = true;
+                        wipeArmTimer.restart();
+                        return;
+                    }
+                    root.wipe();
+                }
             }
         }
 
@@ -149,7 +175,7 @@ ModulePopup {
 
         PopupText {
             visible: root.entries.length > 0
-            text: "Clic : recopier · clic milieu : supprimer"
+            text: "Clic : recopier · milieu : suppr. · ':' lanceur"
             font.pixelSize: 11
             color: Theme.textDisabled
         }

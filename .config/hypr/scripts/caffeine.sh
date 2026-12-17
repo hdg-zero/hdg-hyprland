@@ -5,7 +5,7 @@
 
 set -euo pipefail
 
-RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp}"
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp/caffeine-$(id -u)}"
 STATE_FILE="$RUNTIME_DIR/caffeine.state"
 PID_FILE="$RUNTIME_DIR/caffeine.pid"
 
@@ -57,7 +57,7 @@ enable_caffeine() {
     return 0
   fi
 
-  mkdir -p "$RUNTIME_DIR"
+  (umask 077 && mkdir -p "$RUNTIME_DIR")
   stop_inhibitor
   if command -v systemd-inhibit >/dev/null 2>&1; then
     systemd-inhibit --what=idle --who="Caffeine" --why="Mode Caféine" --mode=block sleep infinity >/dev/null 2>&1 &
@@ -83,7 +83,7 @@ disable_caffeine() {
     return 0
   fi
 
-  mkdir -p "$RUNTIME_DIR"
+  (umask 077 && mkdir -p "$RUNTIME_DIR")
   stop_inhibitor
   printf '%s' "disabled" > "$STATE_FILE"
 

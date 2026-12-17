@@ -26,7 +26,7 @@ BarPillButton {
     }
 
     icon: "⏻"
-    iconColor: BarStyle.destructive
+    iconColor: Theme.danger
     customPaddingH: Theme.spacingSm
     customPaddingV: 1
 

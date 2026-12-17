@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
+import Quickshell.Bluetooth
 import Quickshell.Networking
 import Quickshell.Services.Pipewire
 import "../../theme"
@@ -25,31 +25,14 @@ ColumnLayout {
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var source: Pipewire.defaultAudioSource
 
-    // États matériels réactifs
-    // Doc officielle Quickshell v0.3.1 (https://quickshell.org/docs/v0.3.1/types/Quickshell.Networking/Networking/) :
-    // Networking.wifiEnabled est un booléen en lecture/écriture relié directement au commutateur logiciel rfkill.
+    // États matériels réactifs natifs (zéro fork shell) :
+    // - Networking.wifiEnabled pilote le commutateur logiciel rfkill.
+    // - Bluetooth.defaultAdapter.enabled pilote l'adaptateur BlueZ via D-Bus.
     readonly property bool wifiEnabled: Networking.wifiEnabled
-    property bool btEnabled: true
+    readonly property var btAdapter: Bluetooth.defaultAdapter
+    readonly property bool btEnabled: !!(btAdapter && btAdapter.enabled)
     readonly property bool micMuted: (source && source.audio && source.audio.muted !== undefined) ? source.audio.muted : false
     readonly property bool audioMuted: (sink && sink.audio && sink.audio.muted !== undefined) ? sink.audio.muted : false
-
-    Process {
-        id: getBtStatus
-        command: ["sh", "-c", "bluetoothctl show 2>/dev/null | grep -q 'Powered: yes' && echo true || echo false"]
-        stdout: StdioCollector { id: btOut }
-        onExited: { root.btEnabled = (btOut.text.trim() === "true"); }
-    }
-
-    Process {
-        id: toggleBt
-        property string targetState: "on"
-        command: ["bluetoothctl", "power", targetState]
-        onExited: root.refresh()
-    }
-
-    function refresh() {
-        if (!getBtStatus.running) getBtStatus.running = true;
-    }
 
     RowLayout {
         Layout.fillWidth: true
@@ -62,9 +45,7 @@ ColumnLayout {
             description: "Wi-Fi"
             selected: root.wifiEnabled
             onClicked: {
-                var nextState = !Networking.wifiEnabled;
-                Networking.wifiEnabled = nextState;
-                Quickshell.execDetached(["sh", "-c", "command -v rfkill >/dev/null 2>&1 && rfkill " + (nextState ? "unblock" : "block") + " wifi || true"]);
+                Networking.wifiEnabled = !Networking.wifiEnabled;
             }
         }
 
@@ -74,11 +55,11 @@ ColumnLayout {
             glyph: root.btEnabled ? "󰂯" : "󰂲"
             description: "Bluetooth"
             selected: root.btEnabled
-            enabled: !toggleBt.running
+            enabled: root.btAdapter !== null
             onClicked: {
-                if (toggleBt.running) return;
-                toggleBt.targetState = root.btEnabled ? "off" : "on";
-                toggleBt.running = true;
+                if (root.btAdapter) {
+                    root.btAdapter.enabled = !root.btAdapter.enabled;
+                }
             }
         }
 

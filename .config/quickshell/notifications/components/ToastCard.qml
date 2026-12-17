@@ -77,8 +77,8 @@ Rectangle {
         PopupText {
             Layout.fillWidth: true
             visible: text !== ""
-            text: root.notif ? root.notif.body || "" : ""
-            textFormat: Text.StyledText
+            text: root.notif ? Groups.plainText(root.notif.body) : ""
+            textFormat: Text.PlainText
             font.pixelSize: 12
             color: Theme.textSecondary
             wrapMode: Text.Wrap

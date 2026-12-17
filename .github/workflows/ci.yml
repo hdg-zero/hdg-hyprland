@@ -14,19 +14,22 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install ShellCheck and Lua
+      - name: Install ShellCheck, Lua and Luacheck
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends shellcheck lua5.4
+          sudo apt-get install -y --no-install-recommends shellcheck lua5.4 luacheck
 
       - name: Lint shell scripts
-        run: shellcheck .config/hypr/scripts/*.sh
+        run: shellcheck install.sh .bashrc .config/hypr/scripts/*.sh
 
       - name: Check bash syntax
-        run: bash -n .bashrc .config/hypr/scripts/*.sh
+        run: bash -n install.sh .bashrc .config/hypr/scripts/*.sh .config/uwsm/env .config/uwsm/env-hyprland
 
       - name: Run JavaScript tests
         run: node --test tests/*.test.cjs
+
+      - name: Lint Lua
+        run: luacheck .config/hypr/
 
       - name: Check Lua syntax
         run: |

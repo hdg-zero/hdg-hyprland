@@ -64,13 +64,13 @@ Item {
         }
 
         icon: isPlaying ? "󰐊" : "󰏤"
-        iconColor: isPlaying ? BarStyle.accentText : Theme.textDisabled
+        iconColor: isPlaying ? Theme.accent : Theme.textDisabled
         text: trackText
         textColor: Theme.textSecondary
         customPaddingH: Theme.spacingMd
         customPaddingV: 1
         parentWindow: root.parentWindow
-        customWidth: BarStyle.musicWidth(screenWidth)
+        customWidth: Theme.musicWidth(screenWidth)
         description: trackText + " · clic : lecture/pause ; droit : détails ; milieu : suivant"
 
         onClicked: {

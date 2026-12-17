@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import "../../theme"
 import "../../components"
+import "../../components/Formatters.js" as Formatters
 
 ModulePopup {
     id: root
@@ -18,8 +19,12 @@ ModulePopup {
     readonly property int currentMonth: now.getMonth()
     readonly property int currentDay: now.getDate()
 
+    property int viewYear: now.getFullYear()
+    property int viewMonth: now.getMonth()
+    readonly property bool isViewingCurrentMonth: viewYear === currentYear && viewMonth === currentMonth
+
     cardWidth: 300
-    cardHeight: contentColumn.implicitHeight + PopupStyle.padding * 2
+    cardHeight: contentColumn.implicitHeight + Theme.popupPadding * 2
 
     readonly property var monthNames: [
         "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
@@ -42,23 +47,28 @@ ModulePopup {
         root.fullDate = dayName + " " + d.getDate() + " " + monthName + " " + d.getFullYear();
     }
 
-    readonly property var calendarModel: {
-        var firstDayOfWeek = new Date(currentYear, currentMonth, 1).getDay();
-        var offset = (firstDayOfWeek + 6) % 7;
-        var daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-
-        var cells = [];
-        for (var i = 0; i < offset; i++) {
-            cells.push({ day: 0, isToday: false });
-        }
-        for (var d = 1; d <= daysInMonth; d++) {
-            cells.push({
-                day: d,
-                isToday: (d === root.currentDay)
-            });
-        }
-        return cells;
+    function shiftMonth(delta) {
+        var total = root.viewYear * 12 + root.viewMonth + delta;
+        root.viewYear = Math.floor(total / 12);
+        root.viewMonth = ((total % 12) + 12) % 12;
     }
+
+    function resetToToday() {
+        var d = new Date();
+        root.now = d;
+        root.viewYear = d.getFullYear();
+        root.viewMonth = d.getMonth();
+    }
+
+    onIsOpenChanged: if (isOpen) resetToToday()
+
+    readonly property var calendarModel: Formatters.buildCalendarCells(
+        root.viewYear,
+        root.viewMonth,
+        root.currentYear,
+        root.currentMonth,
+        root.currentDay
+    )
 
     FileView {
         id: uptimeFile
@@ -75,8 +85,7 @@ ModulePopup {
     function consumeUptime() {
         var txt = uptimeFile.text();
         if (!txt) return;
-        var minutes = Math.floor((parseFloat(txt.split(" ")[0]) || 0) / 60);
-        uptimeStr = Math.floor(minutes / 60) + " h " + (minutes % 60);
+        root.uptimeStr = Formatters.formatUptime(parseFloat(txt.split(" ")[0]));
     }
     Timer { interval: 1000; running: root.isOpen; repeat: true; triggeredOnStart: true; onTriggered: root.updateDateTime() }
     Timer { interval: 60000; running: root.isOpen; repeat: true; triggeredOnStart: true; onTriggered: root.updateUptime() }
@@ -88,6 +97,46 @@ ModulePopup {
         spacing: Theme.spacingSm
         PopupText { text: root.fullTime; font.pixelSize: Theme.fontSizeValue; font.weight: Font.DemiBold; font.letterSpacing: -0.8 }
         PopupText { Layout.fillWidth: true; text: root.fullDate; font.pixelSize: 11; color: Theme.textSecondary }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.spacingXs
+
+            PopupIconButton {
+                implicitWidth: 24
+                implicitHeight: 24
+                glyph: "󰅁"
+                description: "Mois précédent"
+                onClicked: root.shiftMonth(-1)
+            }
+
+            Item {
+                Layout.fillWidth: true
+                implicitHeight: 24
+
+                PopupText {
+                    anchors.centerIn: parent
+                    text: root.monthNames[root.viewMonth] + " " + root.viewYear
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                    color: root.isViewingCurrentMonth ? Theme.textPrimary : Theme.accent
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    enabled: !root.isViewingCurrentMonth
+                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: root.resetToToday()
+                }
+            }
+
+            PopupIconButton {
+                implicitWidth: 24
+                implicitHeight: 24
+                glyph: "󰅂"
+                description: "Mois suivant"
+                onClicked: root.shiftMonth(1)
+            }
+        }
         GridLayout {
             id: calendarGrid
             Layout.fillWidth: true

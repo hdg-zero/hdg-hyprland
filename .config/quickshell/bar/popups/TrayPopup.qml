@@ -6,15 +6,16 @@ import Quickshell.Widgets
 import "../../theme"
 import "../../components"
 
-// Liste des applis de la zone de notification. Clics identiques à l'ancien tray de la barre :
-// gauche = activate(), droit = secondaryActivate(), molette = scroll().
+// Liste des applis de la zone de notification :
+// gauche = activate() (ou menu si onlyMenu) et fermeture, droit = menu natif SNI (ou secondaryActivate),
+// milieu = secondaryActivate(), molette = scroll().
 ModulePopup {
     id: root
 
     property var isTrayItemVisible: function(item) { return !!item; }
 
     cardWidth: 230
-    cardHeight: contentColumn.implicitHeight + PopupStyle.padding * 2
+    cardHeight: contentColumn.implicitHeight + Theme.popupPadding * 2
 
     ColumnLayout {
         id: contentColumn
@@ -43,6 +44,12 @@ ModulePopup {
                 Accessible.name: label
 
                 SelectionLens { anchors.fill: parent; shown: trayMouse.containsMouse }
+
+                QsMenuAnchor {
+                    id: menuAnchor
+                    menu: trayItem.item ? trayItem.item.menu : null
+                    anchor.item: trayItem
+                }
 
                 RowLayout {
                     anchors.fill: parent
@@ -77,8 +84,19 @@ ModulePopup {
                     onClicked: function(mouse) {
                         if (!trayItem.item) return;
                         if (mouse.button === Qt.LeftButton) {
-                            trayItem.item.activate();
+                            if (trayItem.item.onlyMenu && trayItem.item.hasMenu && trayItem.item.menu) {
+                                menuAnchor.open();
+                            } else {
+                                trayItem.item.activate();
+                                root.close();
+                            }
                         } else if (mouse.button === Qt.RightButton) {
+                            if (trayItem.item.hasMenu && trayItem.item.menu) {
+                                menuAnchor.open();
+                            } else {
+                                trayItem.item.secondaryActivate();
+                            }
+                        } else if (mouse.button === Qt.MiddleButton) {
                             trayItem.item.secondaryActivate();
                         }
                     }

@@ -146,3 +146,60 @@ test('parseExecString découpe les arguments, gère les guillemets et nettoie le
         ['env', 'FOO=bar baz', 'cmd']
     );
 });
+
+test('evaluateExpression évalue arithmétique, fonctions et virgule décimale sans eval', () => {
+    assert.equal(logic.evaluateExpression('').ok, false);
+    assert.equal(logic.evaluateExpression('2 + 3 * 4').formatted, '14');
+    assert.equal(logic.evaluateExpression('(2 + 3) * 4').formatted, '20');
+    assert.equal(logic.evaluateExpression('2^10').formatted, '1024');
+    assert.equal(logic.evaluateExpression('2^3^2').formatted, '512');
+    assert.equal(logic.evaluateExpression('-5 + 12,5 * 2').formatted, '20');
+    assert.equal(logic.evaluateExpression('0.1 + 0.2').formatted, '0.3');
+    assert.equal(logic.evaluateExpression('sqrt(144) + round(3,6)').formatted, '16');
+    assert.equal(logic.evaluateExpression('min(10, 4; 7)').formatted, '4');
+    assert.equal(logic.evaluateExpression('sin(pi)').formatted, '0');
+    assert.equal(logic.evaluateExpression('1 / 0').ok, false);
+    assert.equal(logic.evaluateExpression('process.exit(1)').ok, false);
+});
+
+test('filterWindows extrait, filtre et trie les fenêtres Hyprland', () => {
+    const tops = [
+        null,
+        { address: 'abc1', title: 'Terminal — fish', activated: true, workspace: { id: 1 }, lastIpcObject: { class: 'kitty' } },
+        { address: '0xdef2', title: 'Firefox Nightly', activated: false, workspace: { name: '2' }, lastIpcObject: { class: 'firefox' } },
+        { address: '0x999', title: 'Paramètres audio', activated: false, workspace: { id: 3 }, wayland: { appId: 'pavucontrol' } },
+    ];
+    const all = host(logic.filterWindows(tops, ''));
+    assert.equal(all.length, 3);
+    // Fenêtres inactives avant la fenêtre déjà active
+    assert.equal(all[2].address, '0xabc1');
+
+    const ff = host(logic.filterWindows(tops, 'fire'));
+    assert.equal(ff.length, 1);
+    assert.equal(ff[0].address, '0xdef2');
+    assert.equal(ff[0].workspace, '2');
+
+    const byWs = host(logic.filterWindows(tops, 'pavu'));
+    assert.equal(byWs.length, 1);
+    assert.equal(byWs[0].appClass, 'pavucontrol');
+});
+
+test('parseClipboardEntries et filterClipboardEntries analysent et filtrent cliphist', () => {
+    const raw = [
+        '12\tBonjour   le\tmonde',
+        'malformed_line_without_tab',
+        '11\t[[ binary data 42 KiB png 1920x1080 ]]',
+        '10\thttps://hypr.land',
+    ].join('\n');
+
+    const parsed = host(logic.parseClipboardEntries(raw, 10));
+    assert.equal(parsed.length, 3);
+    assert.equal(parsed[0].id, '12');
+    assert.equal(parsed[0].preview, 'Bonjour le monde');
+    assert.equal(parsed[0].isImage, false);
+    assert.equal(parsed[1].isImage, true);
+
+    const hits = host(logic.filterClipboardEntries(parsed, 'HYPR', 10));
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].id, '10');
+});

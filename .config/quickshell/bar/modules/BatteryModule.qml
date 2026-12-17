@@ -3,6 +3,8 @@ import Quickshell.Services.UPower
 import "../../theme"
 import ".."
 import "../components"
+import "../../components"
+import "../popups"
 
 Item {
     id: root
@@ -30,8 +32,22 @@ Item {
     BarPillButton {
         id: pill
         parentWindow: root.parentWindow
-        description: "Batterie · " + text
+        description: "Batterie · " + text + " · détails"
         anchors.fill: parent
+
+        LazyPopup {
+            id: batteryLazy
+            targetWindow: root.parentWindow
+            anchor: pill
+            popupComponent: Component {
+                BatteryPopup {
+                    parentWindow: root.parentWindow
+                    anchorItem: pill
+                }
+            }
+        }
+
+        onClicked: batteryLazy.toggle()
 
         icon: {
             if (root.isCharging) return "";
@@ -47,9 +63,9 @@ Item {
             return "󰂎";
         }
 
-        iconColor: root.isCharging ? BarStyle.success : (root.isCritical ? BarStyle.destructive : (root.isWarning ? BarStyle.warning : BarStyle.accentText))
+        iconColor: root.isCharging ? Theme.success : (root.isCritical ? Theme.danger : (root.isWarning ? Theme.warning : Theme.accent))
         text: root.rawPercentage + "%"
-        textColor: root.isCritical ? BarStyle.destructive : (isHovered ? Theme.textPrimary : Theme.textSecondary)
+        textColor: root.isCritical ? Theme.danger : (isHovered ? Theme.textPrimary : Theme.textSecondary)
         customPaddingH: Theme.spacingSm
         customPaddingV: 1
 

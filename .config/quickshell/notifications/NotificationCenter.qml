@@ -51,8 +51,9 @@ PanelWindow {
     }
 
     property bool initialized: false
-    // Sélecteur de fond d'écran et de thème, replié par défaut.
+    // Sélecteurs de fond d'écran et de profils d'écran, repliés par défaut.
     property bool themeExpanded: false
+    property bool displayExpanded: false
     property bool shutdownArmed: false
     visible: NotificationService.panelVisible
 
@@ -64,7 +65,6 @@ PanelWindow {
     }
 
     function refreshStatus() {
-        quickSettings.refresh();
         sliders.refresh();
     }
 
@@ -183,7 +183,22 @@ PanelWindow {
                         glyph: "󰸉"
                         description: "Fond d'écran et thème"
                         selected: root.themeExpanded
-                        onClicked: root.themeExpanded = !root.themeExpanded
+                        onClicked: {
+                            root.themeExpanded = !root.themeExpanded;
+                            if (root.themeExpanded) root.displayExpanded = false;
+                        }
+                    }
+                    PanelIconButton {
+                        glyph: "󰍹"
+                        description: "Profils d'écran"
+                        selected: root.displayExpanded
+                        onClicked: {
+                            root.displayExpanded = !root.displayExpanded;
+                            if (root.displayExpanded) {
+                                root.themeExpanded = false;
+                                displayPicker.refresh();
+                            }
+                        }
                     }
                     Item { Layout.fillWidth: true }
                     PanelIconButton {
@@ -202,6 +217,12 @@ PanelWindow {
                 WallpaperPicker {
                     Layout.fillWidth: true
                     visible: root.themeExpanded
+                }
+
+                DisplayProfilePicker {
+                    id: displayPicker
+                    Layout.fillWidth: true
+                    visible: root.displayExpanded
                 }
 
                 // Ne pas déranger : une ligne avec interrupteur (radius-md, fill-subtle).

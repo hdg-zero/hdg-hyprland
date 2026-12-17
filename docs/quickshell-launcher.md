@@ -1,6 +1,6 @@
 # 🚀 Lanceur d'Applications Quickshell (`hdg-quickshell-launcher`)
 
-Documentation technique du Lanceur d'Applications natif en verre dépoli Obsidian Glass développé sous **[Quickshell](https://quickshell.outfoxxed.me/) v0.3.1+** pour l'environnement **Hyprland 0.56+ / Wayland**.
+Documentation technique du Lanceur d'Applications natif au design Verre noir développé sous **[Quickshell](https://quickshell.outfoxxed.me/) v0.3.1+** pour l'environnement **Hyprland 0.56+ / Wayland**.
 
 ---
 
@@ -9,8 +9,10 @@ Documentation technique du Lanceur d'Applications natif en verre dépoli Obsidia
 Le lanceur d'applications réside dans `.config/quickshell/launcher/` et offre une interface moderne, fluide et polyvalente :
 - **Design Verre noir :** Fenêtre centrale occupant **33 % de la largeur d'écran** (`Theme.relWidth(0.33)`), plaque translucide `Theme.glass` (ou thème *Noir mat* opaque), accent `Theme.accent` (ou assorti au fond d'écran), police `Inter` et coins `Theme.radiusXLarge` (26 px).
 - **Animation Style Apple :** Micro-zoom d'apparition élastique (`0.92 ➔ 1.0`) avec courbe de rebond `Easing.OutBack` façon macOS Spotlight / iOS Springboard (220ms).
-- **Mode Commande Terminal Immédiat (`>`) :** Saisie du caractère `>` au début de la recherche déclenchant dynamiquement le mode exécution Shell. L'interface bascule sur une carte terminal épurée avec prévisualisation du prompt `$ <commande>`, badge <kbd>Entrée</kbd> et exécution directe dans Kitty sous UWSM (`uwsm app -- kitty sh -c "<cmd>; exec ${SHELL:-bash}"`) conservant le shell interactif.
-- **Historique Intelligent Top 5 des Commandes :** Suivi persistant dans `$XDG_STATE_HOME/quickshell/cmd_history.json` via `FileView` asynchrone (`LauncherService.qml`), borné à 100 entrées avec éviction par fréquence puis récence (`{ count, last }`) et protection de la commande fraîchement lancée, filtrage en direct avec la frappe et navigation clavier immédiate (<kbd>↑</kbd>/<kbd>↓</kbd>).
+- **Mode Commande Terminal Immédiat (`>`) :** Saisie du caractère `>` au début de la recherche déclenchant dynamiquement le mode exécution Shell dans Kitty sous UWSM (`uwsm app -- kitty sh -c "<cmd>; exec ${SHELL:-bash}"`), avec le Top 5 de l'historique `cmd_history.json`.
+- **Mode Calculatrice (`=`) :** Parseur arithmétique récursif pur JS (`+`, `-`, `*`, `/`, `%`, `^`, parenthèses, virgule décimale française, `sqrt`, `abs`, `round`, `floor`, `ceil`, `sin`, `cos`, `tan`, `log`, `ln`, `min`, `max`, `pi`, `e`, `tau`) sans appel à `eval()`. <kbd>Entrée</kbd> ou clic copie le résultat dans `wl-copy`.
+- **Mode Saut Rapide de Fenêtres (`@`) :** Filtre en direct toutes les fenêtres ouvertes (`Hyprland.toplevels`) par titre, classe d'application ou workspace et donne le focus instantanément via `hl.dsp.focus`.
+- **Mode Recherche Presse-papiers (`:`) :** Interroge `cliphist list` à la demande, filtre les entrées texte et images au clavier (<kbd>Entrée</kbd> recopie via `cliphist decode | wl-copy`, bouton `󰅖` ou clic milieu supprime via `cliphist delete`) puis purge le cache mémoire à la fermeture.
 - **Grille 5 Colonnes & Centrage Dynamique :** Hauteur de cellule de 140px avec grandes icônes de 52x52px. Lorsque la sélection comporte moins de 5 éléments, la rangée se recentre automatiquement.
 - **Révélation des Noms au Survol/Sélection :** Les noms des applications sont masqués par défaut et apparaissent en fondu lors du focus clavier ou survol souris.
 - **Tri Intelligent par Fréquence d'Utilisation (MRU) :** Suivi persistant et asynchrone des lancements d'applications dans `$XDG_STATE_HOME/quickshell/launcher_history.json` géré par `LauncherService.qml` (`LauncherLogic.js`).
@@ -23,10 +25,14 @@ Le lanceur d'applications réside dans `.config/quickshell/launcher/` et offre u
 
 ```
 .config/quickshell/launcher/
-├── LauncherService.qml      # Singleton IPC, persistance asynchrone, index, cache d'icônes et lancement
-├── LauncherLogic.js         # Logique pure testable (indexation, tri MRU, historique, parseExecString)
-├── LauncherWindow.qml       # Fenêtre overlay 33 %, grille 5 colonnes, mode commande '>'
-└── qmldir                   # Déclaration de module
+├── LauncherService.qml          # Singleton IPC, persistance asynchrone, index, cache, cliphist, focus
+├── LauncherLogic.js             # Logique pure testable (apps, commandes, calculatrice, fenêtres, cliphist)
+├── LauncherWindow.qml           # Fenêtre overlay 33 % et routage des 5 modes
+├── components/
+│   ├── LauncherCalcCard.qml     # Vue mode '=' calculatrice
+│   ├── LauncherWindowList.qml   # Vue mode '@' fenêtres ouvertes
+│   └── LauncherClipboardList.qml # Vue mode ':' historique cliphist
+└── qmldir                       # Déclaration de module
 ```
 
 ---
@@ -36,10 +42,13 @@ Le lanceur d'applications réside dans `.config/quickshell/launcher/` et offre u
 | Touche / Action | Rôle |
 |:---|:---|
 | <kbd>SUPER</kbd> + <kbd>Espace</kbd> | Ouvrir / Basculer le lanceur d'applications |
-| <kbd>></kbd> + `<commande>` | Passer en mode exécution de commande terminal |
-| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> | Naviguer dans la grille d'applications ou dans le Top 5 des commandes |
-| <kbd>Tab</kbd> / <kbd>Maj</kbd> + <kbd>Tab</kbd> | Cycler parmi les applications filtrées |
-| <kbd>Entrée</kbd> | Lancer l'application ou exécuter la commande terminal dans Kitty |
+| <kbd>></kbd> + `<commande>` | Exécuter une commande terminal dans Kitty |
+| <kbd>=</kbd> + `<expression>` | Évaluer une expression mathématique et copier le résultat |
+| <kbd>@</kbd> + `<filtre>` | Basculer vers une fenêtre ouverte |
+| <kbd>:</kbd> + `<filtre>` | Rechercher et recopier depuis l'historique du presse-papiers |
+| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> | Naviguer dans la grille ou dans la liste du mode actif |
+| <kbd>Tab</kbd> / <kbd>Maj</kbd> + <kbd>Tab</kbd> | Élément suivant / précédent |
+| <kbd>Entrée</kbd> | Valider l'action du mode actif (lancer, exécuter, copier, focus) |
 | <kbd>Échap</kbd> ou **Clic extérieur** | Fermer le lanceur instantanément |
 
 ---

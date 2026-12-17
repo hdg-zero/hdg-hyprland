@@ -14,15 +14,16 @@ Ce dossier `~/.config/hypr` contient la configuration principale de la session H
 
 | Fichier / Dossier | Rôle |
 | --- | --- |
-| `hyprland.lua` | Configuration principale Lua : options, courbes, animations, règles de fenêtres et de calques. |
+| `hyprland.lua` | Configuration principale Lua : options (`vrr = 2`, `disable_splash_rendering = true`), courbes, animations, règles de confidentialité/confort (`no_screen_share`, `picture-in-picture`, `idle_inhibit`), utilitaires flottants et calques Quickshell scindés (`qs-bar` vs `qs-(launcher\|panel\|toast\|osd)`). |
 | `monitors.lua` | Configuration déclarative des écrans alimentée par `profiles/default.lua` (écran interne, écrans externes connus, repli automatique). |
-| `profiles/default.lua` | Profil matériel par défaut (`eDP-1`, résolution, rafraîchissement 90 Hz, échelle 1.33, 10 bits, écrans externes et repli 8 bits). |
-| `programs.lua` | Applications par défaut et autostart UWSM. |
-| `binds.lua` | Raccourcis clavier/souris (`hl.bind`, `hl.dsp.*`) et gestes touchpad natifs (`hl.gesture`). |
+| `profiles/default.lua` | Profil matériel par défaut (`eDP-1`, `2880x1800@90`, échelle exacte `1.333333` pour `2160×1350` logique, 10 bits, écrans externes et repli 8 bits). |
+| `programs.lua` | Applications par défaut et autostart UWSM en services utilisateur (`uwsm app -t service --`). |
+| `binds.lua` | Raccourcis clavier/souris (`hl.bind`, `hl.dsp.*`), double liaison bureaux `fr`/`us`, plein écran/split/multi-écrans et gestes touchpad natifs (`hl.gesture`). |
 | `hypridle.conf` | Gestionnaire d'inactivité avec `inhibit_sleep = 3` (`lock notify`) pour garantir le verrouillage avant suspension. |
-| `hyprlock.conf` | Écran de verrouillage. |
-| `hyprpaper.conf` | Fond d'écran (syntaxe bloc `wallpaper { ... }`). |
+| `hyprlock.conf` | Écran de verrouillage (`path = screenshot`, horloge native `$TIME`, indicateur `$LAYOUT`). |
+| `hyprpaper.conf` | Fond d'écran par défaut (`vn-ardoise.jpg`, `splash = false`, syntaxe bloc `wallpaper { ... }`). |
 | `scripts/check-dependencies.sh` | Validation des dépendances obligatoires et optionnelles (retourne un code d'erreur non-nul en cas de manque). |
+| `../uwsm/env*` | Variables d'environnement de session Wayland (`XCURSOR_SIZE`, `HYPRCURSOR_SIZE`, `QT_QPA_PLATFORM`, `ELECTRON_OZONE_PLATFORM_HINT`). |
 
 ---
 

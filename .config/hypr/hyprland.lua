@@ -21,9 +21,6 @@ hl.config({
         inactive_opacity = 1.0,
         shadow = {
             enabled = false,
-            range = 4,
-            render_power = 3,
-            color = "rgba(1a1a1aee)",
         },
         -- Verre noir : le flou ne sert qu'aux surfaces Quickshell (règles de calque plus bas),
         -- toutes les fenêtres en sont exclues (règle « no-blur-windows »).
@@ -48,13 +45,13 @@ hl.config({
     dwindle = {
         preserve_split = true,
     },
-    master = {
-        new_status = "master",
-    },
     misc = {
         force_default_wallpaper = 0,
         disable_hyprland_logo = true,
-        vrr = 1,
+        -- Masque aussi la phrase aléatoire affichée sur le fond d'écran (logo ≠ splash).
+        disable_splash_rendering = true,
+        -- VRR uniquement en plein écran pour éviter le flicker OLED sur le bureau.
+        vrr = 2,
     },
     -- Hyprland 0.57 bascule l'écran en HDR quand une appli plein écran le demande
     -- (Chromium/Helium, mpv) : le modeset provoque un flash blanc sur l'OLED interne.
@@ -82,24 +79,20 @@ hl.config({
 })
 
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
-hl.curve("easeInOutCubic", { type = "bezier", points = { { 0.65, 0.05 }, { 0.36, 1 } } })
 hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
 hl.curve("almostLinear", { type = "bezier", points = { { 0.5, 0.5 }, { 0.75, 1.0 } } })
 hl.curve("quick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
 
 hl.animation({ leaf = "global", enabled = true, speed = 10, bezier = "default" })
-hl.animation({ leaf = "border", enabled = true, speed = 5.39, bezier = "easeOutQuint" })
+hl.animation({ leaf = "border", enabled = false })
 hl.animation({ leaf = "windows", enabled = true, speed = 4.79, bezier = "easeOutQuint" })
 hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, bezier = "easeOutQuint", style = "popin 87%" })
 hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.49, bezier = "linear", style = "popin 87%" })
 hl.animation({ leaf = "fadeIn", enabled = true, speed = 1.73, bezier = "almostLinear" })
 hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.46, bezier = "almostLinear" })
 hl.animation({ leaf = "fade", enabled = true, speed = 3.03, bezier = "quick" })
-hl.animation({ leaf = "layers", enabled = true, speed = 3.81, bezier = "easeOutQuint" })
-hl.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "easeOutQuint", style = "fade" })
-hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
-hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "almostLinear" })
-hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
+-- Quickshell anime déjà ses propres surfaces en QtQuick : on évite la double animation de calques.
+hl.animation({ leaf = "layers", enabled = false })
 hl.animation({ leaf = "workspaces", enabled = false })
 hl.animation({ leaf = "workspacesIn", enabled = false })
 hl.animation({ leaf = "workspacesOut", enabled = false })
@@ -130,14 +123,50 @@ hl.window_rule({
     no_blur = true,
 })
 
--- Surfaces Quickshell (barre qs-bar, lanceur qs-launcher, panneau qs-panel, toasts qs-toast).
--- ignore_alpha 0.4 : le verre (64 % d'opacité) est flouté, mais pas les coins
--- transparents ni le voile de 36 % derrière le panneau et le lanceur.
--- blur_popups : les popups de la barre sont des popups Wayland, pas des calques.
+hl.window_rule({
+    name = "float-system-utilities",
+    match = {
+        class = "^(org\\.pulseaudio\\.pavucontrol|pavucontrol|nm-connection-editor|blueman-manager|xdg-desktop-portal-gtk)$",
+    },
+    float = true,
+    center = true,
+})
+
+hl.window_rule({
+    name = "no-screenshare-passwords",
+    match = { class = "^(Bitwarden|bitwarden-desktop|org\\.keepassxc\\.KeePassXC)$" },
+    no_screen_share = true,
+})
+
+hl.window_rule({
+    name = "picture-in-picture",
+    match = { title = "^(Picture-in-Picture|Incrustation vidéo)$" },
+    float = true,
+    pin = true,
+})
+
+hl.window_rule({
+    name = "idle-inhibit-fullscreen",
+    match = { class = ".*" },
+    idle_inhibit = "fullscreen",
+})
+
+-- Surfaces Quickshell :
+-- - qs-bar est opaque (#000000) : pas de flou derrière la barre, uniquement blur_popups pour ses popups.
+-- - qs-(launcher|panel|toast|osd) : flou Verre noir avec ignore_alpha 0.4 pour préserver coins et voile 36 %.
 hl.layer_rule({
-    name = "quickshell-blur",
-    match = { namespace = "qs-.*" },
-    blur = true,
+    name = "quickshell-bar-popups",
+    match = { namespace = "^qs-bar$" },
+    blur = false,
     blur_popups = true,
     ignore_alpha = 0.4,
+    no_anim = true,
+})
+
+hl.layer_rule({
+    name = "quickshell-glass-layers",
+    match = { namespace = "^qs-(launcher|panel|toast|osd)$" },
+    blur = true,
+    ignore_alpha = 0.4,
+    no_anim = true,
 })

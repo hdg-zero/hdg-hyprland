@@ -42,7 +42,7 @@ ModulePopup {
     }
 
     cardWidth: 280
-    cardHeight: contentColumn.implicitHeight + PopupStyle.padding * 2
+    cardHeight: contentColumn.implicitHeight + Theme.popupPadding * 2
     ColumnLayout {
         id: contentColumn
         anchors.left: parent.left

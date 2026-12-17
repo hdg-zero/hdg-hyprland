@@ -2,7 +2,7 @@ import QtQuick
 import "../theme"
 
 Text {
-    font.family: PopupStyle.fontFamily
+    font.family: Theme.fontFamily
     font.pixelSize: Theme.fontSizeSmall
     color: Theme.textPrimary
     textFormat: Text.PlainText

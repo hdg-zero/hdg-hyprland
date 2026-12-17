@@ -14,7 +14,7 @@ PopupWindow {
     property real cardWidth: 260
     property real cardHeight: 0
     property real contentHeight: cardHeight
-    property int contentPadding: PopupStyle.padding
+    property int contentPadding: Theme.popupPadding
     property bool keepAspectRatio: false
     property real popupX: 0
     property real popupY: 0
@@ -88,7 +88,7 @@ PopupWindow {
         id: card
         anchors.fill: parent
         // Plaque de verre : teinte glass sur le flou Hyprland (règle blur_popups de qs-bar).
-        radius: PopupStyle.radius
+        radius: Theme.radiusLarge
         color: Theme.glass
         opacity: root.isOpen ? 1 : 0
         scale: root.isOpen ? 1 : 0.96

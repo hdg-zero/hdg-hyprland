@@ -20,7 +20,7 @@ QtObject {
     property int notifiedLevel: 100
 
     function check() {
-        if (!discharging) {
+        if (!present || !discharging) {
             notifiedLevel = 100;
             return;
         }

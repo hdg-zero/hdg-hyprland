@@ -1,0 +1,2 @@
+# Variables d'environnement spécifiques à Hyprland (UWSM)
+export HYPRCURSOR_SIZE=24

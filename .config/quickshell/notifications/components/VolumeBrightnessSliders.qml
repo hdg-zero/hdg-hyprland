@@ -2,9 +2,9 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
-import Quickshell.Io
 import Quickshell.Services.Pipewire
 import "../../theme"
+import "../../bar"
 import "../"
 
 Rectangle {
@@ -31,32 +31,11 @@ Rectangle {
         : fallbackVolume
     property int fallbackVolume: 50
 
-    property int currentBrightness: 100
+    readonly property int currentBrightness: BacklightService.percent
     property bool audioMuted: false
 
-    // Debounce pour l'ajustement de luminosité (évite d'inonder le système de forks brightnessctl pendant le drag)
-    Timer {
-        id: brightDebounce
-        interval: 40
-        repeat: false
-        property int pendingPct: 100
-        onTriggered: {
-            Quickshell.execDetached(["brightnessctl", "set", pendingPct + "%"]);
-        }
-    }
-
-    Process {
-        id: getBrightVal
-        command: ["sh", "-c", "brightnessctl -m 2>/dev/null | awk -F, '{print $4}' | tr -d '%'"]
-        stdout: StdioCollector { id: brightOut }
-        onExited: {
-            var b = parseInt(brightOut.text.trim());
-            if (!isNaN(b)) root.currentBrightness = b;
-        }
-    }
-
     function refresh() {
-        if (!getBrightVal.running) getBrightVal.running = true;
+        BacklightService.refresh();
     }
 
     component PanelSlider: Slider {
@@ -79,7 +58,7 @@ Rectangle {
                 width: control.visualPosition * parent.width
                 height: parent.height
                 radius: parent.radius
-                color: NotificationStyle.accent
+                color: Theme.accent
             }
         }
         handle: Rectangle {
@@ -88,9 +67,9 @@ Rectangle {
             width: 12
             height: 12
             radius: 6
-            color: NotificationStyle.handle
+            color: Theme.text
             border.width: control.activeFocus ? 2 : 0
-            border.color: NotificationStyle.accent
+            border.color: Theme.accent
         }
     }
 
@@ -127,7 +106,7 @@ Rectangle {
             Text {
                 Layout.preferredWidth: 38
                 horizontalAlignment: Text.AlignRight
-                font.family: NotificationStyle.fontFamily
+                font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeMicro
                 color: Theme.textSecondary
                 text: root.currentVolume + " %"
@@ -149,15 +128,13 @@ Rectangle {
                 value: root.currentBrightness
                 Accessible.name: "Luminosité"
                 onMoved: {
-                    root.currentBrightness = Math.round(value);
-                    brightDebounce.pendingPct = Math.round(value);
-                    brightDebounce.restart();
+                    BacklightService.setPercent(Math.round(value));
                 }
             }
             Text {
                 Layout.preferredWidth: 38
                 horizontalAlignment: Text.AlignRight
-                font.family: NotificationStyle.fontFamily
+                font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeMicro
                 color: Theme.textSecondary
                 text: root.currentBrightness + " %"

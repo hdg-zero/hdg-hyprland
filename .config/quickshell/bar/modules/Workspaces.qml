@@ -10,7 +10,7 @@ Rectangle {
     id: root
 
     // Groupe capsule discret ; le bureau actif est une lentille (SelectionLens).
-    implicitHeight: BarStyle.pillHeight
+    implicitHeight: Theme.pillHeight
     implicitWidth: wsRow.implicitWidth + 6
     radius: height / 2
     color: Theme.fillSubtle
@@ -109,7 +109,7 @@ Rectangle {
                 Text {
                     anchors.centerIn: parent
                     text: wsButton.wsId.toString()
-                    font.family: BarStyle.fontFamily
+                    font.family: Theme.fontFamily
                     font.pixelSize: 11
                     font.weight: wsButton.isFocused ? Font.DemiBold : Font.Medium
                     font.features: { "tnum": 1 }

@@ -16,7 +16,7 @@ Item {
 
     property real maximumWidth: Infinity
     implicitWidth: visible ? Math.min(maximumWidth, taskRow.implicitWidth) : 0
-    implicitHeight: BarStyle.pillHeight
+    implicitHeight: Theme.pillHeight
 
     function revealFocused() {
         for (var i = 0; i < taskRow.children.length; i++) {
@@ -45,7 +45,7 @@ Item {
             id: taskRow
             width: implicitWidth
             height: taskScroll.height
-            spacing: BarStyle.taskSpacing
+            spacing: Theme.taskSpacing
             Repeater {
                 model: Hyprland.toplevels ? Hyprland.toplevels.values : []
 
@@ -91,11 +91,11 @@ Item {
                     visible: appClass !== ""
 
                     implicitWidth: 26
-                    implicitHeight: BarStyle.pillHeight
-                    radius: BarStyle.radius
+                    implicitHeight: Theme.pillHeight
+                    radius: Theme.radiusPill
 
                     // Fenêtre focalisée : module actif (`active`), survol : `hover`.
-                    color: isFocused ? BarStyle.activeSurface : (taskMouse.containsMouse ? BarStyle.hoverSurface : "transparent")
+                    color: isFocused ? Theme.active : (taskMouse.containsMouse ? Theme.hover : "transparent")
                     border.color: "transparent"
                     border.width: 0
 
@@ -146,7 +146,7 @@ Item {
                         visible: !appIcon.visible
                         font.family: Theme.iconFontFamily
                         font.pixelSize: Theme.fontSizeHeader
-                        color: isFocused ? BarStyle.accentText : Theme.textPrimary
+                        color: isFocused ? Theme.accent : Theme.textPrimary
                         text: IconResolver.getWindowFallbackIcon(taskItem.appClass)
                     }
 

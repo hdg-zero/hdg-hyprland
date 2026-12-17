@@ -6,10 +6,12 @@ import Quickshell.Io
 import "../../theme"
 import ".."
 import "../components"
+import "../../components"
+import "../popups"
 
 BarPillButton {
     id: root
-    description: "Volume · " + text + " · clic droit : pavucontrol"
+    description: "Volume · " + text + " · clic : sorties ; milieu : muet ; droit : pavucontrol"
 
     property int wpVolumePercent: 0
     property bool wpMuted: false
@@ -91,15 +93,39 @@ BarPillButton {
         return "󰕿";
     }
 
-    iconColor: isMuted ? BarStyle.destructive : (volumePercent > 100 ? BarStyle.warning : BarStyle.accentText)
+    iconColor: isMuted ? Theme.danger : (volumePercent > 100 ? Theme.warning : Theme.accent)
     text: isMuted ? "Muet" : volumePercent + "%"
     textColor: isMuted ? Theme.textDisabled : Theme.textPrimary
     customPaddingH: Theme.spacingSm
     customPaddingV: 1
 
 
+    onClicked: volumeLazy.toggle()
+
+    onMiddleClicked: {
+        if (root.audio && root.audio.muted !== undefined) {
+            root.audio.muted = !root.audio.muted;
+        } else {
+            Quickshell.execDetached(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"]);
+            syncTimer.restart();
+        }
+    }
+
     onRightClicked: {
-        Quickshell.execDetached(["pavucontrol", "-t", "3"]);
+        Quickshell.execDetached(["uwsm", "app", "--", "pavucontrol", "-t", "3"]);
+    }
+
+    LazyPopup {
+        id: volumeLazy
+        targetWindow: root.parentWindow
+        anchor: root
+        openOnHover: false
+        popupComponent: Component {
+            VolumePopup {
+                parentWindow: root.parentWindow
+                anchorItem: root
+            }
+        }
     }
 
     onScrolled: function(wheel) {
