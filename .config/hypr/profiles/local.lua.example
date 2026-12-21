@@ -1,0 +1,32 @@
+-- Modèle de profil d'écrans local propre à la machine.
+-- Copiez ce fichier vers `.config/hypr/profiles/local.lua` (ignoré par Git)
+-- puis adaptez les valeurs selon la sortie de `hyprctl monitors all`.
+local profile = {
+    -- Décommentez pour forcer la configuration de l'écran interne :
+    -- internal_monitor = "eDP-1",
+    -- internal_mode = "preferred",
+    -- internal_position = "auto",
+    -- internal_scale = 1,
+    -- internal_bitdepth = 8,
+
+    -- Écrans externes connus (prioritaires sur external_fallback) :
+    external_monitors = {
+        -- {
+        --     output = "desc:Fabricant Modele NumeroSerie",
+        --     mode = "2560x1440@60",
+        --     position = "auto",
+        --     scale = 1,
+        --     bitdepth = 8,
+        -- },
+    },
+
+    -- Repli automatique pour tout autre écran connecté :
+    external_fallback = {
+        mode = "preferred",
+        position = "auto",
+        scale = "auto",
+        bitdepth = 8,
+    },
+}
+
+return profile

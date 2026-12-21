@@ -47,8 +47,8 @@ L'alias `fix-bt` opère une réinitialisation étagée à double niveau :
 Utiliser le script idempotent à la racine du dépôt :
 
 ```bash
-./install.sh --dry-run   # simulation
-./install.sh             # déploiement des liens symboliques (~/.config/* et ~/.bashrc)
+./setup.sh --only dotfiles --dry-run   # simulation
+./setup.sh --only dotfiles             # déploiement des liens symboliques (~/.config/* et ~/.bashrc)
 ```
 
 Pour appliquer immédiatement les modifications dans la session courante :

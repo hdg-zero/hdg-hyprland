@@ -30,7 +30,7 @@ graph TD
     subgraph HYPR["Hyprland 0.56+ & UWSM"]
         HL["hyprland.lua"] --> BINDS["binds.lua"]
         HL --> PROG["programs.lua"]
-        HL --> MON["monitors.lua (profiles/default.lua)"]
+        HL --> MON["monitors.lua (profiles/local.lua > default.lua)"]
     end
 
     subgraph QS_CORE["Quickshell ShellRoot (shell.qml)"]
@@ -68,7 +68,12 @@ graph TD
 .
 ├── .bashrc                              # Configuration utilisateur du shell Bash interactif
 ├── .luacheckrc                          # Configuration luacheck (global hl, Lua 5.4)
-├── install.sh                           # Script idempotent de déploiement par liens symboliques
+├── setup.sh                             # Installateur modulaire et interactif Arch Linux
+├── install/                             # Scripts d'étapes, bibliothèque et catalogues de paquets
+│   ├── README.md                        # Documentation de l'installation automatisée
+│   ├── lib.sh                           # Utilitaires partagés (--dry-run, logs, vérifs Arch/sudo)
+│   ├── packages/                        # Catalogues déclaratifs (official-core, optional-*, aur)
+│   └── steps/                           # Étapes modulaires (01-yay à 05-dotfiles)
 ├── CHANGELOG.md                         # Journal des modifications conforme à Keep a Changelog
 ├── LICENSE                              # Licence MIT
 ├── README.md                            # Présentation, installation et raccourcis
@@ -89,6 +94,7 @@ graph TD
 │   ├── launcher-logic.test.cjs         # Tests du lanceur (MRU, commandes, calculatrice, fenêtres, cliphist)
 │   ├── notification-groups.test.cjs    # Tests du regroupement et assainissement texte des notifications
 │   ├── qml-sanity.test.cjs             # Contrôles statiques QML (délimiteurs, qmldir, zéro reliquat)
+│   ├── setup-installer.test.cjs        # Tests de l'installateur setup.sh, catalogues et profils écrans
 │   └── system-metrics.test.cjs         # Tests du parsing /proc/stat, /proc/meminfo, /proc/net/dev
 └── .config/
     ├── hypr/
@@ -102,7 +108,8 @@ graph TD
     │   ├── hyprpaper.conf               # Fond d'écran (bloc wallpaper{})
     │   ├── picture/                     # Fonds d'écran
     │   ├── profiles/
-    │   │   └── default.lua              # Profil matériel (écran interne et écrans externes)
+    │   │   ├── default.lua              # Profil matériel générique (multi-PC)
+    │   │   └── local.lua.example        # Modèle de surcharge locale (local.lua ignoré par Git)
     │   └── scripts/
     │       ├── caffeine.sh              # Repli du mode caféine (anti-sommeil via systemd-inhibit)
     │       └── check-dependencies.sh    # Validation de l'environnement (code de retour)
@@ -172,7 +179,7 @@ graph TD
 - **Historique des Commandes Terminal (`cmd_history.json`) :** Suivi persistant de la fréquence des commandes shell lancées via le préfixe `>` dans `$XDG_STATE_HOME/quickshell/cmd_history.json` pour alimenter le Top 5 interactif.
 - **Apparence & Ne Pas Déranger (`appearance.json`, `notifications.json`) :** Sauvegarde asynchrone par `JsonAdapter` du fond d'écran choisi, des options *Thème assorti* / *Noir mat* (`appearance.json`) et de l'état DND (`notifications.json`) sous `$XDG_STATE_HOME/quickshell/by-shell/<id>/`.
 - **Bloc-Notes Persistant (`scratchpad.txt`) :** Sauvegarde asynchrone débouncée des notes rapides du Centre de Contrôle sous `$XDG_STATE_HOME/quickshell/scratchpad.txt`.
-- **Profils Matériels d'Écran (`profiles/*.lua`) :** Modélisation déclarative des écrans (nom, résolution, taux de rafraîchissement, position, échelle, profondeur de couleur 10-bit et variable de secours).
+- **Profils Matériels d'Écran (`profiles/*.lua`) :** `profiles/default.lua` fournit un repli générique multi-PC (`preferred` / `auto` / 8 bits). Une machine peut définir ses écrans dans `profiles/local.lua` (ignoré par Git, créé depuis `profiles/local.lua.example`).
 
 ---
 

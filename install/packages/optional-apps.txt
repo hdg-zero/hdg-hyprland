@@ -1,0 +1,5 @@
+# Applications optionnelles (dépôts officiels Arch Linux : extra)
+bitwarden
+mullvad-vpn
+imagemagick
+ghostscript

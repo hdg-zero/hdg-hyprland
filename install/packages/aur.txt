@@ -1,0 +1,4 @@
+# Paquets AUR supplémentaires installés automatiquement via yay.
+# Note : quickshell et mullvad-vpn sont désormais disponibles dans le dépôt
+# officiel Arch Linux (extra) et figurent dans official-core.txt / optional-apps.txt.
+# Ajoutez ici un nom de paquet AUR par ligne si nécessaire.

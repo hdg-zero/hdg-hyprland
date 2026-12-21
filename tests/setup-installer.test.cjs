@@ -1,0 +1,182 @@
+const { execFileSync } = require('node:child_process');
+const {
+    existsSync,
+    lstatSync,
+    mkdirSync,
+    mkdtempSync,
+    readdirSync,
+    readFileSync,
+    readlinkSync,
+    rmSync,
+    writeFileSync,
+} = require('node:fs');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+
+const repoRoot = join(__dirname, '..');
+const setupScript = join(repoRoot, 'setup.sh');
+const installDir = join(repoRoot, 'install');
+const pkgDir = join(installDir, 'packages');
+
+function parsePkgFile(filePath) {
+    return readFileSync(filePath, 'utf8')
+        .split('\n')
+        .map((line) => line.replace(/#.*$/, '').trim())
+        .filter(Boolean);
+}
+
+test('les catalogues de paquets existent, sont valides et sans doublons', () => {
+    const expectedFiles = [
+        'official-core.txt',
+        'optional-desktop.txt',
+        'optional-apps.txt',
+        'aur.txt',
+    ];
+    const pkgNameRegex = /^[a-z0-9@._+-]+$/;
+    const seen = new Map();
+
+    for (const name of expectedFiles) {
+        const fullPath = join(pkgDir, name);
+        assert.ok(existsSync(fullPath), `Catalogue manquant : ${name}`);
+        const pkgs = parsePkgFile(fullPath);
+
+        if (name !== 'aur.txt') {
+            assert.ok(pkgs.length > 0, `Catalogue vide : ${name}`);
+        }
+
+        for (const pkg of pkgs) {
+            assert.match(pkg, pkgNameRegex, `Nom de paquet invalide dans ${name} : ${pkg}`);
+            if (name !== 'aur.txt') {
+                assert.equal(
+                    seen.has(pkg),
+                    false,
+                    `Paquet en doublon '${pkg}' dans ${name} et ${seen.get(pkg)}`
+                );
+                seen.set(pkg, name);
+            }
+        }
+    }
+});
+
+test('setup.sh --help retourne 0 et affiche la syntaxe', () => {
+    const out = execFileSync(setupScript, ['--help'], { encoding: 'utf8' });
+    assert.match(out, /Usage: \.\/setup\.sh/);
+    assert.match(out, /--dry-run/);
+    assert.match(out, /--minimal/);
+    assert.match(out, /--only/);
+});
+
+test('setup.sh --minimal --dry-run simule les 5 étapes sans erreur', () => {
+    const out = execFileSync(setupScript, ['--minimal', '--dry-run'], {
+        encoding: 'utf8',
+    });
+    assert.match(out, /Étape 1\/5/);
+    assert.match(out, /Étape 2\/5/);
+    assert.match(out, /Étape 3\/5/);
+    assert.match(out, /Étape 4\/5/);
+    assert.match(out, /Étape 5\/5/);
+    assert.match(out, /Display manager inchangé/);
+});
+
+test('setup.sh --yes --dm greetd --dry-run configure tuigreet avec uwsm start -- hyprland.desktop', () => {
+    const out = execFileSync(setupScript, ['--yes', '--dm', 'greetd', '--dry-run'], {
+        encoding: 'utf8',
+    });
+    assert.match(out, /greetd-tuigreet/);
+    assert.match(out, /uwsm start -- hyprland\.desktop/);
+    assert.match(out, /\/var\/cache\/tuigreet/);
+    assert.match(out, /\[DRY-RUN\]\s+lien :/);
+});
+
+test('setup.sh --only dotfiles est idempotent et sauvegarde les fichiers existants', () => {
+    const tempHome = mkdtempSync(join(tmpdir(), 'hdg-hyprland-test-'));
+    const tempConfig = join(tempHome, '.config');
+    try {
+        mkdirSync(tempConfig, { recursive: true });
+        writeFileSync(join(tempHome, '.bashrc'), '# ancien bashrc\n', 'utf8');
+        mkdirSync(join(tempConfig, 'kitty'), { recursive: true });
+        writeFileSync(join(tempConfig, 'kitty', 'kitty.conf'), '# ancien kitty\n', 'utf8');
+
+        const env = { ...process.env, HOME: tempHome, XDG_CONFIG_HOME: tempConfig };
+
+        // Simulation : rien ne doit être modifié.
+        const dryOut = execFileSync(setupScript, ['--only', 'dotfiles', '--dry-run'], {
+            encoding: 'utf8',
+            env,
+        });
+        assert.match(dryOut, /DRY-RUN/);
+        assert.equal(lstatSync(join(tempHome, '.bashrc')).isSymbolicLink(), false);
+
+        // Exécution réelle : liens créés + sauvegardes .bak.*.
+        execFileSync(setupScript, ['--only', 'dotfiles'], { encoding: 'utf8', env });
+
+        for (const dir of ['hypr', 'kitty', 'quickshell', 'uwsm']) {
+            const dest = join(tempConfig, dir);
+            assert.equal(lstatSync(dest).isSymbolicLink(), true, `${dest} devrait être un lien`);
+            assert.equal(readlinkSync(dest), join(repoRoot, '.config', dir));
+        }
+
+        const starshipDest = join(tempConfig, 'starship.toml');
+        assert.equal(lstatSync(starshipDest).isSymbolicLink(), true);
+        assert.equal(readlinkSync(starshipDest), join(repoRoot, '.config', 'starship.toml'));
+
+        const bashrcDest = join(tempHome, '.bashrc');
+        assert.equal(lstatSync(bashrcDest).isSymbolicLink(), true);
+        assert.equal(readlinkSync(bashrcDest), join(repoRoot, '.bashrc'));
+
+        const homeBackupsBefore = readdirSync(tempHome).filter((f) => f.startsWith('.bashrc.bak.'));
+        const cfgBackupsBefore = readdirSync(tempConfig).filter((f) => f.startsWith('kitty.bak.'));
+        assert.equal(homeBackupsBefore.length, 1);
+        assert.equal(cfgBackupsBefore.length, 1);
+
+        // Seconde exécution : idempotence, aucune nouvelle sauvegarde.
+        const secondOut = execFileSync(setupScript, ['--only', 'dotfiles'], {
+            encoding: 'utf8',
+            env,
+        });
+        assert.match(secondOut, /déjà lié/);
+        assert.deepEqual(
+            readdirSync(tempHome).filter((f) => f.startsWith('.bashrc.bak.')),
+            homeBackupsBefore
+        );
+        assert.deepEqual(
+            readdirSync(tempConfig).filter((f) => f.startsWith('kitty.bak.')),
+            cfgBackupsBefore
+        );
+    } finally {
+        rmSync(tempHome, { recursive: true, force: true });
+    }
+});
+
+test('aucun chemin absolu utilisateur en dur dans setup.sh et install/', () => {
+    const filesToCheck = [
+        setupScript,
+        join(installDir, 'lib.sh'),
+        ...readdirSync(join(installDir, 'steps')).map((f) => join(installDir, 'steps', f)),
+        ...readdirSync(pkgDir).map((f) => join(pkgDir, f)),
+    ];
+
+    for (const file of filesToCheck) {
+        const src = readFileSync(file, 'utf8');
+        assert.equal(/\/(home|Projets)\//.test(src), false, `Chemin absolu interdit dans ${file}`);
+    }
+});
+
+test('profiles/default.lua est générique et monitors.lua priorise profiles/local.lua', () => {
+    const defaultProfile = readFileSync(
+        join(repoRoot, '.config/hypr/profiles/default.lua'),
+        'utf8'
+    );
+    assert.equal(/2880x1800/.test(defaultProfile), false);
+    assert.equal(/Xiaomi/.test(defaultProfile), false);
+    assert.match(defaultProfile, /preferred/);
+
+    const monitorsLua = readFileSync(join(repoRoot, '.config/hypr/monitors.lua'), 'utf8');
+    const localIdx = monitorsLua.indexOf('"profiles.local"');
+    const defaultIdx = monitorsLua.indexOf('"profiles.default"');
+    assert.ok(localIdx !== -1, 'monitors.lua doit charger profiles.local');
+    assert.ok(defaultIdx !== -1, 'monitors.lua doit charger profiles.default');
+    assert.ok(localIdx < defaultIdx, 'profiles.local doit être prioritaire sur profiles.default');
+});

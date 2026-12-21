@@ -15,8 +15,9 @@ Ce dossier `~/.config/hypr` contient la configuration principale de la session H
 | Fichier / Dossier | Rôle |
 | --- | --- |
 | `hyprland.lua` | Configuration principale Lua : options (`vrr = 2`, `disable_splash_rendering = true`), courbes, animations, règles de confidentialité/confort (`no_screen_share`, `picture-in-picture`, `idle_inhibit`), utilitaires flottants et calques Quickshell scindés (`qs-bar` vs `qs-(launcher\|panel\|toast\|osd)`). |
-| `monitors.lua` | Configuration déclarative des écrans alimentée par `profiles/default.lua` (écran interne, écrans externes connus, repli automatique). |
-| `profiles/default.lua` | Profil matériel par défaut (`eDP-1`, `2880x1800@90`, échelle exacte `1.333333` pour `2160×1350` logique, 10 bits, écrans externes et repli 8 bits). |
+| `monitors.lua` | Configuration déclarative des écrans : charge `profiles/local.lua` en priorité, puis `profiles/default.lua` (générique multi-PC). |
+| `profiles/default.lua` | Profil d'écrans générique sûr pour n'importe quel PC (`preferred`, `auto`, 8 bits). |
+| `profiles/local.lua.example` | Modèle de profil matériel local à copier vers `profiles/local.lua` (ignoré par Git). |
 | `programs.lua` | Applications par défaut et autostart UWSM en services utilisateur (`uwsm app -t service --`). |
 | `binds.lua` | Raccourcis clavier/souris (`hl.bind`, `hl.dsp.*`), double liaison bureaux `fr`/`us`, plein écran/split/multi-écrans et gestes touchpad natifs (`hl.gesture`). |
 | `hypridle.conf` | Gestionnaire d'inactivité avec `inhibit_sleep = 3` (`lock notify`) pour garantir le verrouillage avant suspension. |
@@ -29,8 +30,8 @@ Ce dossier `~/.config/hypr` contient la configuration principale de la session H
 
 ## Fonctionnement de la Gestion des Écrans (`monitors.lua`)
 
-1. **Profil matériel (`profiles/default.lua`)** : définit l'écran interne (`internal_monitor`, `internal_mode`, `internal_scale`, `internal_bitdepth`), une liste d'écrans externes connus (`external_monitors`) et une règle de secours (`external_fallback`).
-2. **Application déclarative** : `monitors.lua` charge `profiles.default` via `pcall` (avec valeurs de repli si absent) et déclare chaque sortie dans l'ordre avec `hl.monitor(...)`.
+1. **Profil matériel (`profiles/local.lua` > `profiles/default.lua`)** : `default.lua` reste générique pour tout PC. Pour configurer un écran interne ou des moniteurs externes précis, copiez `profiles/local.lua.example` vers `profiles/local.lua` (ignoré par Git) et adaptez selon `hyprctl monitors all`.
+2. **Application déclarative** : `monitors.lua` charge `profiles.local` puis `profiles.default` via `pcall` (avec valeurs de repli intégrées si absents) et déclare chaque sortie dans l'ordre avec `hl.monitor(...)`.
 3. **Priorité et stabilité** : les écrans externes connus sont déclarés avant la règle wildcard `output = ""`, et les sorties externes utilisent par défaut `bitdepth = 8` pour la fiabilité du lien MST sur dock USB-C.
 
 ---

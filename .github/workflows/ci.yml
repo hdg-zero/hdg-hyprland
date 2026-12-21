@@ -20,10 +20,10 @@ jobs:
           sudo apt-get install -y --no-install-recommends shellcheck lua5.4 lua-check
 
       - name: Lint shell scripts
-        run: shellcheck install.sh .bashrc .config/hypr/scripts/*.sh
+        run: shellcheck -x setup.sh install/lib.sh install/steps/*.sh .bashrc .config/hypr/scripts/*.sh
 
       - name: Check bash syntax
-        run: bash -n install.sh .bashrc .config/hypr/scripts/*.sh .config/uwsm/env .config/uwsm/env-hyprland
+        run: bash -n setup.sh install/lib.sh install/steps/*.sh .bashrc .config/hypr/scripts/*.sh .config/uwsm/env .config/uwsm/env-hyprland
 
       - name: Run JavaScript tests
         run: node --test tests/*.test.cjs

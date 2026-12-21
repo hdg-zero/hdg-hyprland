@@ -1,0 +1,124 @@
+# Installation automatisée sur Arch Linux
+
+Ce dossier contient les scripts et catalogues de paquets orchestrés par [`setup.sh`](../setup.sh) pour déployer **hdg-hyprland** sur une machine Arch Linux vierge (post-installation : réseau actif et utilisateur standard disposant de `sudo`).
+
+> Le provisionnement depuis l'ISO (`archinstall`) est volontairement hors périmètre.
+
+---
+
+## Arborescence
+
+```text
+setup.sh                          # Point d'entrée (assistant interactif + options CLI)
+install/
+├── README.md                     # Ce guide
+├── lib.sh                        # Fonctions communes (logs, prompts, --dry-run, vérifs Arch/sudo/réseau)
+├── packages/
+│   ├── official-core.txt         # Socle pacman obligatoire
+│   ├── optional-desktop.txt      # Outils bureau optionnels (starship, btop, nautilus, etc.)
+│   ├── optional-apps.txt         # Applications optionnelles (bitwarden, mullvad-vpn, etc.)
+│   └── aur.txt                   # Paquets AUR supplémentaires installés via yay
+└── steps/
+    ├── 01-yay.sh                 # Pré-contrôles Arch + base-devel/git + bootstrap idempotent de yay
+    ├── 02-packages.sh            # Installation pacman + yay selon la sélection
+    ├── 03-services.sh            # Services système & utilisateur, fc-cache, dossiers XDG
+    ├── 04-display-manager.sh     # Installation & config du display manager (greetd/tuigreet, ly, sddm)
+    └── 05-dotfiles.sh            # Liens symboliques idempotents vers ~/.config et ~/.bashrc (backups .bak.*)
+```
+
+---
+
+## Utilisation
+
+### 1. Assistant interactif (recommandé)
+
+Toutes les questions sont posées au démarrage (outils bureau optionnels, applications optionnelles, display manager, clavier console AZERTY si absent), suivies d'un récapitulatif et d'une confirmation avant toute exécution :
+
+```bash
+./setup.sh --dry-run   # simulation sans modification système
+./setup.sh             # installation complète interactive
+```
+
+### 2. Modes non interactifs et ciblés
+
+```bash
+# Installation minimale (socle obligatoire + yay + services + dotfiles, display manager inchangé)
+./setup.sh --minimal
+
+# Installation standard (socle + outils bureau optionnels + greetd/tuigreet)
+./setup.sh --yes
+
+# Variantes avec surcharges explicites
+./setup.sh --yes --with-optional-apps --dm greetd --keymap fr-latin9
+./setup.sh --yes --no-optional-desktop --dm ly --skip-aur
+
+# Exécuter une seule étape
+./setup.sh --only dotfiles
+./setup.sh --only dotfiles --dry-run
+./setup.sh --only packages
+./setup.sh --only services
+./setup.sh --only dm --dm greetd
+./setup.sh --only yay
+```
+
+---
+
+## Catalogues de paquets
+
+| Fichier | Dépôt | Inclus par défaut | Contenu |
+| :--- | :--- | :--- | :--- |
+| `packages/official-core.txt` | `core` / `extra` | Toujours | Hyprland, UWSM, Quickshell, hypridle/lock/paper/polkitagent/shot, portails Wayland, PipeWire/WirePlumber, UPower, NetworkManager, BlueZ, Kitty, `wl-clipboard`, `cliphist`, `brightnessctl`, `playerctl`, polices `Inter` / `JetBrainsMono Nerd Font` / `noto-fonts-emoji`, icônes `adwaita-icon-theme`, `bat`, `eza`, `fd`, `ripgrep`. |
+| `packages/optional-desktop.txt` | `extra` | Oui en mode `--yes` / question au démarrage | `starship`, `btop`, `pavucontrol`, `nautilus`, `nm-connection-editor`, `blueman`, `hyprsunset`, `udiskie`, `jq`, `earlyoom`. |
+| `packages/optional-apps.txt` | `extra` | Non (question au démarrage) | `bitwarden`, `mullvad-vpn`, `imagemagick`, `ghostscript`. |
+| `packages/aur.txt` | AUR (`yay`) | Si non vide et sans `--skip-aur` | Vide par défaut (`quickshell` et `mullvad-vpn` étant désormais dans `extra`). Ajoutez un paquet par ligne pour étendre l'installation. |
+
+---
+
+## Gestionnaire de connexion (Display Manager)
+
+L'étape `04-display-manager.sh` désactive proprement les éventuels display managers concurrents (sans couper la session graphique courante) avant d'activer celui choisi :
+
+- **`greetd` + `tuigreet` (recommandé)** :
+  - Écrit `/etc/greetd/config.toml` (avec sauvegarde `.bak.<timestamp>` si un fichier non géré existe déjà).
+  - Configure `tuigreet` avec `--time --asterisks --remember --remember-user-session --sessions /usr/share/wayland-sessions --cmd 'uwsm start -- hyprland.desktop'`.
+  - Crée `/var/cache/tuigreet` (`greeter:greeter`, mode `0750`) pour mémoriser l'utilisateur et la session.
+- **`ly`** : active `ly@tty2.service` et désactive `getty@tty2.service`.
+- **`sddm`** : active `sddm.service`.
+- **`none`** : ne modifie pas le display manager en place.
+
+> **Clavier AZERTY sur TTY / `tuigreet` / `ly` :** le `kb_layout` de Hyprland ne s'applique pas dans le TTY. Utilisez `--keymap fr-latin9` (ou répondez oui à l'assistant) si `/etc/vconsole.conf` ne définit pas encore `KEYMAP=`.
+
+---
+
+## Services systemd activés
+
+L'étape `03-services.sh` reste strictement idempotente et ignore les unités déjà `enabled`, `enabled-runtime`, `static` ou absentes :
+
+- **Système :** `NetworkManager.service` (activé sans `--now` pour éviter de couper une session réseau active), `bluetooth.service`, `upower.service` (ignoré si `static` car activé par D-Bus), et conditionnellement `earlyoom.service` et `mullvad-daemon.service`.
+- **Utilisateur** (si le bus `systemctl --user` est joignable) : `hyprpolkitagent.service`, `pipewire.socket`, `pipewire-pulse.socket`, `wireplumber.service`.
+- **Environnement :** `fc-cache -f`, `xdg-user-dirs-update`, création de `${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots` et `$HOME/.local/bin`, ainsi que `color-scheme = 'prefer-dark'` côté GTK si D-Bus est actif.
+
+---
+
+## Profils d'écrans multi-PC
+
+Le profil versionné `.config/hypr/profiles/default.lua` est volontairement **générique** (`mode = "preferred"`, `position = "auto"`, `scale = "auto"`, `bitdepth = 8`) afin de démarrer proprement sur n'importe quel ordinateur.
+
+Pour fixer des réglages propres à une machine :
+
+```bash
+cp .config/hypr/profiles/local.lua.example .config/hypr/profiles/local.lua
+hyprctl monitors all
+```
+
+`monitors.lua` charge `profiles/local.lua` en priorité (ce fichier est ignoré par Git), puis se replie sur `profiles/default.lua`.
+
+---
+
+## Validation locale
+
+```bash
+shellcheck -x setup.sh install/lib.sh install/steps/*.sh
+bash -n setup.sh install/lib.sh install/steps/*.sh
+node --test tests/setup-installer.test.cjs
+```

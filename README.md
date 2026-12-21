@@ -45,7 +45,7 @@ Pas de Waybar, de SwayNC, de wlogout ni de rofi : la barre, les popups, le centr
 
 ### Hyprland et session
 - Configuration Hyprland 100 % Lua : raccourcis, gestes touchpad (`hl.gesture`), programmes, règles et écrans.
-- Profils matériels Lua (`profiles/default.lua`) : écran interne, écrans externes connus et repli automatique.
+- Profils matériels Lua (`profiles/default.lua` générique, surcharge locale `profiles/local.lua` ignorée par Git) : écran interne, écrans externes connus et repli automatique.
 - Session UWSM : chaque application tourne dans sa propre unité systemd.
 - Veille et verrouillage avec hypridle et hyprlock, verrouillage garanti avant la suspension (`inhibit_sleep = 3`).
 
@@ -73,12 +73,12 @@ Les maquettes interactives des choix de design sont dans `docs/` : [barre](docs/
 
 ### Prérequis
 
-Une distribution Linux sous Wayland (testé sur Arch Linux) avec :
+Une machine **Arch Linux** déjà installée (réseau actif et utilisateur standard avec `sudo`). Le script `setup.sh` installe automatiquement les paquets officiels, `yay`, les services systemd, le gestionnaire de connexion (`greetd` + `tuigreet` recommandé, `ly`, `sddm` ou inchangé) et les liens symboliques dans `~/.config` et `~/.bashrc` :
 
-- **Obligatoires :** `hyprland` (0.56+), `quickshell` (0.3.1+), `uwsm`, `kitty`, `hypridle`, `hyprlock`, `hyprpaper`, `hyprshot`, `brightnessctl`, `playerctl`, `wireplumber` (`wpctl`), `wl-clipboard`, `cliphist`, `libnotify` (`notify-send`), polices `Inter` (`inter-font`) et `JetBrainsMono Nerd Font`, ainsi que `bat`, `eza`, `fd` et `ripgrep` pour les alias du `.bashrc`.
-- **Optionnels :** `starship`, `btop`, `pavucontrol`, `nautilus`, `networkmanager`, `blueman`, `hyprsunset`, `udiskie`, `jq`.
+- **Socle obligatoire (`install/packages/official-core.txt`) :** `hyprland` (0.56+), `quickshell` (0.3.1+), `uwsm`, `kitty`, `hypridle`, `hyprlock`, `hyprpaper`, `hyprpolkitagent`, `hyprshot`, portails Wayland, PipeWire/WirePlumber, UPower, NetworkManager, BlueZ, `brightnessctl`, `playerctl`, `wl-clipboard`, `cliphist`, `libnotify`, polices `Inter` (`inter-font`) et `JetBrainsMono Nerd Font`, `bat`, `eza`, `fd` et `ripgrep`.
+- **Optionnels (`install/packages/optional-*.txt`) :** `starship`, `btop`, `pavucontrol`, `nautilus`, `nm-connection-editor`, `blueman`, `hyprsunset`, `udiskie`, `jq`, `earlyoom`, `bitwarden`, `mullvad-vpn`, `imagemagick`, `ghostscript`.
 
-Le script `check-dependencies.sh` vérifie tout ça pour toi (étape 2 ci-dessous).
+Le script `check-dependencies.sh` vérifie automatiquement la présence des dépendances à la fin de l'installation.
 
 ### Mise en place
 
@@ -87,15 +87,15 @@ Le script `check-dependencies.sh` vérifie tout ça pour toi (étape 2 ci-dessou
 git clone https://github.com/hdg-zero/hdg-hyprland.git
 cd hdg-hyprland
 
-# 2. Vérifier les dépendances
-.config/hypr/scripts/check-dependencies.sh
+# 2. Simuler puis lancer l'assistant interactif (paquets, yay, services, display manager, dotfiles)
+./setup.sh --dry-run
+./setup.sh
 
-# 3. Simuler puis lier les configurations dans ~/.config et ~/.bashrc (sauvegarde auto .bak.<timestamp>)
-./install.sh --dry-run
-./install.sh
+# Ou déployer uniquement les liens symboliques (sauvegarde auto .bak.<timestamp>)
+./setup.sh --only dotfiles
 ```
 
-Lance ensuite la session **Hyprland (UWSM)** depuis ton gestionnaire de connexion, ou `uwsm start hyprland.desktop` depuis un TTY.
+Voir [install/README.md](install/README.md) pour les modes non interactifs (`--minimal`, `--yes`, `--dm`, `--keymap`, `--skip-aur`) et le détail des catalogues. Redémarre ensuite le PC pour ouvrir la session **Hyprland (uwsm-managed)** depuis `greetd`/`tuigreet` (ou ton gestionnaire de connexion).
 
 ## Raccourcis clavier
 
@@ -136,7 +136,7 @@ Au touchpad (`hl.gesture`) : 3 doigts gauche/droite pour changer de bureau (inst
 |:---|:---|
 | Les raccourcis | `.config/hypr/binds.lua` |
 | Le terminal, le gestionnaire de fichiers, les programmes au démarrage | `.config/hypr/programs.lua` |
-| Mon écran (résolution, fréquence, échelle) | `.config/hypr/profiles/default.lua` |
+| Mon écran (résolution, fréquence, échelle) | `.config/hypr/profiles/local.lua` (copié depuis `local.lua.example`, prioritaire sur `default.lua`) |
 | Le fond d'écran | `.config/hypr/hyprpaper.conf` (images dans `.config/hypr/picture/`) |
 | Les couleurs, polices et rayons du shell | `.config/quickshell/theme/Theme.qml` |
 | Les fonds d'écran et leurs accents associés | `.config/quickshell/wallpaper/WallpaperService.qml` |
@@ -148,6 +148,7 @@ Au touchpad (`hl.gesture`) : 3 doigts gauche/droite pour changer de bureau (inst
 
 | Document | Contenu |
 |:---|:---|
+| [Installation Arch Linux](install/README.md) | Assistant `setup.sh`, catalogues de paquets, `yay`, `greetd`/`tuigreet`, profils écrans |
 | [Architecture](docs/architecture.md) | Fonctionnement d'ensemble, arborescence, données, sécurité, performances |
 | [Design Verre noir](docs/quickshell-verre-noir.md) | Tokens de thème, flou Hyprland, thème Noir mat et fonds d'écran |
 | [Barre d'état](docs/quickshell-bar.md) | Modules, popups et chargement à la demande |

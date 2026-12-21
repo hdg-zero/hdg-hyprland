@@ -1,0 +1,11 @@
+# Outils bureau optionnels (dépôts officiels Arch Linux : extra)
+starship
+btop
+pavucontrol
+nautilus
+nm-connection-editor
+blueman
+hyprsunset
+udiskie
+jq
+earlyoom

@@ -27,3 +27,6 @@ credentials
 
 # Git worktrees locaux
 .worktrees/
+
+# Profil matériel d'écrans propre à la machine
+.config/hypr/profiles/local.lua

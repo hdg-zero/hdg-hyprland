@@ -1,0 +1,51 @@
+# Socle obligatoire (dépôts officiels Arch Linux : core / extra)
+# Hyprland & UWSM
+hyprland
+hypridle
+hyprlock
+hyprpaper
+hyprpolkitagent
+hyprshot
+quickshell
+uwsm
+
+# Portails Wayland & Qt
+xdg-desktop-portal
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+qt6-wayland
+
+# Terminal, presse-papiers & utilitaires système
+kitty
+wl-clipboard
+cliphist
+brightnessctl
+playerctl
+libnotify
+procps-ng
+iproute2
+util-linux
+xdg-user-dirs
+
+# Audio, batterie, réseau & Bluetooth (services Quickshell)
+pipewire
+pipewire-alsa
+pipewire-pulse
+wireplumber
+upower
+networkmanager
+bluez
+bluez-utils
+
+# Polices & icônes (design Verre noir)
+inter-font
+ttf-jetbrains-mono-nerd
+noto-fonts-emoji
+adwaita-icon-theme
+fontconfig
+
+# Outils CLI requis par .bashrc
+bat
+eza
+fd
+ripgrep
