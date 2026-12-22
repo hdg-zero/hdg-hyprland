@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -32,14 +33,14 @@ Singleton {
     // Fond appliqué par hyprpaper.conf au démarrage (avant que le shell ne réapplique le choix).
     readonly property string defaultPath: pictureDir + "/vn-ardoise.jpg"
 
-    readonly property string currentPath: (settings.wallpaper !== "" && indexOf(settings.wallpaper) >= 0) ? settings.wallpaper : defaultPath
+    readonly property string currentPath: (root.settings.wallpaper !== "" && indexOf(root.settings.wallpaper) >= 0) ? root.settings.wallpaper : defaultPath
     readonly property int currentIndex: indexOf(currentPath)
     readonly property string currentAccent: currentIndex >= 0 ? wallpapers[currentIndex].accent : ""
-    readonly property bool matchAccent: settings.matchAccent
-    readonly property bool matte: settings.matte
+    readonly property bool matchAccent: root.settings.matchAccent
+    readonly property bool matte: root.settings.matte
 
     function indexOf(path) {
-        for (var i = 0; i < wallpapers.length; i++) {
+        for (let i = 0; i < wallpapers.length; i++) {
             if (wallpapers[i].path === path) return i;
         }
         return -1;
@@ -47,21 +48,21 @@ Singleton {
 
     function setWallpaper(path) {
         if (!path) return;
-        settings.wallpaper = path;
+        root.settings.wallpaper = path;
         apply(path, 0);
     }
 
-    function setMatchAccent(value) { settings.matchAccent = value; }
+    function setMatchAccent(value) { root.settings.matchAccent = value; }
 
     function setMatte(value) {
-        settings.matte = value;
+        root.settings.matte = value;
         syncBlur();
     }
 
     // Noir mat : coupe le flou côté Hyprland pour économiser le GPU (config Lua 0.56+).
     function syncBlur() {
         Quickshell.execDetached(["hyprctl", "eval",
-            "hl.config({ decoration = { blur = { enabled = " + (settings.matte ? "false" : "true") + " } } })"]);
+            "hl.config({ decoration = { blur = { enabled = " + (root.settings.matte ? "false" : "true") + " } } })"]);
     }
 
     // Un hyprctl reload recharge hyprland.lua (qui réactive le flou) : on recoupe
@@ -69,7 +70,7 @@ Singleton {
     Connections {
         target: Hyprland
         function onRawEvent(event) {
-            if (event && event.name === "configreloaded" && settings.matte) {
+            if (event && event.name === "configreloaded" && root.settings.matte) {
                 root.syncBlur();
             }
         }
@@ -83,7 +84,7 @@ Singleton {
         }
         var args = [", " + path + ", cover"];
         var screens = Quickshell.screens;
-        for (var i = 0; i < screens.length; i++) {
+        for (let i = 0; i < screens.length; i++) {
             if (screens[i] && screens[i].name) args.push(screens[i].name + ", " + path + ", cover");
         }
         applyAttempt = attempt || 0;
@@ -102,7 +103,7 @@ Singleton {
         id: applyProcess
         onExited: function(exitCode) {
             if (root.pendingPath !== "") {
-                var next = root.pendingPath;
+                const next = root.pendingPath;
                 root.pendingPath = "";
                 root.apply(next, 0);
             } else if (exitCode !== 0 && root.applyAttempt < 5) {
@@ -130,25 +131,25 @@ Singleton {
             // Premier lancement : le fichier n'existe pas encore, on écrit les valeurs par défaut.
             if (error === FileViewError.FileNotFound) writeAdapter();
         }
+        adapter: root.settings
+    }
 
-        JsonAdapter {
-            id: settings
-            property string wallpaper: ""
-            property bool matchAccent: true
-            property bool matte: false
-        }
+    readonly property JsonAdapter settings: JsonAdapter {
+        property string wallpaper: ""
+        property bool matchAccent: true
+        property bool matte: false
     }
 
     property bool restored: false
     function restore() {
         if (restored) return;
         restored = true;
-        if (settings.wallpaper !== "" && indexOf(settings.wallpaper) < 0) {
-            settings.wallpaper = defaultPath;
+        if (root.settings.wallpaper !== "" && indexOf(root.settings.wallpaper) < 0) {
+            root.settings.wallpaper = defaultPath;
             apply(defaultPath, 0);
-        } else if (settings.wallpaper !== "" && settings.wallpaper !== defaultPath) {
-            apply(settings.wallpaper, 0);
+        } else if (root.settings.wallpaper !== "" && root.settings.wallpaper !== defaultPath) {
+            apply(root.settings.wallpaper, 0);
         }
-        if (settings.matte) syncBlur();
+        if (root.settings.matte) syncBlur();
     }
 }

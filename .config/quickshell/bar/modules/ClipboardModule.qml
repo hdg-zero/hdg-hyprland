@@ -1,7 +1,6 @@
+pragma ComponentBehavior: Bound
 import QtQuick
-import Quickshell
 import "../../theme"
-import ".."
 import "../components"
 import "../../components"
 import "../popups"
@@ -22,10 +21,7 @@ BarPillButton {
         anchor: root
         openOnHover: false
         popupComponent: Component {
-            ClipboardPopup {
-                parentWindow: root.parentWindow
-                anchorItem: root
-            }
+            ClipboardPopup {}
         }
     }
 

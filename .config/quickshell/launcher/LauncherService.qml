@@ -73,7 +73,7 @@ Singleton {
         var json = historyFile.text();
         if (!json) return;
         try {
-            var parsed = JSON.parse(json);
+            let parsed = JSON.parse(json);
             if (parsed && typeof parsed === "object") {
                 root.appHistory = parsed;
             }
@@ -90,7 +90,7 @@ Singleton {
         var json = cmdHistoryFile.text();
         if (!json) return;
         try {
-            var parsed = JSON.parse(json);
+            const parsed = JSON.parse(json);
             if (parsed && typeof parsed === "object") {
                 root.cmdHistory = parsed;
             }
@@ -134,7 +134,7 @@ Singleton {
 
         var appId = app.id || app.name || "";
         if (appId) {
-            var updated = Object.assign({}, root.appHistory);
+            const updated = Object.assign({}, root.appHistory);
             updated[appId] = (updated[appId] || 0) + 1;
             root.appHistory = updated;
             saveHistory();

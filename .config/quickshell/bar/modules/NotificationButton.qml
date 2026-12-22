@@ -1,9 +1,6 @@
 import QtQuick
-import Quickshell
 import "../../theme"
-import ".."
 import "../components"
-import "../../components"
 import "../../notifications"
 
 BarPillButton {

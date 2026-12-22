@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Services.Mpris
 import "../../theme"
 import "../../components"
@@ -22,7 +21,7 @@ ModulePopup {
         if (!Mpris.players || !Mpris.players.values) return [];
         var raw = Mpris.players.values;
         var out = [];
-        for (var i = 0; i < raw.length; i++) {
+        for (let i = 0; i < raw.length; i++) {
             if (raw[i]) out.push(raw[i]);
         }
         return out;
@@ -35,12 +34,12 @@ ModulePopup {
         if (targetPlayer && players.indexOf(targetPlayer) !== -1) {
             return targetPlayer;
         }
-        for (var i = 0; i < players.length; i++) {
+        for (let i = 0; i < players.length; i++) {
             if (players[i].playbackState === MprisPlaybackState.Playing) {
                 return players[i];
             }
         }
-        for (var j = 0; j < players.length; j++) {
+        for (let j = 0; j < players.length; j++) {
             if (players[j].trackTitle && players[j].trackTitle.length > 0) {
                 return players[j];
             }

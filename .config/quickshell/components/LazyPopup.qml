@@ -27,7 +27,7 @@ Loader {
     /** Fenêtre parente (PanelWindow de la barre) passée à la popup. */
     property var targetWindow: null
     /** Item d'ancrage du survol : le module de la barre (doit exposer isHovered). */
-    property Item anchor: null
+    property var anchor: null
     /** Ouvrir au survol prolongé (défaut : oui, comme avant le lazy loading). */
     property bool openOnHover: true
     /**
@@ -43,6 +43,9 @@ Loader {
 
     active: hoverRequested || clickRequested || (keepAlive && loadedOnce)
     sourceComponent: popupComponent
+
+    /** Popup instanciée (ModulePopup), ou null. */
+    readonly property var popup: item
 
     /** État de survol de l'item d'ancrage (module de la barre). */
     readonly property bool anchorHovered: anchor ? anchor.isHovered : false
@@ -65,13 +68,13 @@ Loader {
     function toggle() {
         hoverDelay.stop();
         closeDelay.stop();
-        if (item && item.isOpen && clickRequested) {
-            item.close();
+        if (popup && popup.isOpen && clickRequested) {
+            popup.close();
         } else {
             clickRequested = true;
-            if (item) {
-                item.pinned = true;
-                item.open();
+            if (popup) {
+                popup.pinned = true;
+                popup.open();
             }
         }
     }
@@ -79,7 +82,7 @@ Loader {
     function close() {
         hoverDelay.stop();
         closeDelay.stop();
-        if (item) item.close();
+        if (popup) popup.close();
         else { hoverRequested = false; clickRequested = false; }
     }
 
@@ -91,7 +94,7 @@ Loader {
     function scheduleCloseIfIdle() {
         if (!hoverRequested && !clickRequested) return;
         if (clickRequested) { closeDelay.stop(); return; }
-        if (!anchorHovered && !(item && item.isHovered)) {
+        if (!anchorHovered && !(popup && popup.isHovered)) {
             closeDelay.restart();
         } else {
             closeDelay.stop();
@@ -101,18 +104,18 @@ Loader {
     // Câblage de la popup fraîchement instanciée puis ouverture immédiate.
     onLoaded: {
         if (keepAlive) loadedOnce = true;
-        if (item) {
-            if (!item.parentWindow) item.parentWindow = loaderRoot.targetWindow;
-            if (!item.anchorItem) item.anchorItem = loaderRoot.anchor;
-            item.pinned = clickRequested;
-            item.open();
+        if (popup) {
+            if (!popup.barWindow) popup.barWindow = loaderRoot.targetWindow;
+            if (!popup.anchorItem) popup.anchorItem = loaderRoot.anchor;
+            popup.pinned = clickRequested;
+            popup.open();
         }
         scheduleCloseIfIdle();
     }
 
     // Suivi du survol de la popup elle-même : tant que le curseur est dedans, on reste ouvert.
     Connections {
-        target: loaderRoot.item
+        target: loaderRoot.popup
         ignoreUnknownSignals: true
 
         function onIsHoveredChanged() {
@@ -138,9 +141,9 @@ Loader {
         onTriggered: {
             if (loaderRoot.anchorHovered) {
                 loaderRoot.hoverRequested = true;
-                if (loaderRoot.item) {
-                    loaderRoot.item.pinned = loaderRoot.clickRequested;
-                    loaderRoot.item.open();
+                if (loaderRoot.popup) {
+                    loaderRoot.popup.pinned = loaderRoot.clickRequested;
+                    loaderRoot.popup.open();
                 }
             }
         }
@@ -153,9 +156,9 @@ Loader {
         repeat: false
         onTriggered: {
             // On ne referme que si le curseur n'est ni sur le module ni dans la popup.
-            if (!loaderRoot.clickRequested && !(loaderRoot.item && loaderRoot.item.isHovered) && !loaderRoot.anchorHovered) {
-                if (loaderRoot.item) {
-                    loaderRoot.item.close();  // anime puis émet fullyClosed
+            if (!loaderRoot.clickRequested && !(loaderRoot.popup && loaderRoot.popup.isHovered) && !loaderRoot.anchorHovered) {
+                if (loaderRoot.popup) {
+                    loaderRoot.popup.close();  // anime puis émet fullyClosed
                 }
             }
         }

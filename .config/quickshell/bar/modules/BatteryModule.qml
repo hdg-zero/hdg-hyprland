@@ -1,7 +1,7 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Services.UPower
 import "../../theme"
-import ".."
 import "../components"
 import "../../components"
 import "../popups"
@@ -40,10 +40,7 @@ Item {
             targetWindow: root.parentWindow
             anchor: pill
             popupComponent: Component {
-                BatteryPopup {
-                    parentWindow: root.parentWindow
-                    anchorItem: pill
-                }
+                BatteryPopup {}
             }
         }
 

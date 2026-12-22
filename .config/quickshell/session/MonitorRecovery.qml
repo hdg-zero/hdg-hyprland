@@ -11,7 +11,7 @@ Scope {
 
     function hasUsableScreen(): bool {
         var screens = Quickshell.screens;
-        for (var i = 0; i < screens.length; i++) {
+        for (let i = 0; i < screens.length; i++) {
             if (screens[i].name && screens[i].name !== "FALLBACK") return true;
         }
         return false;

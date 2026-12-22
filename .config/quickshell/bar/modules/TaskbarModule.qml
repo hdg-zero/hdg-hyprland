@@ -1,10 +1,10 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Widgets
 import "../../theme"
-import ".."
 import "../../components"
 import "../../components/IconResolver.js" as IconResolver
 import "../popups"
@@ -19,8 +19,8 @@ Item {
     implicitHeight: Theme.pillHeight
 
     function revealFocused() {
-        for (var i = 0; i < taskRow.children.length; i++) {
-            var item = taskRow.children[i];
+        for (let i = 0; i < taskRow.children.length; i++) {
+            const item = taskRow.children[i];
             if (!item.isFocused)
                 continue;
             if (item.x < taskScroll.contentX)
@@ -120,8 +120,6 @@ Item {
                         anchor: taskItem
                         popupComponent: Component {
                             AppPopup {
-                                parentWindow: root.parentWindow
-                                anchorItem: taskItem
                                 toplevel: taskItem.toplevel
                                 appClass: taskItem.appClass
                                 iconSource: taskItem.iconSource
@@ -146,7 +144,7 @@ Item {
                         visible: !appIcon.visible
                         font.family: Theme.iconFontFamily
                         font.pixelSize: Theme.fontSizeHeader
-                        color: isFocused ? Theme.accent : Theme.textPrimary
+                        color: taskItem.isFocused ? Theme.accent : Theme.textPrimary
                         text: IconResolver.getWindowFallbackIcon(taskItem.appClass)
                     }
 

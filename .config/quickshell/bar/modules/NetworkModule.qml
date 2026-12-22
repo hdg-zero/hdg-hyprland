@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import "../../theme"
@@ -22,18 +23,15 @@ BarPillButton {
         targetWindow: root.parentWindow
         anchor: root
         popupComponent: Component {
-            NetworkPopup {
-                parentWindow: root.parentWindow
-                anchorItem: root
-            }
+            NetworkPopup {}
         }
     }
 
     readonly property string netIcon: {
         if (!isConnected) return isWifi ? "󰤮" : "󰌙";
         if (isWifi) {
-            var strength = connectedWifiNetwork ? connectedWifiNetwork.signalStrength : 1.0;
-            var signal = Math.round(Math.max(0, Math.min(1, strength)) * 100);
+            const strength = connectedWifiNetwork ? connectedWifiNetwork.signalStrength : 1.0;
+            const signal = Math.round(Math.max(0, Math.min(1, strength)) * 100);
             if (signal >= 80) return "󰤨";
             if (signal >= 60) return "󰤥";
             if (signal >= 40) return "󰤢";

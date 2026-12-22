@@ -1,9 +1,9 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../../theme"
 import "../../components"
-import "../"
 
 // Liste du mode recherche presse-papiers (`:` dans le lanceur) : filtre les entrées
 // de `cliphist list` au clavier, copie sur Entrée/clic et supprime via le bouton latéral.

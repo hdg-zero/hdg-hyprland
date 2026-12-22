@@ -18,7 +18,7 @@ Singleton {
     function isTarget(screen: var, name: string): bool {
         if (!screen) return false;
         var screens = Quickshell.screens;
-        for (var i = 0; i < screens.length; i++) {
+        for (let i = 0; i < screens.length; i++) {
             if (screens[i].name === name) return screen.name === name;
         }
         return screens.length > 0 && screen.name === screens[0].name;

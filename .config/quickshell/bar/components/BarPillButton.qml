@@ -1,5 +1,4 @@
 import QtQuick
-import ".."
 import "../../theme"
 import "../../components"
 

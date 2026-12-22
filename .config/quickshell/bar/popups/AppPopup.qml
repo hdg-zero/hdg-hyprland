@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
@@ -24,7 +23,7 @@ ModulePopup {
 
     readonly property string appName: {
         if (appClass) {
-            var de = DesktopEntries.heuristicLookup(appClass);
+            const de = DesktopEntries.heuristicLookup(appClass);
             if (de && de.name) return de.name;
             return appClass.charAt(0).toUpperCase() + appClass.slice(1);
         }

@@ -1,9 +1,7 @@
+pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Layouts
-import Quickshell
 import Quickshell.Services.Mpris
 import "../../theme"
-import ".."
 import "../components"
 import "../../components"
 import "../popups"
@@ -21,8 +19,6 @@ Item {
         openOnHover: false
         popupComponent: Component {
             MprisPopup {
-                parentWindow: root.parentWindow
-                anchorItem: pill
                 targetPlayer: root.activePlayer
             }
         }
@@ -31,12 +27,12 @@ Item {
     readonly property var activePlayer: {
         if (!Mpris.players || !Mpris.players.values) return null;
         var list = Mpris.players.values;
-        for (var i = 0; i < list.length; i++) {
+        for (let i = 0; i < list.length; i++) {
             if (list[i].playbackState === MprisPlaybackState.Playing) {
                 return list[i];
             }
         }
-        for (var j = 0; j < list.length; j++) {
+        for (let j = 0; j < list.length; j++) {
             if (list[j].trackTitle && list[j].trackTitle.length > 0) {
                 return list[j];
             }

@@ -5,7 +5,6 @@ import Quickshell.Bluetooth
 import Quickshell.Networking
 import Quickshell.Services.Pipewire
 import "../../theme"
-import "../"
 import "../../caffeine"
 
 ColumnLayout {

@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -141,7 +142,7 @@ PanelWindow {
 
     function navigateVertical(delta) {
         if (root.mode === "command") {
-            var maxCmd = root.topCommands.length - 1;
+            const maxCmd = root.topCommands.length - 1;
             root.selectedIndexCmd = Math.max(-1, Math.min(maxCmd, root.selectedIndexCmd + delta));
         } else if (root.mode === "window") {
             if (filteredWindows.length === 0) return;
@@ -250,7 +251,7 @@ PanelWindow {
             // ==========================================
             Rectangle {
                 Layout.fillWidth: true
-                height: 46
+                implicitHeight: 46
                 radius: Theme.radiusMedium
                 color: Theme.fillSubtle
                 border.color: searchInput.activeFocus ? Theme.withAlpha(Theme.accent, 0.45) : Theme.fillSubtleEdge
@@ -327,8 +328,8 @@ PanelWindow {
                     // Bouton effacer la recherche
                     Rectangle {
                         visible: searchInput.text !== ""
-                        width: 22
-                        height: 22
+                        implicitWidth: 22
+                        implicitHeight: 22
                         radius: width / 2
                         color: clearSearchMouse.containsMouse ? Theme.active : "transparent"
 
@@ -383,8 +384,8 @@ PanelWindow {
                         spacing: Theme.spacingSm
 
                         Rectangle {
-                            width: 36
-                            height: 36
+                            implicitWidth: 36
+                            implicitHeight: 36
                             radius: Theme.radiusSmall
                             color: Theme.withAlpha(Theme.accent, 0.15)
                             border.color: Theme.accent
@@ -413,7 +414,7 @@ PanelWindow {
 
                         // Badge Touche Entrée
                         Rectangle {
-                            height: 24
+                            implicitHeight: 24
                             implicitWidth: enterRow.implicitWidth + Theme.spacingSm * 2
                             radius: Theme.radiusSmall
                             color: Theme.hover
@@ -552,7 +553,7 @@ PanelWindow {
                                     Text {
                                         font.family: Theme.iconFontFamily
                                         font.pixelSize: Theme.fontSizeSmall
-                                        color: (root.selectedIndexCmd === index || itemMouse.containsMouse) ? Theme.accent : Theme.textDisabled
+                                        color: (root.selectedIndexCmd === historyItem.index || itemMouse.containsMouse) ? Theme.accent : Theme.textDisabled
                                         text: "󰘳"
                                     }
 
@@ -560,13 +561,13 @@ PanelWindow {
                                         Layout.fillWidth: true
                                         font.family: Theme.monoFontFamily
                                         font.pixelSize: Theme.fontSizeSmall
-                                        color: (root.selectedIndexCmd === index || itemMouse.containsMouse) ? Theme.textPrimary : Theme.textSecondary
-                                        text: modelData.command
+                                        color: (root.selectedIndexCmd === historyItem.index || itemMouse.containsMouse) ? Theme.textPrimary : Theme.textSecondary
+                                        text: historyItem.modelData.command
                                         elide: Text.ElideRight
                                     }
 
                                     Rectangle {
-                                        height: 18
+                                        implicitHeight: 18
                                         implicitWidth: countTxt.implicitWidth + 10
                                         radius: 9
                                         color: Theme.hover
@@ -577,7 +578,7 @@ PanelWindow {
                                             font.family: Theme.fontFamily
                                             font.pixelSize: Theme.fontSizeTiny
                                             color: Theme.textDisabled
-                                            text: modelData.count + "x"
+                                            text: historyItem.modelData.count + "x"
                                         }
                                     }
                                 }
@@ -587,7 +588,7 @@ PanelWindow {
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: LauncherService.launchCommand(modelData.command)
+                                    onClicked: LauncherService.launchCommand(historyItem.modelData.command)
                                 }
                             }
                         }
@@ -704,8 +705,8 @@ PanelWindow {
                                 margins: 6
                             }
                             radius: Theme.radiusLarge
-                            color: appMouse.containsMouse && !isSelected ? Theme.hover : "transparent"
-                            scale: (appMouse.containsMouse || isSelected) ? 1.04 : 1.0
+                            color: appMouse.containsMouse && !delegateRoot.isSelected ? Theme.hover : "transparent"
+                            scale: (appMouse.containsMouse || delegateRoot.isSelected) ? 1.04 : 1.0
 
                             Behavior on scale { NumberAnimation { duration: Theme.animDurationSlow; easing.type: Theme.openEasingType; easing.overshoot: Theme.openOvershoot } }
                             Behavior on color { ColorAnimation { duration: Theme.animDurationFast } }
@@ -729,8 +730,8 @@ PanelWindow {
                                 // Conteneur d'icône avec repli visuel garanti
                                 Item {
                                     Layout.alignment: Qt.AlignHCenter
-                                    width: 52
-                                    height: 52
+                                    implicitWidth: 52
+                                    implicitHeight: 52
 
                                     readonly property string iconSrc: LauncherService.resolveAppIcon(delegateRoot.modelData)
 
@@ -747,15 +748,15 @@ PanelWindow {
                                         anchors.fill: parent
                                         visible: parent.iconSrc === ""
                                         radius: Theme.radiusLarge
-                                        color: isSelected ? Theme.withAlpha(Theme.accent, 0.18) : Theme.fillSubtle
-                                        border.color: isSelected ? Theme.withAlpha(Theme.accent, 0.45) : Theme.fillSubtleEdge
+                                        color: delegateRoot.isSelected ? Theme.withAlpha(Theme.accent, 0.18) : Theme.fillSubtle
+                                        border.color: delegateRoot.isSelected ? Theme.withAlpha(Theme.accent, 0.45) : Theme.fillSubtleEdge
                                         border.width: 1
 
                                         Text {
                                             anchors.centerIn: parent
                                             font.family: Theme.iconFontFamily
                                             font.pixelSize: Math.round(Theme.fontSizeTitle * 1.6)
-                                            color: isSelected ? Theme.accent : Theme.textSecondary
+                                            color: delegateRoot.isSelected ? Theme.accent : Theme.textSecondary
                                             text: LauncherService.getFallbackIcon(delegateRoot.modelData)
                                         }
                                     }
@@ -775,7 +776,7 @@ PanelWindow {
                                     text: delegateRoot.modelData.name || "App"
                                     elide: Text.ElideRight
                                     maximumLineCount: 1
-                                    opacity: (isSelected || appMouse.containsMouse) ? 1.0 : 0.0
+                                    opacity: (delegateRoot.isSelected || appMouse.containsMouse) ? 1.0 : 0.0
 
                                     Behavior on opacity { NumberAnimation { duration: Theme.animDurationFast } }
                                 }

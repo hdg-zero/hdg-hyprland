@@ -1,12 +1,10 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
-import "./theme"
-import "./components"
 import "./bar"
 import "./notifications"
 import "./session"
 import "./launcher"
-import "./caffeine"
 import "./osd"
 
 ShellRoot {
@@ -82,11 +80,12 @@ ShellRoot {
         model: Quickshell.screens
 
         Loader {
+            id: launcherLoader
             required property var modelData
             active: (LauncherService.launcherVisible || root.launcherKeepAlive) && ScreenService.isTarget(modelData, LauncherService.screenName)
 
             sourceComponent: LauncherWindow {
-                targetScreen: modelData
+                targetScreen: launcherLoader.modelData
             }
         }
     }
@@ -96,10 +95,11 @@ ShellRoot {
         model: Quickshell.screens
 
         Loader {
+            id: centerLoader
             required property var modelData
             active: NotificationService.panelVisible && ScreenService.isTarget(modelData, NotificationService.panelScreenName)
             sourceComponent: NotificationCenter {
-                targetScreen: modelData
+                targetScreen: centerLoader.modelData
             }
         }
     }
@@ -109,11 +109,12 @@ ShellRoot {
         model: Quickshell.screens
 
         Loader {
+            id: toastLoader
             required property var modelData
             active: NotificationService.activeToasts.length > 0
                 && ScreenService.isTarget(modelData, NotificationService.toastScreenName)
             sourceComponent: NotificationToastWindow {
-                targetScreen: modelData
+                targetScreen: toastLoader.modelData
             }
         }
     }
@@ -123,10 +124,11 @@ ShellRoot {
         model: Quickshell.screens
 
         Loader {
+            id: osdLoader
             required property var modelData
             active: (OsdService.visible || root.osdKeepAlive) && ScreenService.isTarget(modelData, OsdService.screenName)
             sourceComponent: OsdWindow {
-                targetScreen: modelData
+                targetScreen: osdLoader.modelData
             }
         }
     }

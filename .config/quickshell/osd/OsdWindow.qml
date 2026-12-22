@@ -104,7 +104,7 @@ PanelWindow {
                 Rectangle {
                     visible: OsdService.hasBar
                     Layout.fillWidth: true
-                    height: 4
+                    implicitHeight: 4
                     radius: 2
                     color: Theme.rim
 

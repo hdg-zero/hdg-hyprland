@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../theme"
-import "../../components"
 import "../"
 
 // Carte du mode calculatrice (`=` dans le lanceur) : affiche le résultat évalué
@@ -40,8 +39,8 @@ Rectangle {
             spacing: Theme.spacingSm
 
             Rectangle {
-                width: 36
-                height: 36
+                implicitWidth: 36
+                implicitHeight: 36
                 radius: Theme.radiusSmall
                 color: Theme.withAlpha(Theme.accent, 0.15)
                 border.color: Theme.accent
@@ -80,7 +79,7 @@ Rectangle {
 
             Rectangle {
                 visible: root.result.ok
-                height: 24
+                implicitHeight: 24
                 implicitWidth: copyHintRow.implicitWidth + Theme.spacingSm * 2
                 radius: Theme.radiusSmall
                 color: Theme.hover

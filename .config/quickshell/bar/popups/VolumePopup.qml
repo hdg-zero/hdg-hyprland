@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -17,8 +18,8 @@ ModulePopup {
     readonly property var sinks: {
         var raw = (Pipewire.nodes && Pipewire.nodes.values) ? Pipewire.nodes.values : [];
         var list = [];
-        for (var i = 0; i < raw.length; i++) {
-            var node = raw[i];
+        for (let i = 0; i < raw.length; i++) {
+            const node = raw[i];
             if (node && node.audio && node.isSink && !node.isStream) {
                 list.push(node);
             }

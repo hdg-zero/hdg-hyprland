@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -8,7 +9,7 @@ import "../session"
 Singleton {
     id: root
 
-    property bool dnd: notifSettings.dnd
+    property bool dnd: root.settings.dnd
     property bool panelVisible: false
     property string panelScreenName: ""
     property string toastScreenName: ""
@@ -25,11 +26,11 @@ Singleton {
         onLoadFailed: function(error) {
             if (error === FileViewError.FileNotFound) writeAdapter();
         }
+        adapter: root.settings
+    }
 
-        JsonAdapter {
-            id: notifSettings
-            property bool dnd: false
-        }
+    readonly property JsonAdapter settings: JsonAdapter {
+        property bool dnd: false
     }
 
     // Validation stricte du contenu textuel d'une notification :
@@ -59,7 +60,7 @@ Singleton {
         var list = notifServer.trackedNotifications.values || notifServer.trackedNotifications;
         if (!list) return 0;
         var count = 0;
-        for (var i = 0; i < list.length; i++) {
+        for (let i = 0; i < list.length; i++) {
             if (root.isValidNotification(list[i])) {
                 count++;
             }
@@ -155,13 +156,13 @@ Singleton {
     }
 
     function toggleDnd() {
-        notifSettings.dnd = !notifSettings.dnd;
+        root.settings.dnd = !root.settings.dnd;
     }
 
     function clearAll() {
         if (notifServer.trackedNotifications && notifServer.trackedNotifications.values) {
-            var items = notifServer.trackedNotifications.values.slice();
-            for (var i = 0; i < items.length; i++) {
+            const items = notifServer.trackedNotifications.values.slice();
+            for (let i = 0; i < items.length; i++) {
                 if (items[i] && typeof items[i].dismiss === "function") {
                     items[i].dismiss();
                 }

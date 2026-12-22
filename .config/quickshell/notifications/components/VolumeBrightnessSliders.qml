@@ -5,7 +5,6 @@ import Quickshell
 import Quickshell.Services.Pipewire
 import "../../theme"
 import "../../bar"
-import "../"
 
 Rectangle {
     id: root

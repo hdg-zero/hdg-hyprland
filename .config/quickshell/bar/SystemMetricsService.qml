@@ -100,7 +100,7 @@ Singleton {
     readonly property var connectedWifiNetwork: {
         if (!isWifi || !activeDevice || !activeDevice.networks || !activeDevice.networks.values) return null;
         var nets = activeDevice.networks.values;
-        for (var i = 0; i < nets.length; i++) {
+        for (let i = 0; i < nets.length; i++) {
             if (nets[i] && (nets[i].connected || nets[i].state === ConnectionState.Connected)) {
                 return nets[i];
             }
@@ -148,9 +148,9 @@ Singleton {
         var stats = Metrics.parseNetDev(content, root.interfaceName);
 
         if (root.lastAllTime > 0 && now > root.lastAllTime) {
-            var deltaAllSec = (now - root.lastAllTime) / 1000.0;
-            var allRxDelta = Math.max(0, stats.allRx - root.lastAllRx);
-            var allTxDelta = Math.max(0, stats.allTx - root.lastAllTx);
+            const deltaAllSec = (now - root.lastAllTime) / 1000.0;
+            const allRxDelta = Math.max(0, stats.allRx - root.lastAllRx);
+            const allTxDelta = Math.max(0, stats.allTx - root.lastAllTx);
             root.totalSpeedFormatted = Theme.formatSpeed((allRxDelta + allTxDelta) / deltaAllSec);
         }
         root.lastAllRx = stats.allRx;
@@ -159,9 +159,9 @@ Singleton {
 
         if (root.isConnected && root.interfaceName !== "") {
             if (root.lastIfaceTime > 0 && now > root.lastIfaceTime) {
-                var deltaIfaceSec = (now - root.lastIfaceTime) / 1000.0;
-                var ifaceRxDelta = Math.max(0, stats.ifaceRx - root.lastIfaceRx);
-                var ifaceTxDelta = Math.max(0, stats.ifaceTx - root.lastIfaceTx);
+                const deltaIfaceSec = (now - root.lastIfaceTime) / 1000.0;
+                const ifaceRxDelta = Math.max(0, stats.ifaceRx - root.lastIfaceRx);
+                const ifaceTxDelta = Math.max(0, stats.ifaceTx - root.lastIfaceTx);
                 root.rxRate = Theme.formatSpeed(ifaceRxDelta / deltaIfaceSec);
                 root.txRate = Theme.formatSpeed(ifaceTxDelta / deltaIfaceSec);
             }

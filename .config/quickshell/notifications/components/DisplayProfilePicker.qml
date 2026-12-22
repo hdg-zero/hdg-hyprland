@@ -1,11 +1,10 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Io
 import "../../theme"
 import "../../components"
-import "../"
 
 // Sélecteur rapide des profils d'écrans (Étendu, Interne seul, Externe seul, Miroir).
 // Interroge `hyprctl monitors all -j` pour détecter dynamiquement les sorties, y compris
@@ -35,8 +34,8 @@ ColumnLayout {
         root.monitors = list;
         var internal = "";
         var externals = [];
-        for (var i = 0; i < list.length; i++) {
-            var m = list[i];
+        for (let i = 0; i < list.length; i++) {
+            const m = list[i];
             if (!m || !m.name) continue;
             if (!internal && /^(eDP|LVDS)-/i.test(m.name)) {
                 internal = m.name;
@@ -54,10 +53,10 @@ ColumnLayout {
         var intEnabled = false;
         var extEnabled = false;
         var hasMirror = false;
-        for (var j = 0; j < list.length; j++) {
-            var mon = list[j];
+        for (let j = 0; j < list.length; j++) {
+            const mon = list[j];
             if (!mon || !mon.name) continue;
-            var enabled = !mon.disabled;
+            const enabled = !mon.disabled;
             if (mon.name === internal) {
                 intEnabled = enabled;
             } else {
@@ -89,8 +88,8 @@ ColumnLayout {
         var safeInt = root.sanitizeOutput(root.internalName);
 
         if (mode === "internal") {
-            for (var i = 0; i < root.externalNames.length; i++) {
-                var extOut = root.sanitizeOutput(root.externalNames[i]);
+            for (let i = 0; i < root.externalNames.length; i++) {
+                const extOut = root.sanitizeOutput(root.externalNames[i]);
                 if (extOut) {
                     cmds.push("hyprctl eval 'hl.monitor({ output = \"" + extOut + "\", disabled = true })'");
                 }
@@ -98,8 +97,8 @@ ColumnLayout {
         } else if (mode === "external" && safeInt) {
             cmds.push("hyprctl eval 'hl.monitor({ output = \"" + safeInt + "\", disabled = true })'");
         } else if (mode === "mirror" && safeInt) {
-            for (var j = 0; j < root.externalNames.length; j++) {
-                var mirrorOut = root.sanitizeOutput(root.externalNames[j]);
+            for (let j = 0; j < root.externalNames.length; j++) {
+                const mirrorOut = root.sanitizeOutput(root.externalNames[j]);
                 if (mirrorOut) {
                     cmds.push(
                         "hyprctl eval 'hl.monitor({ output = \"" + mirrorOut
@@ -122,7 +121,7 @@ ColumnLayout {
         onExited: function(exitCode) {
             if (exitCode !== 0) return;
             try {
-                var parsed = JSON.parse(probeOut.text || "[]");
+                const parsed = JSON.parse(probeOut.text || "[]");
                 if (Array.isArray(parsed)) {
                     root.applyParsedMonitors(parsed);
                 }
@@ -167,7 +166,7 @@ ColumnLayout {
             text: {
                 var names = [];
                 if (root.internalName) names.push(root.internalName);
-                for (var i = 0; i < root.externalNames.length; i++) names.push(root.externalNames[i]);
+                for (let i = 0; i < root.externalNames.length; i++) names.push(root.externalNames[i]);
                 return names.length > 0 ? names.join(" · ") : "Détection…";
             }
             font.pixelSize: 10

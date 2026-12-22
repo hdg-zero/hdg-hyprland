@@ -8,11 +8,11 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: "22"
+          node-version: "24"
 
       - name: Install ShellCheck, Lua and Luacheck
         run: |
@@ -20,10 +20,10 @@ jobs:
           sudo apt-get install -y --no-install-recommends shellcheck lua5.4 lua-check
 
       - name: Lint shell scripts
-        run: shellcheck -x setup.sh install/lib.sh install/steps/*.sh .bashrc .config/hypr/scripts/*.sh
+        run: shellcheck -x setup.sh install/lib.sh install/steps/*.sh .bashrc .config/hypr/scripts/*.sh .github/scripts/*.sh
 
       - name: Check bash syntax
-        run: bash -n setup.sh install/lib.sh install/steps/*.sh .bashrc .config/hypr/scripts/*.sh .config/uwsm/env .config/uwsm/env-hyprland
+        run: bash -n setup.sh install/lib.sh install/steps/*.sh .bashrc .config/hypr/scripts/*.sh .github/scripts/*.sh .config/uwsm/env .config/uwsm/env-hyprland
 
       - name: Run JavaScript tests
         run: node --test tests/*.test.cjs
@@ -36,3 +36,17 @@ jobs:
           for f in .config/hypr/*.lua .config/hypr/profiles/*.lua; do
             luac5.4 -p "$f"
           done
+
+  # qmllint a besoin des descriptions de types de Quickshell : le contrôle tourne donc sur Arch,
+  # avec les mêmes paquets que le poste.
+  qml:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install Quickshell and qmllint
+        run: pacman -Syu --noconfirm --needed git quickshell qt6-declarative
+
+      - uses: actions/checkout@v6
+
+      - name: Lint QML
+        run: .github/scripts/qmllint.sh

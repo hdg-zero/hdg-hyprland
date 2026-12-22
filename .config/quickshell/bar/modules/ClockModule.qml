@@ -1,7 +1,7 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import "../../theme"
-import ".."
 import "../components"
 import "../../components"
 import "../popups"
@@ -21,10 +21,7 @@ BarPillButton {
         targetWindow: root.parentWindow
         anchor: root
         popupComponent: Component {
-            ClockPopup {
-                parentWindow: root.parentWindow
-                anchorItem: root
-            }
+            ClockPopup {}
         }
     }
 

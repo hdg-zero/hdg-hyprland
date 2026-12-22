@@ -1,10 +1,9 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
-import Quickshell.Hyprland
 import Quickshell.Io
 import "../../theme"
-import ".."
 import "../components"
 import "../../components"
 import "../popups"
@@ -30,15 +29,15 @@ BarPillButton {
     
     readonly property bool isBluetooth: {
         if (sink) {
-            var name = (sink.name || "").toLowerCase();
-            var desc = (sink.description || "").toLowerCase();
-            var nick = (sink.nickname || "").toLowerCase();
+            const name = (sink.name || "").toLowerCase();
+            const desc = (sink.description || "").toLowerCase();
+            const nick = (sink.nickname || "").toLowerCase();
             if (name.indexOf("bluez") !== -1 || desc.indexOf("bluetooth") !== -1 || nick.indexOf("bluez") !== -1) {
                 return true;
             }
             if (sink.properties) {
-                var bus = (sink.properties["device.bus"] || "").toLowerCase();
-                var api = (sink.properties["device.api"] || "").toLowerCase();
+                const bus = (sink.properties["device.bus"] || "").toLowerCase();
+                const api = (sink.properties["device.api"] || "").toLowerCase();
                 if (bus === "bluetooth" || api === "bluez5") return true;
             }
         }
@@ -64,7 +63,7 @@ BarPillButton {
             var volLine = lines[0] || "";
             var parts = volLine.split(/\s+/);
             if (parts.length >= 2) {
-                var vol = parseFloat(parts[1]) || 0;
+                const vol = parseFloat(parts[1]) || 0;
                 root.wpVolumePercent = Math.round(vol * 100);
                 root.wpMuted = volLine.indexOf("[MUTED]") !== -1;
                 root.hasWpSync = true;
@@ -121,10 +120,7 @@ BarPillButton {
         anchor: root
         openOnHover: false
         popupComponent: Component {
-            VolumePopup {
-                parentWindow: root.parentWindow
-                anchorItem: root
-            }
+            VolumePopup {}
         }
     }
 

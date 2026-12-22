@@ -1,10 +1,9 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Hyprland
 import "../../theme"
 import "../../components"
-import ".."
 
 Rectangle {
     id: root
@@ -61,8 +60,8 @@ Rectangle {
         var values = Hyprland.workspaces.values;
         if (!values) return base;
 
-        for (var i = 0; i < values.length; i++) {
-            var id = values[i].id;
+        for (let i = 0; i < values.length; i++) {
+            const id = values[i].id;
             if (id > 0 && base.indexOf(id) === -1) {
                 base.push(id);
             }

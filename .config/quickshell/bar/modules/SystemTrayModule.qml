@@ -1,8 +1,7 @@
+pragma ComponentBehavior: Bound
 import QtQuick
-import Quickshell
 import Quickshell.Services.SystemTray
 import "../../theme"
-import ".."
 import "../components"
 import "../../components"
 import "../popups"
@@ -22,7 +21,7 @@ BarPillButton {
     readonly property int itemCount: {
         var values = SystemTray.items ? SystemTray.items.values : [];
         var count = 0;
-        for (var i = 0; i < values.length; i++) {
+        for (let i = 0; i < values.length; i++) {
             if (values[i] && !isNetworkItem(values[i])) count++;
         }
         return count;
@@ -43,8 +42,6 @@ BarPillButton {
         keepAlive: true
         popupComponent: Component {
             TrayPopup {
-                parentWindow: root.parentWindow
-                anchorItem: root
                 isTrayItemVisible: function(item) { return item && !root.isNetworkItem(item); }
             }
         }

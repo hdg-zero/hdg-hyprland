@@ -1,7 +1,7 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Quickshell
 import "../../theme"
 import "../../components"
 import "../../session"
@@ -47,7 +47,7 @@ ModulePopup {
             ]
 
             delegate: Button {
-                id: action
+                id: entry
                 required property var modelData
                 required property int index
                 readonly property bool isArmed: root.armedIndex === index
@@ -59,7 +59,7 @@ ModulePopup {
 
                 onClicked: {
                     if (modelData.confirm && !isArmed) {
-                        root.armedIndex = action.index;
+                        root.armedIndex = entry.index;
                         armTimer.restart();
                         return;
                     }
@@ -73,26 +73,26 @@ ModulePopup {
                     spacing: Theme.spacingMd
 
                     PopupGlyph {
-                        text: action.modelData.glyph
+                        text: entry.modelData.glyph
                         font.pixelSize: 17
-                        color: (action.modelData.destructive && action.isArmed)
+                        color: (entry.modelData.destructive && entry.isArmed)
                             ? Theme.danger
-                            : (action.modelData.destructive ? Theme.warning : Theme.textSecondary)
+                            : (entry.modelData.destructive ? Theme.warning : Theme.textSecondary)
                     }
 
                     PopupText {
                         Layout.fillWidth: true
-                        text: action.isArmed ? "Confirmer ?" : action.modelData.label
+                        text: entry.isArmed ? "Confirmer ?" : entry.modelData.label
                         font.pixelSize: 12
-                        color: action.isArmed ? Theme.danger : Theme.textPrimary
+                        color: entry.isArmed ? Theme.danger : Theme.textPrimary
                     }
                 }
 
                 background: Item {
                     SelectionLens {
                         anchors.fill: parent
-                        shown: action.hovered || action.visualFocus || action.isArmed
-                        tint: action.isArmed ? Theme.danger : Theme.accent
+                        shown: entry.hovered || entry.visualFocus || entry.isArmed
+                        tint: entry.isArmed ? Theme.danger : Theme.accent
                     }
                 }
             }

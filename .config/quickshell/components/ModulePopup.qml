@@ -7,7 +7,7 @@ import "../theme"
 PopupWindow {
     id: root
 
-    property var parentWindow: null
+    property var barWindow: null
     property var anchorItem: null
     property bool isOpen: false
     property bool pinned: false
@@ -24,24 +24,20 @@ PopupWindow {
 
     readonly property bool isHovered: (anchorItem && anchorItem.isHovered) || cardHover.hovered
     readonly property real availableWidth: Math.max(1,
-        (parentWindow && parentWindow.screen ? parentWindow.screen.width : 1920) - 24)
+        (barWindow && barWindow.screen ? barWindow.screen.width : 1920) - 24)
     readonly property real maximumHeight: Math.max(1,
-        (parentWindow && parentWindow.screen ? parentWindow.screen.height : 1080)
-        - Theme.relHeight(Theme.barHeightRatio, parentWindow ? parentWindow.screen : null) - 32)
+        (barWindow && barWindow.screen ? barWindow.screen.height : 1080)
+        - Theme.relHeight(Theme.barHeightRatio, barWindow ? barWindow.screen : null) - 32)
     readonly property real geometryScale: keepAspectRatio
         ? Math.min(1, availableWidth / Math.max(1, cardWidth), maximumHeight / Math.max(1, cardHeight)) : 1
     readonly property int effectiveWidth: Math.max(1, Math.floor(keepAspectRatio
         ? cardWidth * geometryScale : Math.min(cardWidth, availableWidth)))
 
-    anchor.window: parentWindow
-    anchor.rect.x: popupX
-    anchor.rect.y: popupY
-    anchor.rect.width: 1
-    anchor.rect.height: 1
+    anchor.window: barWindow
+    anchor.rect: Qt.rect(popupX, popupY, 1, 1)
     anchor.edges: Edges.Top | Edges.Left
     anchor.gravity: Edges.Bottom | Edges.Right
     anchor.adjustment: PopupAdjustment.SlideX | PopupAdjustment.ResizeY
-    anchor.onAnchoring: updatePlacement()
     color: "transparent"
     visible: isOpen || card.opacity > 0
     implicitWidth: effectiveWidth
@@ -49,9 +45,9 @@ PopupWindow {
         : Math.min(Math.ceil(cardHeight), maximumHeight)
 
     function updatePlacement() {
-        if (!anchorItem || !parentWindow) return;
-        var point = anchorItem.mapToItem(parentWindow.contentItem, anchorItem.width / 2, anchorItem.height);
-        popupX = Math.max(12, Math.min(parentWindow.width - effectiveWidth - 12, point.x - effectiveWidth / 2));
+        if (!anchorItem || !barWindow) return;
+        var point = anchorItem.mapToItem(barWindow.contentItem, anchorItem.width / 2, anchorItem.height);
+        popupX = Math.max(12, Math.min(barWindow.width - effectiveWidth - 12, point.x - effectiveWidth / 2));
         popupY = point.y + Theme.spacingSm;
     }
     function open() {
@@ -77,9 +73,14 @@ PopupWindow {
     onPinnedChanged: Qt.callLater(syncFocus)
     Component.onDestruction: PopupState.unregisterPopup(root)
 
+    Connections {
+        target: root.anchor // qmllint disable incompatible-type
+        function onAnchoring() { root.updatePlacement(); }
+    }
+
     HyprlandFocusGrab {
         id: focusGrab
-        windows: root.parentWindow ? [root, root.parentWindow] : [root]
+        windows: root.barWindow ? [root, root.barWindow] : [root]
         onCleared: { if (root.isOpen && root.pinned) root.close(); }
     }
     Shortcut { sequence: "Escape"; enabled: root.isOpen && root.pinned; onActivated: root.close() }

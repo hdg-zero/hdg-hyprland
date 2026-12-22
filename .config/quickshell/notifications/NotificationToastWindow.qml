@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -12,8 +13,8 @@ PanelWindow {
     anchors { top: true; right: true }
     readonly property var popup: PopupState.currentPopup
     readonly property real baseTop: Theme.relHeight(Theme.barHeightRatio, screen) + 8
-    readonly property bool overlapsPopup: popup && popup.visible && popup.parentWindow
-        && popup.parentWindow.screen === root.screen
+    readonly property bool overlapsPopup: popup && popup.visible && popup.barWindow
+        && popup.barWindow.screen === root.screen
         && popup.popupX + popup.implicitWidth > root.screen.width - implicitWidth - 12
     readonly property bool placeOnLeft: overlapsPopup && popup.popupX >= implicitWidth + 24
     margins.right: placeOnLeft ? Math.max(12, screen.width - implicitWidth - 12) : 12

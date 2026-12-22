@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import "../../theme"
-import "../"
 import "../../components"
 
 Button {

@@ -1,11 +1,8 @@
+pragma ComponentBehavior: Bound
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
 import "../../theme"
-import ".."
 import "../components"
 import "../../components"
-import "../../session"
 import "../popups"
 
 BarPillButton {
@@ -18,10 +15,7 @@ BarPillButton {
         targetWindow: root.parentWindow
         anchor: root
         popupComponent: Component {
-            PowerPopup {
-                parentWindow: root.parentWindow
-                anchorItem: root
-            }
+            PowerPopup {}
         }
     }
 

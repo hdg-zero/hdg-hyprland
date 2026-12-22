@@ -31,7 +31,7 @@ Rectangle {
 
     readonly property real effectiveWidth: {
         if (widthPercent > 0) {
-            var screenW = (parentWindow && parentWindow.width > 0) 
+            const screenW = (parentWindow && parentWindow.width > 0) 
                 ? parentWindow.width 
                 : ((parentWindow && parentWindow.screen && parentWindow.screen.width > 0) 
                     ? parentWindow.screen.width 

@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -6,7 +7,6 @@ import Quickshell.Widgets
 import "../../theme"
 import "../../components"
 import "../../components/IconResolver.js" as IconResolver
-import "../"
 
 // Liste du mode saut rapide (`@` dans le lanceur) : filtre les fenêtres Hyprland
 // ouvertes et bascule instantanément vers la fenêtre sélectionnée.
@@ -96,8 +96,8 @@ Item {
                 spacing: Theme.spacingSm
 
                 Item {
-                    width: 22
-                    height: 22
+                    implicitWidth: 22
+                    implicitHeight: 22
 
                     IconImage {
                         id: winIcon
@@ -146,7 +146,7 @@ Item {
 
                 Rectangle {
                     visible: winRow.modelData.workspace !== ""
-                    height: 20
+                    implicitHeight: 20
                     implicitWidth: wsText.implicitWidth + Theme.spacingSm * 2
                     radius: height / 2
                     color: winRow.modelData.activated ? Theme.withAlpha(Theme.accent, 0.20) : Theme.fillSubtle
