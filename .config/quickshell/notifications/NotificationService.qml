@@ -245,7 +245,6 @@ Singleton {
         printErrors: false
 
         onLoaded: root.loadNotesFromDisk()
-        onFileChanged: root.loadNotesFromDisk()
         onLoadFailed: root.scratchpadLoaded = true
     }
 

@@ -32,7 +32,7 @@ Slider {
         width: control.handleSize
         height: width
         radius: width / 2
-        color: Theme.text
+        color: Theme.textPrimary
         border.width: control.activeFocus ? 2 : 0
         border.color: Theme.accent
     }

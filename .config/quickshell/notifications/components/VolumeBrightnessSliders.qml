@@ -37,7 +37,7 @@ Rectangle {
             Text {
                 font.family: Theme.iconFontFamily
                 font.pixelSize: Theme.fontSizeLarge
-                color: AudioService.muted ? Theme.destructive : Theme.textSecondary
+                color: AudioService.muted ? Theme.danger : Theme.textSecondary
                 text: AudioService.muted ? "󰝟" : "󰕾"
             }
             PanelSlider {

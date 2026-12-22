@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell.Bluetooth
 import Quickshell.Networking
 import "../../theme"
+import "../../components"
 import "../../caffeine"
 import "../../services"
 
@@ -22,7 +23,7 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: Theme.spacingSm
 
-        PanelIconButton {
+        PopupIconButton {
             Layout.fillWidth: true
             tile: true
             glyph: root.wifiEnabled ? "󰖩" : "󰖪"
@@ -33,7 +34,7 @@ ColumnLayout {
             }
         }
 
-        PanelIconButton {
+        PopupIconButton {
             Layout.fillWidth: true
             tile: true
             glyph: root.btEnabled ? "󰂯" : "󰂲"
@@ -47,7 +48,7 @@ ColumnLayout {
             }
         }
 
-        PanelIconButton {
+        PopupIconButton {
             Layout.fillWidth: true
             tile: true
             glyph: CaffeineService.active ? "󰅶" : "󰾪"
@@ -56,7 +57,7 @@ ColumnLayout {
             onClicked: CaffeineService.toggle()
         }
 
-        PanelIconButton {
+        PopupIconButton {
             Layout.fillWidth: true
             tile: true
             glyph: AudioService.micMuted ? "󰍭" : "󰍬"
@@ -66,7 +67,7 @@ ColumnLayout {
             onClicked: AudioService.toggleMicMute()
         }
 
-        PanelIconButton {
+        PopupIconButton {
             Layout.fillWidth: true
             tile: true
             glyph: AudioService.muted ? "󰝟" : "󰕾"

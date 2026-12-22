@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import "../../theme"
+import "../../components"
 import "../"
 
 ColumnLayout {
@@ -69,14 +70,14 @@ ColumnLayout {
             text: "Bloc-notes"
         }
         Item { Layout.fillWidth: true }
-        PanelIconButton {
+        PopupIconButton {
             implicitWidth: 28
             implicitHeight: 28
             glyph: "󰆏"
             description: "Copier les notes"
             onClicked: Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | wl-copy", "--", notesEdit.text])
         }
-        PanelIconButton {
+        PopupIconButton {
             implicitWidth: 28
             implicitHeight: 28
             glyph: "󰃢"
@@ -152,7 +153,7 @@ ColumnLayout {
                 font.pixelSize: Theme.fontSizeTiny
                 color: Theme.textPrimary
                 selectionColor: Theme.accent
-                selectedTextColor: Theme.backgroundSolid
+                selectedTextColor: Theme.ground
                 wrapMode: TextEdit.Wrap
                 selectByMouse: true
                 activeFocusOnPress: true

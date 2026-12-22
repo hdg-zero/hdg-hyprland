@@ -136,7 +136,7 @@ PanelWindow {
                     Layout.fillWidth: true
                     spacing: Theme.spacingXs
 
-                    PanelIconButton {
+                    PopupIconButton {
                         glyph: "󰌾"
                         description: "Verrouiller"
                         onClicked: {
@@ -144,7 +144,7 @@ PanelWindow {
                             SessionService.lock();
                         }
                     }
-                    PanelIconButton {
+                    PopupIconButton {
                         glyph: "⏻"
                         description: root.shutdownArmed ? "Cliquer à nouveau pour éteindre" : "Éteindre"
                         selected: root.shutdownArmed
@@ -161,7 +161,7 @@ PanelWindow {
                             SessionService.shutdown();
                         }
                     }
-                    PanelIconButton {
+                    PopupIconButton {
                         glyph: "󰸉"
                         description: "Fond d'écran et thème"
                         selected: root.themeExpanded
@@ -170,7 +170,7 @@ PanelWindow {
                             if (root.themeExpanded) root.displayExpanded = false;
                         }
                     }
-                    PanelIconButton {
+                    PopupIconButton {
                         glyph: "󰍹"
                         description: "Profils d'écran"
                         selected: root.displayExpanded
@@ -183,13 +183,13 @@ PanelWindow {
                         }
                     }
                     Item { Layout.fillWidth: true }
-                    PanelIconButton {
+                    PopupIconButton {
                         glyph: "󰃢"
                         description: "Effacer les notifications"
                         enabled: NotificationService.unreadCount > 0
                         onClicked: NotificationService.clearAll()
                     }
-                    PanelIconButton {
+                    PopupIconButton {
                         glyph: "󰅖"
                         description: "Fermer"
                         onClicked: NotificationService.panelVisible = false

@@ -5,6 +5,7 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Widgets
 import "../../theme"
+import "../../components"
 import "../"
 import "../NotificationGroups.js" as Groups
 
@@ -188,7 +189,7 @@ ColumnLayout {
                                 }
                             }
                         }
-                        PanelIconButton {
+                        PopupIconButton {
                             implicitWidth: 28
                             implicitHeight: 28
                             glyph: "󰅖"
@@ -238,7 +239,7 @@ ColumnLayout {
                                     color: Theme.textSecondary
                                     text: Groups.relativeTime(NotificationService.receivedAt[notificationItem.modelData.id], root.now)
                                 }
-                                PanelIconButton {
+                                PopupIconButton {
                                     implicitWidth: 24
                                     implicitHeight: 24
                                     glyph: "󰅖"
