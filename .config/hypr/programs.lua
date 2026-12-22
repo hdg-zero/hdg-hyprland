@@ -1,8 +1,6 @@
 local programs = {
     terminal = "kitty",
     file_manager = "nautilus -w",
-    menu = "quickshell ipc call launcher toggle || qs ipc call launcher toggle",
-    caffeine = "quickshell ipc call caffeine toggle || qs ipc call caffeine toggle || $HOME/.config/hypr/scripts/caffeine.sh toggle",
     bitwarden = "command -v bitwarden-desktop >/dev/null 2>&1 && uwsm app -- bitwarden-desktop || notify-send -a Hyprland 'Dépendance manquante' 'bitwarden-desktop est introuvable'",
     mullvad = "command -v mullvad-vpn >/dev/null 2>&1 && uwsm app -- mullvad-vpn || notify-send -a Hyprland 'Dépendance manquante' 'mullvad-vpn est introuvable'",
 }

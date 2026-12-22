@@ -232,6 +232,13 @@ Singleton {
         root.close();
     }
 
+    // Raccourci clavier, lié dans binds.lua : Hyprland prévient le shell sans lancer de processus.
+    GlobalShortcut {
+        name: "launcher"
+        description: "Ouvrir le lanceur"
+        onPressed: root.toggle()
+    }
+
     // Gestionnaire IPC dédié pour le lanceur.
     // NOTE (doc Quickshell Io/IpcHandler v0.3.x) : "Argument and return types must be
     // explicitly specified or they will not be registered." Sans « : void », les fonctions

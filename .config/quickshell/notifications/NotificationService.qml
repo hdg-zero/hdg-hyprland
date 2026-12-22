@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import Quickshell.Services.Notifications as Notifs
 import "../session"
 
@@ -195,6 +196,13 @@ Singleton {
             return keep;
         });
         root.activeToasts = list;
+    }
+
+    // Raccourci clavier, lié dans binds.lua : Hyprland prévient le shell sans lancer de processus.
+    GlobalShortcut {
+        name: "notifications"
+        description: "Ouvrir le centre de contrôle"
+        onPressed: root.togglePanel()
     }
 
     // Gestionnaire IPC pour contrôle externe (CLI ou scripts) : quickshell ipc call notifications toggle

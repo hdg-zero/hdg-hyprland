@@ -16,6 +16,10 @@ grep -E '^(module|import) ' "$QML_DIR/Quickshell/Hyprland/qmldir" >"$overlay/Qui
 echo 'LintStub 1.0 LintStub.qml' >>"$overlay/Quickshell/Hyprland/qmldir"
 printf 'import QtQml\nQtObject {}\n' >"$overlay/Quickshell/Hyprland/LintStub.qml"
 
-# Chemins absolus : avec un chemin relatif, qmllint ne relie pas les singletons à leur qmldir.
+# Le module des raccourcis hérite d'un type de Quickshell sans déclarer cette dépendance.
+cp -r "$QML_DIR/Quickshell/Hyprland/_GlobalShortcuts" "$overlay/Quickshell/Hyprland/"
+echo 'depends Quickshell' >>"$overlay/Quickshell/Hyprland/_GlobalShortcuts/qmldir"
+
+# --bare : la copie corrigée passe avant les modules du système. Chemins absolus : avec un chemin relatif, qmllint ne relie pas les singletons à leur qmldir.
 find "$PWD/.config/quickshell" -name '*.qml' -print0 |
-    xargs -0 "$QMLLINT" -I "$overlay" -I "$QML_DIR"
+    xargs -0 "$QMLLINT" --bare -I "$overlay" -I "$QML_DIR"

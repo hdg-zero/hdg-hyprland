@@ -91,6 +91,13 @@ Singleton {
         }
     }
 
+    // Raccourci clavier, lié dans binds.lua : Hyprland prévient le shell sans lancer de processus.
+    GlobalShortcut {
+        name: "caffeine"
+        description: "Basculer le mode caféine"
+        onPressed: root.toggle()
+    }
+
     // Gestionnaire IPC dédié pour le mode caféine (quickshell ipc call caffeine toggle)
     IpcHandler {
         target: "caffeine"

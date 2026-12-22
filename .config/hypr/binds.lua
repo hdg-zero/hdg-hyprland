@@ -35,7 +35,7 @@ return function(programs)
     hl.bind(MAIN_MOD .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = WINDOW_ACTIONS.fullscreen_mode, action = WINDOW_ACTIONS.toggle }), {
         description = "Basculer le plein écran",
     })
-    hl.bind(MAIN_MOD .. " + SPACE", hl.dsp.exec_cmd(programs.menu), { description = "Ouvrir le lanceur d'applications" })
+    hl.bind(MAIN_MOD .. " + SPACE", hl.dsp.global("quickshell:launcher"), { description = "Ouvrir le lanceur d'applications" })
     hl.bind(MAIN_MOD .. " + P", hl.dsp.window.pseudo(), { description = "Basculer le pseudo-tiling" })
     hl.bind(MAIN_MOD .. " + J", hl.dsp.layout(LAYOUT_ACTIONS.toggle_split), { description = "Basculer l'orientation du split" })
     hl.bind(MAIN_MOD .. " + SHIFT + J", hl.dsp.layout(LAYOUT_ACTIONS.swap_split), { description = "Permuter les fenêtres du split" })
@@ -143,7 +143,7 @@ return function(programs)
         description = "Capture écran d'une région",
     })
 
-    hl.bind(MAIN_MOD .. " + f", hl.dsp.exec_cmd("quickshell ipc call notifications toggle || qs ipc call notifications toggle"), {
+    hl.bind(MAIN_MOD .. " + f", hl.dsp.global("quickshell:notifications"), {
         description = "Basculer le centre de contrôle et notifications",
     })
 
@@ -152,7 +152,7 @@ return function(programs)
         description = "Basculer le layout clavier",
     })
 
-    hl.bind(MAIN_MOD .. " + SHIFT + C", hl.dsp.exec_cmd(programs.caffeine), {
+    hl.bind(MAIN_MOD .. " + SHIFT + C", hl.dsp.global("quickshell:caffeine"), {
         description = "Basculer le mode caféine (anti-sommeil)",
     })
 
