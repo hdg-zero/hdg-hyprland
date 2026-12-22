@@ -7,7 +7,14 @@ import Quickshell.Hyprland
 Singleton {
     id: root
 
-    property bool active: false
+    // Conservé quand le shell se recharge ; repart à zéro avec la session.
+    property alias active: persisted.active
+
+    PersistentProperties {
+        id: persisted
+        reloadableId: "caffeine"
+        property bool active: false
+    }
 
     // Inhibiteur systemd natif actif en parallèle de l'IdleInhibitor Wayland :
     // garantit le maintien de l'écran allumé même lorsqu'une fenêtre plein écran
@@ -53,7 +60,7 @@ Singleton {
         }
     }
 
-    Component.onCompleted: syncInitialState.running = true
+    Component.onCompleted: if (!root.active) syncInitialState.running = true
 
     function writeStateFile(): void {
         var stateStr = root.active ? "enabled" : "disabled";
@@ -74,10 +81,10 @@ Singleton {
         writeStateFile();
 
         if (root.active) {
-            // Rétablissement de l'affichage si l'écran était atténué ou éteint via socket IPC direct
-            // Hyprland 0.56 (config Lua) : `dispatch` attend une expression Lua.
+            // Rallume l'écran s'il était éteint ; la luminosité n'est rétablie que si hypridle
+            // l'avait atténuée.
             Hyprland.dispatch('hl.dsp.dpms({ action = "enable" })');
-            Quickshell.execDetached(["brightnessctl", "-r"]);
+            Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/scripts/idle-dim.sh", "restore"]);
             Quickshell.execDetached(["notify-send", "-a", "Caffeine", "-u", "normal", "☕ Mode Caféine activé", "L'écran ne se mettra plus en veille."]);
         } else {
             Quickshell.execDetached(["notify-send", "-a", "Caffeine", "-u", "normal", "☕ Mode Caféine désactivé", "Gestion normale de l'inactivité rétablie."]);

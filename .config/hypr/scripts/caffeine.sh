@@ -65,9 +65,7 @@ enable_caffeine() {
   fi
   printf '%s' "enabled" > "$STATE_FILE"
 
-  if command -v brightnessctl >/dev/null 2>&1; then
-    brightnessctl -r >/dev/null 2>&1 || true
-  fi
+  "$(dirname "$(readlink -f "$0")")/idle-dim.sh" restore >/dev/null 2>&1 || true
 
   if command -v hyprctl >/dev/null 2>&1; then
     hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })' >/dev/null 2>&1 || true
