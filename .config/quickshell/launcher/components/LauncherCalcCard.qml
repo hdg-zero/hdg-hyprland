@@ -38,22 +38,7 @@ Rectangle {
             Layout.fillWidth: true
             spacing: Theme.spacingSm
 
-            Rectangle {
-                implicitWidth: 36
-                implicitHeight: 36
-                radius: Theme.radiusSmall
-                color: Theme.withAlpha(Theme.accent, 0.15)
-                border.color: Theme.accent
-                border.width: 1
-
-                Text {
-                    anchors.centerIn: parent
-                    font.family: Theme.iconFontFamily
-                    font.pixelSize: Theme.fontSizeLarge
-                    color: Theme.accent
-                    text: "󰃬"
-                }
-            }
+            LauncherGlyphTile { glyph: "󰃬" }
 
             ColumnLayout {
                 Layout.fillWidth: true
@@ -77,36 +62,7 @@ Rectangle {
                 }
             }
 
-            Rectangle {
-                visible: root.result.ok
-                implicitHeight: 24
-                implicitWidth: copyHintRow.implicitWidth + Theme.spacingSm * 2
-                radius: Theme.radiusSmall
-                color: Theme.hover
-                border.color: Theme.fillSubtleEdge
-                border.width: 1
-
-                RowLayout {
-                    id: copyHintRow
-                    anchors.centerIn: parent
-                    spacing: 4
-
-                    Text {
-                        font.family: Theme.iconFontFamily
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.accent
-                        text: "󰆏"
-                    }
-
-                    Text {
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSizeTiny
-                        font.bold: true
-                        color: Theme.textPrimary
-                        text: "Entrée · Copier"
-                    }
-                }
-            }
+            LauncherKeyHint { visible: root.result.ok; glyph: "󰆏"; text: "Entrée · Copier" }
         }
 
         Rectangle {

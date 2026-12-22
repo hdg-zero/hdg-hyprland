@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import "../session"
+import "../services"
 import "../components/IconResolver.js" as IconResolver
 import "LauncherLogic.js" as LauncherLogic
 
@@ -16,8 +17,6 @@ Singleton {
     property var appHistory: ({})
     property var cmdHistory: ({})
     property var iconCache: ({})
-    property var clipboardEntries: []
-    property bool clipboardLoading: false
 
     readonly property var applicationIndex: {
         if (!DesktopEntries.applications) return [];
@@ -33,20 +32,6 @@ Singleton {
         Component.onCompleted: running = true
     }
 
-    Process {
-        id: clipListProc
-        command: ["cliphist", "list"]
-        stdout: StdioCollector { id: clipOut }
-        onExited: function(exitCode) {
-            root.clipboardLoading = false;
-            if (exitCode === 0) {
-                root.clipboardEntries = LauncherLogic.parseClipboardEntries(clipOut.text, 200);
-            } else {
-                root.clipboardEntries = [];
-            }
-        }
-    }
-
     FileView {
         id: historyFile
         path: Quickshell.statePath("launcher_history.json")
@@ -55,7 +40,6 @@ Singleton {
         printErrors: false
 
         onLoaded: root.loadHistoryFromView()
-        onFileChanged: root.loadHistoryFromView()
     }
 
     FileView {
@@ -66,14 +50,13 @@ Singleton {
         printErrors: false
 
         onLoaded: root.loadCmdHistoryFromView()
-        onFileChanged: root.loadCmdHistoryFromView()
     }
 
     function loadHistoryFromView() {
         var json = historyFile.text();
         if (!json) return;
         try {
-            let parsed = JSON.parse(json);
+            const parsed = JSON.parse(json);
             if (parsed && typeof parsed === "object") {
                 root.appHistory = parsed;
             }
@@ -176,7 +159,7 @@ Singleton {
 
     function close() {
         launcherVisible = false;
-        clearClipboardCache();
+        ClipboardService.clearCache();
     }
 
     function evaluateExpression(expr) {
@@ -197,38 +180,13 @@ Singleton {
         }
     }
 
-    function refreshClipboard() {
-        if (clipListProc.running) return;
-        root.clipboardLoading = true;
-        clipListProc.running = true;
-    }
-
-    function clearClipboardCache() {
-        root.clipboardEntries = [];
-        root.clipboardLoading = false;
-    }
-
-    function filterClipboard(query) {
-        return LauncherLogic.filterClipboardEntries(root.clipboardEntries, query, 40);
-    }
-
-    function copyClipboardEntry(rawLine) {
-        if (!rawLine) return;
-        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | cliphist decode | wl-copy", "--", rawLine]);
+    function copyClipboardEntry(raw) {
+        ClipboardService.copy(raw);
         root.close();
     }
 
-    function deleteClipboardEntry(rawLine) {
-        if (!rawLine) return;
-        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | cliphist delete", "--", rawLine]);
-        root.clipboardEntries = root.clipboardEntries.filter(function(entry) {
-            return entry.raw !== rawLine;
-        });
-    }
-
     function copyText(text) {
-        if (text === undefined || text === null || String(text) === "") return;
-        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | wl-copy", "--", String(text)]);
+        ClipboardService.copyText(text);
         root.close();
     }
 

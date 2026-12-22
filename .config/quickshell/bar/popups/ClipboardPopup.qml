@@ -3,17 +3,15 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 import "../../theme"
 import "../../components"
+import "../../services"
 
 // Explorateur de l'historique cliphist : clic = recopier l'entrée, clic milieu = la supprimer.
 ModulePopup {
     id: root
 
-    // Nombre d'entrées affichées (les plus récentes d'abord, ordre de `cliphist list`).
-    readonly property int maxEntries: 40
-    property var entries: []
+    readonly property var entries: ClipboardService.filter("")
     property bool wipeArmed: false
 
     Timer {
@@ -26,46 +24,13 @@ ModulePopup {
     cardWidth: 340
     cardHeight: contentColumn.implicitHeight + Theme.popupPadding * 2
 
-    function refresh() {
-        if (!listProc.running) listProc.running = true;
-    }
-
-    // Chaque entrée est la ligne brute de `cliphist list` (« id<TAB>aperçu ») : decode et
-    // delete la relisent telle quelle sur stdin, passée en argument pour éviter toute injection.
-    function copyEntry(line) {
-        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | cliphist decode | wl-copy", "--", line]);
-        root.close();
-    }
-
-    function deleteEntry(line) {
-        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | cliphist delete", "--", line]);
-        root.entries = root.entries.filter(function(e) { return e !== line; });
-    }
-
-    function wipe() {
-        root.wipeArmed = false;
-        wipeArmTimer.stop();
-        Quickshell.execDetached(["cliphist", "wipe"]);
-        root.entries = [];
-    }
-
     onIsOpenChanged: {
         if (isOpen) {
-            refresh();
+            ClipboardService.refresh();
         } else {
             root.wipeArmed = false;
             wipeArmTimer.stop();
-        }
-    }
-    Component.onCompleted: refresh()
-
-    Process {
-        id: listProc
-        command: ["cliphist", "list"]
-        stdout: StdioCollector { id: listOut }
-        onExited: {
-            var lines = listOut.text.split("\n").filter(function(l) { return l.indexOf("\t") > 0; });
-            root.entries = lines.slice(0, root.maxEntries);
+            ClipboardService.clearCache();
         }
     }
 
@@ -96,7 +61,8 @@ ModulePopup {
                         wipeArmTimer.restart();
                         return;
                     }
-                    root.wipe();
+                    root.wipeArmed = false;
+                    ClipboardService.wipe();
                 }
             }
         }
@@ -114,7 +80,10 @@ ModulePopup {
             visible: root.entries.length > 0
             Layout.fillWidth: true
             Layout.preferredHeight: Math.min(360, root.entries.length * 30)
-            model: root.entries
+            model: ScriptModel {
+                values: root.entries
+                objectProp: "raw"
+            }
             spacing: 2
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -124,17 +93,11 @@ ModulePopup {
                 id: entryItem
                 required property var modelData
 
-                readonly property string preview: {
-                    var tab = modelData.indexOf("\t");
-                    return (tab >= 0 ? modelData.slice(tab + 1) : modelData).replace(/\s+/g, " ").trim();
-                }
-                readonly property bool isImage: preview.indexOf("[[ binary data") === 0
-
                 width: historyList.width
                 height: 28
                 radius: height / 2
                 color: "transparent"
-                Accessible.name: preview
+                Accessible.name: modelData.preview
 
                 SelectionLens { anchors.fill: parent; shown: entryMouse.containsMouse }
 
@@ -145,14 +108,14 @@ ModulePopup {
                     spacing: Theme.spacingMd
 
                     PopupGlyph {
-                        text: entryItem.isImage ? "󰋩" : "󰅍"
+                        text: entryItem.modelData.isImage ? "󰋩" : "󰅍"
                         font.pixelSize: 13
                         opacity: 0.7
                     }
 
                     PopupText {
                         Layout.fillWidth: true
-                        text: entryItem.preview
+                        text: entryItem.modelData.preview
                         font.pixelSize: 12
                         elide: Text.ElideRight
                         maximumLineCount: 1
@@ -167,8 +130,12 @@ ModulePopup {
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton
 
                     onClicked: function(mouse) {
-                        if (mouse.button === Qt.MiddleButton) root.deleteEntry(entryItem.modelData);
-                        else root.copyEntry(entryItem.modelData);
+                        if (mouse.button === Qt.MiddleButton) {
+                            ClipboardService.remove(entryItem.modelData.raw);
+                        } else {
+                            ClipboardService.copy(entryItem.modelData.raw);
+                            root.close();
+                        }
                     }
                 }
             }

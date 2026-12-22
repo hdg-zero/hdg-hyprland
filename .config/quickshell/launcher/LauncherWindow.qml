@@ -5,9 +5,9 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
-import Quickshell.Widgets
 import "../theme"
 import "../components"
+import "../services"
 import "./components"
 
 PanelWindow {
@@ -52,7 +52,7 @@ PanelWindow {
         }
     }
 
-    property string searchQuery: ""
+    readonly property string searchQuery: searchBar.text
     property int selectedIndex: 0
     property int selectedIndexCmd: -1
 
@@ -81,14 +81,14 @@ PanelWindow {
         ? LauncherService.filterWindows(Hyprland.toplevels ? Hyprland.toplevels.values : [], root.modeQuery)
         : []
     readonly property var filteredClipboard: root.mode === "clipboard"
-        ? LauncherService.filterClipboard(root.modeQuery)
+        ? ClipboardService.filter(root.modeQuery)
         : []
 
     onModeChanged: {
         root.selectedIndex = 0;
         root.selectedIndexCmd = -1;
         if (mode === "clipboard") {
-            LauncherService.refreshClipboard();
+            ClipboardService.refresh();
         }
     }
 
@@ -137,7 +137,6 @@ PanelWindow {
     function navigateHorizontal(delta) {
         if (root.mode !== "app" || filteredApps.length === 0) return;
         root.selectedIndex = (root.selectedIndex + delta + filteredApps.length) % filteredApps.length;
-        appGrid.positionViewAtIndex(root.selectedIndex, GridView.Contain);
     }
 
     function navigateVertical(delta) {
@@ -152,18 +151,13 @@ PanelWindow {
             root.selectedIndex = (root.selectedIndex + delta + filteredClipboard.length) % filteredClipboard.length;
         } else if (root.mode === "app" && filteredApps.length > 0) {
             root.selectedIndex = Math.max(0, Math.min(filteredApps.length - 1, root.selectedIndex + (delta * 5)));
-            appGrid.positionViewAtIndex(root.selectedIndex, GridView.Contain);
         }
     }
 
     onVisibleChanged: {
         if (visible && LauncherService.launcherVisible) {
             root.isLaunching = false;
-            root.searchQuery = "";
-            root.selectedIndex = 0;
-            root.selectedIndexCmd = -1;
-            searchInput.text = "";
-            searchInput.forceActiveFocus();
+            searchBar.reset();
         } else if (!visible) {
             root.isLaunching = false;
         }
@@ -246,359 +240,26 @@ PanelWindow {
             }
             spacing: Theme.spacingLg
 
-            // ==========================================
-            // 1. BARRE DE RECHERCHE (Faint Glass & Loupe Glacier Blue)
-            // ==========================================
-            Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: 46
-                radius: Theme.radiusMedium
-                color: Theme.fillSubtle
-                border.color: searchInput.activeFocus ? Theme.withAlpha(Theme.accent, 0.45) : Theme.fillSubtleEdge
-                border.width: 1
-
-                Behavior on border.color { ColorAnimation { duration: Theme.animDurationFast } }
-
-                RowLayout {
-                    anchors {
-                        fill: parent
-                        leftMargin: Theme.spacingMd
-                        rightMargin: Theme.spacingMd
-                    }
-                    spacing: Theme.spacingSm
-
-                    // Icône de recherche adaptée au mode actif
-                    Text {
-                        font.family: Theme.iconFontFamily
-                        font.pixelSize: Theme.fontSizeMedium
-                        color: Theme.accent
-                        text: {
-                            if (root.mode === "command") return "󰆍";
-                            if (root.mode === "calc") return "󰃬";
-                            if (root.mode === "window") return "󰖯";
-                            if (root.mode === "clipboard") return "󰅌";
-                            return "󰍉";
-                        }
-                    }
-
-                    // Champ de saisie texte
-                    TextInput {
-                        id: searchInput
-                        Layout.fillWidth: true
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSizeMedium
-                        color: Theme.textPrimary
-                        selectionColor: Theme.accent
-                        selectedTextColor: Theme.accentInk
-                        selectByMouse: true
-                        activeFocusOnPress: true
-
-                        Text {
-                            anchors.fill: parent
-                            visible: !searchInput.text && !searchInput.activeFocus
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeMedium
-                            color: Theme.textDisabled
-                            text: "App · > cmd · = calcul · @ fenêtres · : presse-papiers"
-                            elide: Text.ElideRight
-                        }
-
-                        onTextChanged: {
-                            root.isLaunching = false;
-                            root.searchQuery = text;
-                            root.selectedIndex = 0;
-                            if (root.isCommandMode) {
-                                root.selectedIndexCmd = -1;
-                            }
-                        }
-
-                        onAccepted: root.launchSelected()
-
-                        Keys.onUpPressed: function(event) {
-                            root.navigateVertical(-1);
-                            event.accepted = true;
-                        }
-
-                        Keys.onDownPressed: function(event) {
-                            root.navigateVertical(1);
-                            event.accepted = true;
-                        }
-                    }
-
-                    // Bouton effacer la recherche
-                    Rectangle {
-                        visible: searchInput.text !== ""
-                        implicitWidth: 22
-                        implicitHeight: 22
-                        radius: width / 2
-                        color: clearSearchMouse.containsMouse ? Theme.active : "transparent"
-
-                        Text {
-                            anchors.centerIn: parent
-                            font.family: Theme.iconFontFamily
-                            font.pixelSize: Theme.fontSizeTiny
-                            color: Theme.textSecondary
-                            text: "󰅖"
-                        }
-
-                        MouseArea {
-                            id: clearSearchMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                searchInput.text = "";
-                                searchInput.forceActiveFocus();
-                            }
-                        }
-                    }
+            LauncherSearchBar {
+                id: searchBar
+                mode: root.mode
+                onTextChanged: {
+                    root.isLaunching = false;
+                    root.selectedIndex = 0;
+                    root.selectedIndexCmd = -1;
                 }
+                onAccepted: root.launchSelected()
+                onMoved: function(delta) { root.navigateVertical(delta); }
             }
 
-            // ==========================================
-            // 2. MODE COMMANDE TERMINAL (PRÉFIXE '>')
-            // ==========================================
-            Rectangle {
-                id: commandCard
-                visible: root.isCommandMode
-                Layout.fillWidth: true
-                implicitHeight: cmdCol.implicitHeight + Theme.spacingLg * 2
-                radius: Theme.radiusLarge
-                color: Theme.fillSubtle
-                border.color: Theme.fillSubtleEdge
-                border.width: 1
-
-                ColumnLayout {
-                    id: cmdCol
-                    anchors {
-                        left: parent.left
-                        right: parent.right
-                        top: parent.top
-                        margins: Theme.spacingLg
-                    }
-                    spacing: Theme.spacingMd
-
-                    // En-tête de la carte terminal
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: Theme.spacingSm
-
-                        Rectangle {
-                            implicitWidth: 36
-                            implicitHeight: 36
-                            radius: Theme.radiusSmall
-                            color: Theme.withAlpha(Theme.accent, 0.15)
-                            border.color: Theme.accent
-                            border.width: 1
-
-                            Text {
-                                anchors.centerIn: parent
-                                font.family: Theme.iconFontFamily
-                                font.pixelSize: Theme.fontSizeLarge
-                                color: Theme.accent
-                                text: "󰆍"
-                            }
-                        }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-
-                            Text {
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontSizeMedium
-                                font.bold: true
-                                color: Theme.textPrimary
-                                text: "Exécuter dans le terminal"
-                            }
-                        }
-
-                        // Badge Touche Entrée
-                        Rectangle {
-                            implicitHeight: 24
-                            implicitWidth: enterRow.implicitWidth + Theme.spacingSm * 2
-                            radius: Theme.radiusSmall
-                            color: Theme.hover
-                            border.color: Theme.fillSubtleEdge
-                            border.width: 1
-
-                            RowLayout {
-                                id: enterRow
-                                anchors.centerIn: parent
-                                spacing: 4
-
-                                Text {
-                                    font.family: Theme.iconFontFamily
-                                    font.pixelSize: Theme.fontSizeSmall
-                                    color: Theme.accent
-                                    text: "󰌑"
-                                }
-
-                                Text {
-                                    font.family: Theme.fontFamily
-                                    font.pixelSize: Theme.fontSizeTiny
-                                    font.bold: true
-                                    color: Theme.textPrimary
-                                    text: "Entrée"
-                                }
-                            }
-                        }
-                    }
-
-                    // Boîte de prévisualisation du prompt terminal
-                    Rectangle {
-                        Layout.fillWidth: true
-                        implicitHeight: 44
-                        radius: Theme.radiusSmall
-                        color: Theme.ground
-                        border.color: (root.selectedIndexCmd === -1 || promptMouse.containsMouse) ? Theme.withAlpha(Theme.accent, 0.55) : Theme.fillSubtleEdge
-                        border.width: 1
-
-                        Behavior on border.color { ColorAnimation { duration: Theme.animDurationFast } }
-
-                        RowLayout {
-                            anchors {
-                                fill: parent
-                                leftMargin: Theme.spacingMd
-                                rightMargin: Theme.spacingMd
-                            }
-                            spacing: Theme.spacingSm
-
-                            Text {
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontSizeMedium
-                                font.bold: true
-                                color: Theme.accent
-                                text: "$"
-                            }
-
-                            Text {
-                                Layout.fillWidth: true
-                                font.family: Theme.monoFontFamily
-                                font.pixelSize: Theme.fontSizeMedium
-                                color: root.commandString !== "" ? Theme.textPrimary : Theme.textDisabled
-                                text: root.commandString !== "" ? root.commandString : "echo \"Bonjour monde\""
-                                elide: Text.ElideMiddle
-                            }
-                        }
-
-                        MouseArea {
-                            id: promptMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                root.selectedIndexCmd = -1;
-                                root.launchSelected();
-                            }
-                        }
-                    }
-
-                    // ==========================================
-                    // HISTORIQUE DES COMMANDES (TOP 5)
-                    // ==========================================
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: Theme.spacingXs
-                        visible: root.topCommands.length > 0
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: Theme.spacingXs
-
-                            Text {
-                                font.family: Theme.iconFontFamily
-                                font.pixelSize: Theme.fontSizeSmall
-                                color: Theme.accent
-                                text: "󰋚"
-                            }
-
-                            Text {
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontSizeTiny
-                                font.bold: true
-                                color: Theme.textSecondary
-                                text: "COMMANDES FRÉQUENTES (TOP 5)"
-                            }
-                        }
-
-                        Repeater {
-                            model: root.topCommands
-
-                            delegate: Rectangle {
-                                id: historyItem
-                                required property var modelData
-                                required property int index
-
-                                Layout.fillWidth: true
-                                height: 34
-                                radius: height / 2
-                                color: Theme.fillSubtle
-                                border.color: Theme.fillSubtleEdge
-                                border.width: (root.selectedIndexCmd === index || itemMouse.containsMouse) ? 0 : 1
-
-                                // Commande choisie : lentille de verre.
-                                SelectionLens {
-                                    anchors.fill: parent
-                                    shown: root.selectedIndexCmd === historyItem.index || itemMouse.containsMouse
-                                }
-
-                                RowLayout {
-                                    anchors {
-                                        fill: parent
-                                        leftMargin: Theme.spacingMd
-                                        rightMargin: Theme.spacingMd
-                                    }
-                                    spacing: Theme.spacingSm
-
-                                    Text {
-                                        font.family: Theme.iconFontFamily
-                                        font.pixelSize: Theme.fontSizeSmall
-                                        color: (root.selectedIndexCmd === historyItem.index || itemMouse.containsMouse) ? Theme.accent : Theme.textDisabled
-                                        text: "󰘳"
-                                    }
-
-                                    Text {
-                                        Layout.fillWidth: true
-                                        font.family: Theme.monoFontFamily
-                                        font.pixelSize: Theme.fontSizeSmall
-                                        color: (root.selectedIndexCmd === historyItem.index || itemMouse.containsMouse) ? Theme.textPrimary : Theme.textSecondary
-                                        text: historyItem.modelData.command
-                                        elide: Text.ElideRight
-                                    }
-
-                                    Rectangle {
-                                        implicitHeight: 18
-                                        implicitWidth: countTxt.implicitWidth + 10
-                                        radius: 9
-                                        color: Theme.hover
-
-                                        Text {
-                                            id: countTxt
-                                            anchors.centerIn: parent
-                                            font.family: Theme.fontFamily
-                                            font.pixelSize: Theme.fontSizeTiny
-                                            color: Theme.textDisabled
-                                            text: historyItem.modelData.count + "x"
-                                        }
-                                    }
-                                }
-
-                                MouseArea {
-                                    id: itemMouse
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: LauncherService.launchCommand(historyItem.modelData.command)
-                                }
-                            }
-                        }
-                    }
-                }
+            LauncherCommandCard {
+                visible: root.mode === "command"
+                command: root.commandString
+                history: root.topCommands
+                selectedIndex: root.selectedIndexCmd
+                onLaunch: function(command) { LauncherService.launchCommand(command); }
             }
 
-            // ==========================================
-            // 3. CALCULATRICE (=), SAUT FENÊTRES (@) & PRESSE-PAPIERS (:)
-            // ==========================================
             LauncherCalcCard {
                 visible: root.mode === "calc"
                 expression: root.modeQuery
@@ -621,7 +282,7 @@ PanelWindow {
                 visible: root.mode === "clipboard"
                 entries: root.filteredClipboard
                 selectedIndex: root.selectedIndex
-                loading: LauncherService.clipboardLoading
+                loading: ClipboardService.loading
                 targetScreen: root.screen
                 onSelectEntry: function(idx) { root.selectedIndex = idx; }
                 onCopyEntry: function(entry) {
@@ -629,172 +290,19 @@ PanelWindow {
                     LauncherService.copyClipboardEntry(entry.raw);
                 }
                 onDeleteEntry: function(entry) {
-                    LauncherService.deleteClipboardEntry(entry.raw);
+                    ClipboardService.remove(entry.raw);
                     if (root.selectedIndex >= root.filteredClipboard.length && root.filteredClipboard.length > 0) {
                         root.selectedIndex = root.filteredClipboard.length - 1;
                     }
                 }
             }
 
-            // ==========================================
-            // 4. GRILLE D'APPLICATIONS (5 COLONNES, ANTI-CLIPPING & CENTRAGE DYNAMIQUE)
-            // ==========================================
-            Item {
-                id: gridContainer
+            LauncherAppGrid {
                 visible: root.mode === "app"
-                Layout.fillWidth: true
-                implicitHeight: Math.min(Math.round(Theme.relHeight(0.55, root.screen)), Math.max(140, Math.ceil(Math.min(10, root.filteredApps.length) / 5.0) * 140))
-                clip: true
-
-                // État vide
-                ColumnLayout {
-                    anchors.centerIn: parent
-                    visible: root.filteredApps.length === 0
-                    spacing: Theme.spacingXs
-
-                    Text {
-                        Layout.alignment: Qt.AlignHCenter
-                        font.family: Theme.iconFontFamily
-                        font.pixelSize: Math.round(Theme.fontSizeTitle * 1.6)
-                        color: Theme.textDisabled
-                        text: "󰱵"
-                    }
-
-                    Text {
-                        Layout.alignment: Qt.AlignHCenter
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.textDisabled
-                        text: "Aucune application trouvée"
-                    }
-                }
-
-                // Grille avec marges de sécurité anti-clipping et centrage dynamique si moins de 5 éléments
-                GridView {
-                    id: appGrid
-                    visible: root.filteredApps.length > 0
-                    model: root.filteredApps
-
-                    // Marges de sécurité latérales évitant tout rognage de bordure lors du grossissement / sélection
-                    readonly property int sidePadding: 8
-                    readonly property int availableWidth: Math.max(100, gridContainer.width - (sidePadding * 2))
-                    readonly property int defaultCellWidth: Math.floor(availableWidth / 5)
-
-                    // Centrage dynamique si moins de 5 éléments
-                    width: root.filteredApps.length < 5 ? (root.filteredApps.length * defaultCellWidth) : (defaultCellWidth * 5)
-                    height: parent.height
-                    anchors.horizontalCenter: parent.horizontalCenter
-
-                    cellWidth: defaultCellWidth
-                    cellHeight: 140
-
-                    delegate: Item {
-                        id: delegateRoot
-                        required property var modelData
-                        required property int index
-
-                        width: appGrid.cellWidth
-                        height: appGrid.cellHeight
-
-                        readonly property bool isSelected: (index === root.selectedIndex)
-
-                        Rectangle {
-                            id: appCard
-                            anchors {
-                                fill: parent
-                                margins: 6
-                            }
-                            radius: Theme.radiusLarge
-                            color: appMouse.containsMouse && !delegateRoot.isSelected ? Theme.hover : "transparent"
-                            scale: (appMouse.containsMouse || delegateRoot.isSelected) ? 1.04 : 1.0
-
-                            Behavior on scale { NumberAnimation { duration: Theme.animDurationSlow; easing.type: Theme.openEasingType; easing.overshoot: Theme.openOvershoot } }
-                            Behavior on color { ColorAnimation { duration: Theme.animDurationFast } }
-
-                            // Résultat choisi : lentille de verre, jamais d'aplat gris.
-                            SelectionLens {
-                                anchors.fill: parent
-                                radius: Theme.radiusLarge
-                                shown: delegateRoot.isSelected
-                            }
-
-                            ColumnLayout {
-                                anchors {
-                                    fill: parent
-                                    margins: Theme.spacingMd
-                                }
-                                spacing: Theme.spacingSm
-
-                                Item { Layout.fillHeight: true }
-
-                                // Conteneur d'icône avec repli visuel garanti
-                                Item {
-                                    Layout.alignment: Qt.AlignHCenter
-                                    implicitWidth: 52
-                                    implicitHeight: 52
-
-                                    readonly property string iconSrc: LauncherService.resolveAppIcon(delegateRoot.modelData)
-
-                                    IconImage {
-                                        id: appIconImg
-                                        anchors.fill: parent
-                                        asynchronous: true
-                                        visible: parent.iconSrc !== ""
-                                        source: parent.iconSrc
-                                    }
-
-                                    // Badge de remplacement moderne avec icône thématique Nerd Font quand aucune icône image n'est disponible
-                                    Rectangle {
-                                        anchors.fill: parent
-                                        visible: parent.iconSrc === ""
-                                        radius: Theme.radiusLarge
-                                        color: delegateRoot.isSelected ? Theme.withAlpha(Theme.accent, 0.18) : Theme.fillSubtle
-                                        border.color: delegateRoot.isSelected ? Theme.withAlpha(Theme.accent, 0.45) : Theme.fillSubtleEdge
-                                        border.width: 1
-
-                                        Text {
-                                            anchors.centerIn: parent
-                                            font.family: Theme.iconFontFamily
-                                            font.pixelSize: Math.round(Theme.fontSizeTitle * 1.6)
-                                            color: delegateRoot.isSelected ? Theme.accent : Theme.textSecondary
-                                            text: LauncherService.getFallbackIcon(delegateRoot.modelData)
-                                        }
-                                    }
-                                }
-
-                                Item { Layout.fillHeight: true }
-
-                                // Nom de l'application centré sous l'icône, visible uniquement lors de la sélection ou du survol
-                                Text {
-                                    Layout.fillWidth: true
-                                    Layout.alignment: Qt.AlignHCenter
-                                    horizontalAlignment: Text.AlignHCenter
-                                    font.family: Theme.fontFamily
-                                    font.pixelSize: Theme.fontSizeSmall
-                                    font.bold: true
-                                    color: Theme.textPrimary
-                                    text: delegateRoot.modelData.name || "App"
-                                    elide: Text.ElideRight
-                                    maximumLineCount: 1
-                                    opacity: (delegateRoot.isSelected || appMouse.containsMouse) ? 1.0 : 0.0
-
-                                    Behavior on opacity { NumberAnimation { duration: Theme.animDurationFast } }
-                                }
-                            }
-
-                            MouseArea {
-                                id: appMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    root.selectedIndex = delegateRoot.index;
-                                    LauncherService.launchApp(delegateRoot.modelData);
-                                }
-                            }
-                        }
-                    }
-                }
+                targetScreen: root.screen
+                apps: root.filteredApps
+                selectedIndex: root.selectedIndex
+                onLaunch: function(index) { LauncherService.launchApp(root.filteredApps[index]); }
             }
         }
     }
