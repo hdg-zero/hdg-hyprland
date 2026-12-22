@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
 import "../../theme"
@@ -173,8 +172,7 @@ ModulePopup {
             visible: root.hasProgress
             spacing: 2
 
-            Slider {
-                id: seekSlider
+            GlassSlider {
                 Layout.fillWidth: true
                 from: 0
                 to: root.player ? Math.max(1, root.player.length) : 1
@@ -183,38 +181,10 @@ ModulePopup {
                 implicitHeight: 20
                 leftPadding: 2
                 rightPadding: 2
+                trackHeight: 4
+                handleSize: hovered || pressed ? 10 : 0
                 Accessible.name: "Position de lecture"
-
-                onMoved: {
-                    if (root.player && root.canSeek) {
-                        root.player.position = value;
-                    }
-                }
-
-                background: Rectangle {
-                    x: seekSlider.leftPadding
-                    y: seekSlider.topPadding + seekSlider.availableHeight / 2 - height / 2
-                    width: seekSlider.availableWidth
-                    height: 4
-                    radius: 2
-                    color: Theme.rim
-
-                    Rectangle {
-                        width: seekSlider.visualPosition * parent.width
-                        height: parent.height
-                        radius: parent.radius
-                        color: Theme.accent
-                    }
-                }
-
-                handle: Rectangle {
-                    x: seekSlider.leftPadding + seekSlider.visualPosition * (seekSlider.availableWidth - width)
-                    y: seekSlider.topPadding + seekSlider.availableHeight / 2 - height / 2
-                    width: seekSlider.hovered || seekSlider.pressed ? 10 : 0
-                    height: width
-                    radius: width / 2
-                    color: Theme.text
-                }
+                onMoved: if (root.canSeek) root.player.position = value
             }
 
             RowLayout {

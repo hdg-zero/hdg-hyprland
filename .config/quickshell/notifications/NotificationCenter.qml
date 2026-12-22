@@ -4,6 +4,7 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Wayland
 import "../theme"
+import "../bar"
 import "../components"
 import "../session"
 import "./components"
@@ -52,14 +53,10 @@ PanelWindow {
         onTriggered: root.shutdownArmed = false
     }
 
-    function refreshStatus() {
-        sliders.refresh();
-    }
-
     onVisibleChanged: {
         if (!initialized) return;
         if (visible) {
-            refreshStatus();
+            BacklightService.refresh();
             scratchpad.loadNotes();
             Qt.callLater(scratchpad.focusEditor);
         } else {
@@ -75,14 +72,11 @@ PanelWindow {
     Component.onCompleted: {
         initialized = true;
         if (visible) {
-            refreshStatus();
+            BacklightService.refresh();
             scratchpad.loadNotes();
             Qt.callLater(scratchpad.focusEditor);
         }
     }
-
-    // Rafraîchissement initial à l'ouverture : l'état audio/volume étant désormais réactif
-    // en direct via Quickshell.Services.Pipewire, tout polling périodique est éliminé.
 
     // Voile dismissible au clic. Son opacité reste sous le seuil ignore_alpha de la règle
     // de flou Hyprland : seul le panneau est flouté, pas tout l'écran.
@@ -251,21 +245,14 @@ PanelWindow {
                 }
 
                 QuickSettings {
-                    id: quickSettings
-                    targetScreen: root.screen
                     Layout.fillWidth: true
                 }
 
                 VolumeBrightnessSliders {
-                    id: sliders
-                    targetScreen: root.screen
                     Layout.fillWidth: true
-                    audioMuted: quickSettings.audioMuted
                 }
 
                 NotificationList {
-                    id: notifList
-                    targetScreen: root.screen
                     Layout.fillWidth: true
                     // Le bloc-notes garde ses 40 % ; l'historique absorbe la variation.
                     maximumHeight: Math.max(80, Math.min(200,

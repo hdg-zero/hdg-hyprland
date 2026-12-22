@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
-import Quickshell.Services.UPower
 import "../../theme"
 import "../../components"
+import "../../services"
 import "../../components/Formatters.js" as Formatters
 
 // Popup batterie : niveau, état, autonomie estimée, consommation en watts
@@ -16,31 +16,22 @@ ModulePopup {
 
     property string governor: ""
 
-    readonly property var device: UPower.displayDevice
-    readonly property int percentage: {
-        if (!device) return 0;
-        var p = device.percentage;
-        return p <= 1.0 ? Math.round(p * 100) : Math.round(p);
-    }
-    readonly property bool isCharging: device
-        ? (device.state === UPowerDeviceState.Charging || device.state === UPowerDeviceState.PendingCharge)
-        : false
-    readonly property bool isFull: device ? (device.state === UPowerDeviceState.FullyCharged) : false
+    readonly property var device: BatteryService.device
+    readonly property bool charging: BatteryService.charging
     readonly property string stateLabel: {
-        if (!device) return "Indisponible";
-        if (isFull) return "Chargée";
-        if (isCharging) return "En charge";
-        if (device.state === UPowerDeviceState.PendingDischarge) return "En attente";
-        return "Sur batterie";
+        if (!BatteryService.present) return "Indisponible";
+        if (BatteryService.full) return "Chargée";
+        if (charging) return "En charge";
+        return BatteryService.discharging ? "Sur batterie" : "En attente";
     }
-    readonly property string remainingStr: {
-        if (!device || isFull) return "";
-        return Formatters.formatDuration(isCharging ? device.timeToFull : device.timeToEmpty);
+    readonly property string remainingStr: BatteryService.present && !BatteryService.full
+        ? Formatters.formatDuration(charging ? device.timeToFull : device.timeToEmpty) : ""
+    readonly property string wattsStr: BatteryService.present ? Formatters.formatWatts(device.changeRate) : ""
+    readonly property color stateAccent: {
+        if (charging) return Theme.success;
+        if (BatteryService.critical) return Theme.danger;
+        return BatteryService.warning ? Theme.warning : Theme.accent;
     }
-    readonly property string wattsStr: device ? Formatters.formatWatts(device.changeRate) : ""
-    readonly property color stateAccent: isCharging
-        ? Theme.success
-        : (percentage <= 15 ? Theme.danger : (percentage <= 30 ? Theme.warning : Theme.accent))
 
     FileView {
         id: governorFile
@@ -72,7 +63,7 @@ ModulePopup {
                 spacing: 2
 
                 PopupText {
-                    text: root.percentage + " %"
+                    text: BatteryService.percentage + " %"
                     font.pixelSize: Theme.fontSizeValue
                     font.weight: Font.DemiBold
                     font.letterSpacing: -0.6
@@ -87,7 +78,7 @@ ModulePopup {
             }
 
             PopupGlyph {
-                text: root.isCharging ? "󰂄" : "󰁹"
+                text: root.charging ? "󰂄" : "󰁹"
                 font.pixelSize: 28
                 color: root.stateAccent
             }
@@ -106,7 +97,7 @@ ModulePopup {
                 PopupGlyph { text: "󰥔"; font.pixelSize: 13; color: Theme.textSecondary }
                 PopupText {
                     Layout.fillWidth: true
-                    text: (root.isCharging ? "Pleine dans " : "Autonomie : ") + root.remainingStr
+                    text: (root.charging ? "Pleine dans " : "Autonomie : ") + root.remainingStr
                     font.pixelSize: 11
                     color: Theme.textSecondary
                 }
@@ -120,7 +111,7 @@ ModulePopup {
                 PopupGlyph { text: "󱐋"; font.pixelSize: 13; color: Theme.textSecondary }
                 PopupText {
                     Layout.fillWidth: true
-                    text: (root.isCharging ? "Charge : " : "Consommation : ") + root.wattsStr
+                    text: (root.charging ? "Charge : " : "Consommation : ") + root.wattsStr
                     font.pixelSize: 11
                     color: Theme.textSecondary
                 }

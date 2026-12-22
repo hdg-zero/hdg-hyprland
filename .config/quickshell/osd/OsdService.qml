@@ -2,9 +2,9 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Services.Pipewire
 import "../bar"
 import "../notifications"
+import "../services"
 import "../session"
 
 // Service central de l'OSD flottant (volume, muet, micro, luminosité).
@@ -24,44 +24,29 @@ Singleton {
     property bool hasBar: true
 
     property bool armed: false
-    property var lastSink: null
-    property var lastSource: null
-    property int lastVol: -1
-    property bool lastSinkMuted: false
+    // Dernières valeurs connues.
+    property int lastVolume: -1
+    property bool lastMuted: false
     property bool lastMicMuted: false
     property int lastBrightness: -1
 
-    PwObjectTracker {
-        objects: [
-            Pipewire.defaultAudioSink,
-            Pipewire.defaultAudioSource
-        ]
-    }
+    // Rien pendant le démarrage, ni quand le panneau montre déjà les réglages.
+    // Ni juste après un changement de sortie ou de micro : ses valeurs arrivent alors une à une.
+    readonly property bool enabled: armed && !settleTimer.running && !NotificationService.panelVisible
 
-    readonly property var sink: Pipewire.defaultAudioSink ?? Pipewire.preferredDefaultAudioSink
-    readonly property var source: Pipewire.defaultAudioSource
-    readonly property var sinkAudio: sink ? sink.audio : null
-    readonly property var sourceAudio: source ? source.audio : null
-
-    function currentVolumePercent() {
-        if (!sinkAudio || sinkAudio.volume === undefined) return -1;
-        return Math.max(0, Math.round(sinkAudio.volume * 100));
-    }
-
-    function volumeGlyph(pct, isMuted) {
-        if (isMuted || pct === 0) return "󰝟";
-        if (pct >= 60) return "󰕾";
-        if (pct >= 20) return "󰖀";
-        return "󰕿";
-    }
-
-    function syncBaselines() {
-        root.lastSink = root.sink;
-        root.lastSource = root.source;
-        root.lastVol = root.currentVolumePercent();
-        root.lastSinkMuted = !!(root.sinkAudio && root.sinkAudio.muted);
-        root.lastMicMuted = !!(root.sourceAudio && root.sourceAudio.muted);
+    function syncBaselines(): void {
+        root.lastVolume = AudioService.volumePercent;
+        root.lastMuted = AudioService.muted;
+        root.lastMicMuted = AudioService.micMuted;
         root.lastBrightness = BacklightService.percent;
+    }
+
+    function showVolume(): void {
+        const percent = AudioService.volumePercent;
+        const isMuted = AudioService.muted;
+        root.show(AudioService.volumeGlyph(percent, isMuted || percent === 0),
+            isMuted ? "Volume coupé" : "Volume",
+            percent, percent > 100 ? AudioService.maxPercent : 100, isMuted, percent > 100, true);
     }
 
     function show(glyphChar, titleText, val, maxVal, isMuted, isOverdrive, showBar) {
@@ -94,78 +79,42 @@ Singleton {
     }
 
     Timer {
+        id: settleTimer
+        interval: 400
+    }
+
+    Timer {
         id: hideTimer
         interval: 1600
         repeat: false
         onTriggered: root.visible = false
     }
 
-    onSinkChanged: {
-        root.lastSink = root.sink;
-        root.lastVol = root.currentVolumePercent();
-        root.lastSinkMuted = !!(root.sinkAudio && root.sinkAudio.muted);
-    }
-
-    onSourceChanged: {
-        root.lastSource = root.source;
-        root.lastMicMuted = !!(root.sourceAudio && root.sourceAudio.muted);
-    }
-
     Connections {
-        target: root.sinkAudio
+        target: AudioService
 
-        function onVolumeChanged() {
-            var pct = root.currentVolumePercent();
-            if (pct < 0 || pct === root.lastVol) return;
-            root.lastVol = pct;
-            if (!root.armed || NotificationService.panelVisible) return;
-            var isMuted = !!(root.sinkAudio && root.sinkAudio.muted);
-            root.show(
-                root.volumeGlyph(pct, isMuted),
-                isMuted ? "Volume coupé" : "Volume",
-                pct,
-                pct > 100 ? 150 : 100,
-                isMuted,
-                pct > 100,
-                true
-            );
+        function onSinkChanged() { settleTimer.restart(); }
+        function onSourceChanged() { settleTimer.restart(); }
+
+        function onVolumePercentChanged() {
+            if (AudioService.volumePercent === root.lastVolume) return;
+            root.lastVolume = AudioService.volumePercent;
+            if (root.enabled) root.showVolume();
         }
 
         function onMutedChanged() {
-            var isMuted = !!(root.sinkAudio && root.sinkAudio.muted);
-            if (isMuted === root.lastSinkMuted) return;
-            root.lastSinkMuted = isMuted;
-            if (!root.armed || NotificationService.panelVisible) return;
-            var pct = Math.max(0, root.currentVolumePercent());
-            root.show(
-                root.volumeGlyph(pct, isMuted),
-                isMuted ? "Volume coupé" : "Volume",
-                pct,
-                pct > 100 ? 150 : 100,
-                isMuted,
-                pct > 100,
-                true
-            );
+            if (AudioService.muted === root.lastMuted) return;
+            root.lastMuted = AudioService.muted;
+            if (root.enabled) root.showVolume();
         }
-    }
 
-    Connections {
-        target: root.sourceAudio
-
-        function onMutedChanged() {
-            var isMuted = !!(root.sourceAudio && root.sourceAudio.muted);
+        function onMicMutedChanged() {
+            const isMuted = AudioService.micMuted;
             if (isMuted === root.lastMicMuted) return;
             root.lastMicMuted = isMuted;
-            if (!root.armed || NotificationService.panelVisible) return;
-            root.show(
-                isMuted ? "󰍭" : "󰍬",
-                isMuted ? "Micro coupé" : "Micro actif",
-                isMuted ? 0 : 100,
-                100,
-                isMuted,
-                false,
-                false
-            );
+            if (!root.enabled) return;
+            root.show(isMuted ? "󰍭" : "󰍬", isMuted ? "Micro coupé" : "Micro actif",
+                isMuted ? 0 : 100, 100, isMuted, false, false);
         }
     }
 
@@ -177,7 +126,7 @@ Singleton {
             if (pct === root.lastBrightness) return;
             root.lastBrightness = pct;
             // L'atténuation automatique et son rétablissement ne sont pas des réglages.
-            if (!root.armed || NotificationService.panelVisible || IdleService.quiet) return;
+            if (!root.enabled || IdleService.quiet) return;
             root.show("󰃠", "Luminosité", pct, 100, false, false, true);
         }
     }

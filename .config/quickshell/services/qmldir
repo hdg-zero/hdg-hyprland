@@ -1,0 +1,2 @@
+singleton AudioService 1.0 AudioService.qml
+singleton BatteryService 1.0 BatteryService.qml

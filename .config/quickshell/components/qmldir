@@ -1,5 +1,6 @@
 GlassRim 1.0 GlassRim.qml
 GlassSwitch 1.0 GlassSwitch.qml
+GlassSlider 1.0 GlassSlider.qml
 SelectionLens 1.0 SelectionLens.qml
 PillButton 1.0 PillButton.qml
 ModulePopup 1.0 ModulePopup.qml

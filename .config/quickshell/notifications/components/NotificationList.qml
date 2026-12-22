@@ -11,7 +11,6 @@ import "../NotificationGroups.js" as Groups
 ColumnLayout {
     id: root
 
-    property var targetScreen: null
     property real maximumHeight: 200
     property var expandedGroups: ({})
     property double now: Date.now()
