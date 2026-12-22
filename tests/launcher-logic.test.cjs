@@ -130,6 +130,38 @@ test('recordCommand protège une nouvelle commande à count=1 face à 100 entré
     assert.ok(updated['cmd-099']);
 });
 
+test('une commande neuve reste dans l\'historique plein après d\'autres ajouts', () => {
+    let history = {};
+    for (let i = 0; i < 100; i++) history[`cmd-${i}`] = { count: 2, last: 1000 + i };
+    history = logic.recordCommand(history, 'neuve', 9000, 100);
+    for (let i = 0; i < 20; i++) history = logic.recordCommand(history, `autre-${i}`, 9001 + i, 100);
+    assert.ok(history.neuve);
+    assert.equal(Object.keys(history).length, 100);
+});
+
+test('buildLaunchCommand ouvre un terminal pour les entrées Terminal=true', () => {
+    assert.deepEqual(
+        host(logic.buildLaunchCommand({ command: ['btop'], runInTerminal: true }, 'kitty')),
+        ['uwsm', 'app', '--', 'kitty', 'btop']
+    );
+    assert.deepEqual(
+        host(logic.buildLaunchCommand({ command: ['firefox', '-P'], runInTerminal: false }, 'kitty')),
+        ['uwsm', 'app', '--', 'firefox', '-P']
+    );
+    assert.deepEqual(
+        host(logic.buildLaunchCommand({ execString: 'mpv %U' }, 'kitty')),
+        ['uwsm', 'app', '--', 'mpv']
+    );
+    assert.deepEqual(host(logic.buildLaunchCommand({}, 'kitty')), []);
+});
+
+test('la recherche ignore les accents et la casse', () => {
+    const index = logic.buildApplicationIndex([{ id: 'ed', name: 'Éditeur de texte' }, { id: 'x', name: 'Autre' }]);
+    for (const query of ['editeur', 'ÉDITEUR', 'éditeur']) {
+        assert.equal(logic.filterAndSortApps(index, query, {}).length, 1, query);
+    }
+});
+
 test('parseExecString découpe les arguments, gère les guillemets et nettoie les codes freedesktop', () => {
     assert.deepEqual(host(logic.parseExecString('')), []);
     assert.deepEqual(host(logic.parseExecString(null)), []);
@@ -157,6 +189,13 @@ test('evaluateExpression évalue arithmétique, fonctions et virgule décimale s
     assert.equal(logic.evaluateExpression('0.1 + 0.2').formatted, '0.3');
     assert.equal(logic.evaluateExpression('sqrt(144) + round(3,6)').formatted, '16');
     assert.equal(logic.evaluateExpression('min(10, 4; 7)').formatted, '4');
+    assert.equal(logic.evaluateExpression('min(3,4)').formatted, '3');
+    assert.equal(logic.evaluateExpression('max(1,5; 2)').formatted, '2');
+    assert.equal(logic.evaluateExpression('min(round(3,6),9)').formatted, '4');
+    assert.equal(logic.evaluateExpression('-2^2').formatted, '-4');
+    assert.equal(logic.evaluateExpression('(-2)^2').formatted, '4');
+    assert.equal(logic.evaluateExpression('2^-1').formatted, '0.5');
+    assert.equal(logic.evaluateExpression('3 * -2').formatted, '-6');
     assert.equal(logic.evaluateExpression('sin(pi)').formatted, '0');
     assert.equal(logic.evaluateExpression('1 / 0').ok, false);
     assert.equal(logic.evaluateExpression('process.exit(1)').ok, false);

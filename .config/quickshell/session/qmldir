@@ -1,2 +1,5 @@
 singleton SessionService 1.0 SessionService.qml
+singleton ScreenService 1.0 ScreenService.qml
+singleton IdleService 1.0 IdleService.qml
 BatteryAlert 1.0 BatteryAlert.qml
+MonitorRecovery 1.0 MonitorRecovery.qml

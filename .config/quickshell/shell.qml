@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import "./theme"
 import "./components"
 import "./bar"
@@ -17,12 +16,6 @@ ShellRoot {
     // se jouer avant que le Loader ne détruise la fenêtre et sa surface Wayland.
     property bool launcherKeepAlive: false
     property bool osdKeepAlive: false
-
-    function isFocusedScreen(screen) {
-        if (!screen) return false;
-        if (!Hyprland.focusedMonitor) return true;
-        return screen.name === Hyprland.focusedMonitor.name;
-    }
 
     Timer {
         id: launcherKeepAliveTimer
@@ -65,19 +58,23 @@ ShellRoot {
     // Alerte de batterie faible (une seule instance, quel que soit le nombre d'écrans).
     BatteryAlert {}
 
+    // Réactive l'écran interne si plus aucun écran n'est actif.
+    MonitorRecovery {}
+
     // La barre d'état reste permanente : surface visible en continu, une destruction/
     // recréation n'amortirait rien et ferait scintiller les écrans à chaque reload.
     Variants {
         model: Quickshell.screens
 
         BarWindow {
+            required property var modelData
             targetScreen: modelData
         }
     }
 
     // ---- Fenêtres secondaires paresseuses -------------------------------------------
     // Chaque fenêtre (surface Wayland + contexts GPU) n'est instanciée que lorsque son
-    // service l'exige sur l'écran actif, puis détruite (economie RAM/GPU au repos : le shell
+    // service l'exige, sur l'écran actif à l'ouverture, puis détruite (economie RAM/GPU au repos : le shell
     // au démarrage ne crée qu'une seule surface par écran, la barre).
 
     // Lanceur : monté tant que demandé + 300 ms après fermeture (anim de sortie 160 ms).
@@ -86,7 +83,7 @@ ShellRoot {
 
         Loader {
             required property var modelData
-            active: (LauncherService.launcherVisible || root.launcherKeepAlive) && root.isFocusedScreen(modelData)
+            active: (LauncherService.launcherVisible || root.launcherKeepAlive) && ScreenService.isTarget(modelData, LauncherService.screenName)
 
             sourceComponent: LauncherWindow {
                 targetScreen: modelData
@@ -100,7 +97,7 @@ ShellRoot {
 
         Loader {
             required property var modelData
-            active: NotificationService.panelVisible && root.isFocusedScreen(modelData)
+            active: NotificationService.panelVisible && ScreenService.isTarget(modelData, NotificationService.panelScreenName)
             sourceComponent: NotificationCenter {
                 targetScreen: modelData
             }
@@ -113,7 +110,8 @@ ShellRoot {
 
         Loader {
             required property var modelData
-            active: NotificationService.activeToasts.length > 0 && root.isFocusedScreen(modelData)
+            active: NotificationService.activeToasts.length > 0
+                && ScreenService.isTarget(modelData, NotificationService.toastScreenName)
             sourceComponent: NotificationToastWindow {
                 targetScreen: modelData
             }
@@ -126,7 +124,7 @@ ShellRoot {
 
         Loader {
             required property var modelData
-            active: (OsdService.visible || root.osdKeepAlive) && root.isFocusedScreen(modelData)
+            active: (OsdService.visible || root.osdKeepAlive) && ScreenService.isTarget(modelData, OsdService.screenName)
             sourceComponent: OsdWindow {
                 targetScreen: modelData
             }

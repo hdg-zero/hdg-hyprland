@@ -3,12 +3,15 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Notifications as Notifs
+import "../session"
 
 Singleton {
     id: root
 
     property bool dnd: notifSettings.dnd
     property bool panelVisible: false
+    property string panelScreenName: ""
+    property string toastScreenName: ""
     property var activeToasts: []
     property var receivedAt: ({})
 
@@ -69,8 +72,12 @@ Singleton {
 
         bodySupported: true
         bodyMarkupSupported: false
+        // Désactivé par défaut : sans ces annonces, les applications n'envoient pas leurs boutons.
+        actionsSupported: true
+        persistenceSupported: true
         imageSupported: true
-        keepOnReload: false
+        // Conserve l'historique quand le shell se recharge.
+        keepOnReload: true
 
         onNotification: function(notif) {
             if (!notif) return;
@@ -98,6 +105,9 @@ Singleton {
                 root.receivedAt = remainingTimes;
                 root.dismissToast(receivedId);
             });
+
+            // Reprise après un rechargement du shell : historique seul, sans toast.
+            if (notif.lastGeneration) return;
 
             // En mode Ne Pas Déranger, seules les alertes critiques (ex: batterie 10 %) affichent un toast.
             var isCritical = notif.urgency === Notifs.NotificationUrgency.Critical;
@@ -132,6 +142,7 @@ Singleton {
             if (root.activeToasts.some(function(t) { return t.lifetime === lifetime; }))
                 root.dismissToast(toast.id);
         });
+        if (root.activeToasts.length === 0) root.toastScreenName = ScreenService.focusedName();
         var list = root.activeToasts.slice();
         list.unshift(toast);
         while (list.length > 4) root.releaseToast(list.pop());
@@ -139,6 +150,7 @@ Singleton {
     }
 
     function togglePanel() {
+        if (!root.panelVisible) root.panelScreenName = ScreenService.focusedName();
         root.panelVisible = !root.panelVisible;
     }
 

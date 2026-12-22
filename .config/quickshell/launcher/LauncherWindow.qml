@@ -12,16 +12,8 @@ import "./components"
 PanelWindow {
     id: root
 
-    property var modelData: null
-    property var targetScreen: null
-    screen: targetScreen || modelData
-
-    readonly property bool isCurrentMonitor: {
-        if (!root.screen) return true;
-        var focused = Hyprland.focusedMonitor;
-        var current = Hyprland.monitorFor(root.screen);
-        return (focused && current) ? (focused.id === current.id) : true;
-    }
+    required property var targetScreen
+    screen: targetScreen
 
     anchors {
         top: true
@@ -33,7 +25,7 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: (LauncherService.launcherVisible && isCurrentMonitor) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: LauncherService.launcherVisible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.namespace: "qs-launcher"
 
     // Maintient la fenêtre active pendant l'animation de fermeture

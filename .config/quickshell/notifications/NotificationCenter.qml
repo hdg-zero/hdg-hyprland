@@ -12,19 +12,8 @@ import "./components"
 PanelWindow {
     id: root
 
-    property var modelData: null
-    property var targetScreen: null
-    screen: targetScreen || modelData
-
-    // Détection de l'écran actuellement actif pour le routage exclusif du focus clavier.
-    // Doc officielle Quickshell v0.3.1 (https://quickshell.org/docs/v0.3.1/types/Quickshell.Hyprland/Hyprland/) :
-    // Hyprland.focusedMonitor renvoie le moniteur ciblé, monitorFor(screen) résout l'écran Quickshell.
-    readonly property bool isCurrentMonitor: {
-        if (!root.screen) return true;
-        var focused = Hyprland.focusedMonitor;
-        var current = Hyprland.monitorFor(root.screen);
-        return (focused && current) ? (focused.id === current.id) : true;
-    }
+    required property var targetScreen
+    screen: targetScreen
 
     anchors {
         top: true
@@ -39,7 +28,7 @@ PanelWindow {
     // Doc officielle Quickshell v0.3.1 (https://quickshell.org/docs/v0.3.1/types/Quickshell.Wayland/WlrKeyboardFocus/) :
     // WlrKeyboardFocus.Exclusive capture immédiatement les entrées clavier dès l'ouverture du panneau,
     // évitant de devoir cliquer manuellement sur le panneau pour saisir du texte.
-    WlrLayershell.keyboardFocus: (visible && isCurrentMonitor) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.namespace: "qs-panel"
 
     Shortcut {

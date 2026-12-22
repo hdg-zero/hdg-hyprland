@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Services.Pipewire
 import "../bar"
 import "../notifications"
+import "../session"
 
 // Service central de l'OSD flottant (volume, muet, micro, luminosité).
 // Un délai d'armement au démarrage empêche tout flash intempestif lors de
@@ -13,6 +14,7 @@ Singleton {
     id: root
 
     property bool visible: false
+    property string screenName: ""
     property string glyph: ""
     property string label: ""
     property int value: 0
@@ -70,6 +72,7 @@ Singleton {
         root.muted = !!isMuted;
         root.overdrive = !!isOverdrive;
         root.hasBar = showBar !== false;
+        if (!root.visible) root.screenName = ScreenService.focusedName();
         root.visible = true;
         hideTimer.restart();
     }
@@ -173,7 +176,8 @@ Singleton {
             var pct = BacklightService.percent;
             if (pct === root.lastBrightness) return;
             root.lastBrightness = pct;
-            if (!root.armed || NotificationService.panelVisible) return;
+            // L'atténuation automatique et son rétablissement ne sont pas des réglages.
+            if (!root.armed || NotificationService.panelVisible || IdleService.quiet) return;
             root.show("󰃠", "Luminosité", pct, 100, false, false, true);
         }
     }

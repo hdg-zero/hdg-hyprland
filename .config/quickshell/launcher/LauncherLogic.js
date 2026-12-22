@@ -1,5 +1,15 @@
 .pragma library
 
+/**
+ * Normalise un texte pour la recherche : minuscules, sans signes diacritiques.
+ * @param {*} text
+ * @returns {string}
+ */
+function foldText(text) {
+    if (text === undefined || text === null) return "";
+    return String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
 function buildApplicationIndex(list) {
     if (!list) return [];
     var result = [];
@@ -11,10 +21,10 @@ function buildApplicationIndex(list) {
             app: app,
             key: app.id || displayName,
             displayName: displayName,
-            name: displayName.toLowerCase(),
-            comment: (app.comment || "").toLowerCase(),
-            exec: (app.execString || app.command || "").toString().toLowerCase(),
-            id: (app.id || "").toLowerCase()
+            name: foldText(displayName),
+            comment: foldText(app.comment),
+            exec: foldText(app.execString || app.command),
+            id: foldText(app.id)
         });
     }
     return result;
@@ -22,7 +32,7 @@ function buildApplicationIndex(list) {
 
 function filterAndSortApps(index, searchQuery, history) {
     if (!index) return [];
-    var q = (searchQuery || "").toLowerCase().trim();
+    var q = foldText(searchQuery).trim();
     var hist = history || {};
     var res = index.filter(function(entry) {
         return !q || entry.name.indexOf(q) !== -1 || entry.comment.indexOf(q) !== -1
@@ -42,6 +52,22 @@ function filterAndSortApps(index, searchQuery, history) {
         return a.displayName.localeCompare(b.displayName);
     });
     return res.map(function(entry) { return entry.app; });
+}
+
+/**
+ * Construit la commande de lancement d'une application, sous UWSM.
+ * `DesktopEntry.command` n'ouvre pas de terminal quand l'entrée porte `Terminal=true` :
+ * on la confie alors à `terminal`.
+ * @param {*} app
+ * @param {string} terminal
+ * @returns {Array<string>}
+ */
+function buildLaunchCommand(app, terminal) {
+    var argv = (app.command && app.command.length > 0)
+        ? Array.prototype.slice.call(app.command)
+        : parseExecString(app.execString);
+    if (argv.length === 0) return [];
+    return ["uwsm", "app", "--"].concat(app.runInTerminal ? [terminal] : [], argv);
 }
 
 function readCmdEntry(raw) {
@@ -68,10 +94,10 @@ function computeTopCommands(cmdHistory, commandString, limit) {
         }
     }
 
-    var filter = (commandString || "").toLowerCase();
+    var filter = foldText(commandString);
     if (filter) {
         entries = entries.filter(function(item) {
-            return item.command.toLowerCase().indexOf(filter) !== -1;
+            return foldText(item.command).indexOf(filter) !== -1;
         });
     }
 
@@ -86,35 +112,37 @@ function computeTopCommands(cmdHistory, commandString, limit) {
     });
 }
 
-function pruneCmdHistory(cmdHistory, maxEntries, protectedKey) {
+/**
+ * Borne l'historique des commandes. Un quart des places revient aux commandes les plus
+ * récentes, le reste aux plus utilisées : une commande neuve a le temps de s'installer.
+ * @param {Object} cmdHistory
+ * @param {number} maxEntries
+ * @returns {Object}
+ */
+function pruneCmdHistory(cmdHistory, maxEntries) {
     var cap = (typeof maxEntries === "number" && maxEntries > 0) ? Math.floor(maxEntries) : 100;
-    var hasProtected = !!(protectedKey && cmdHistory && Object.prototype.hasOwnProperty.call(cmdHistory, protectedKey));
-    var protectedEntry = hasProtected ? readCmdEntry(cmdHistory[protectedKey]) : null;
-
     var entries = [];
-    if (cmdHistory) {
-        for (var k in cmdHistory) {
-            if (Object.prototype.hasOwnProperty.call(cmdHistory, k) && k && k.trim() !== "") {
-                if (hasProtected && k === protectedKey) continue;
-                var parsed = readCmdEntry(cmdHistory[k]);
-                entries.push({ command: k, count: parsed.count, last: parsed.last });
-            }
-        }
+    for (var k in (cmdHistory || {})) {
+        if (!Object.prototype.hasOwnProperty.call(cmdHistory, k) || k.trim() === "") continue;
+        var parsed = readCmdEntry(cmdHistory[k]);
+        entries.push({ command: k, count: parsed.count, last: parsed.last });
     }
-    entries.sort(function(a, b) {
-        if (b.count !== a.count) return b.count - a.count;
-        if (b.last !== a.last) return b.last - a.last;
-        return a.command.localeCompare(b.command);
-    });
+
+    function byRecency(a, b) {
+        return (b.last - a.last) || (b.count - a.count) || a.command.localeCompare(b.command);
+    }
+    function byUsage(a, b) {
+        return (b.count - a.count) || byRecency(a, b);
+    }
+
+    entries.sort(byRecency);
+    var recent = entries.slice(0, Math.ceil(cap / 4));
+    var frequent = entries.slice(recent.length).sort(byUsage).slice(0, cap - recent.length);
+
     var pruned = {};
-    var otherCap = hasProtected ? Math.max(0, cap - 1) : cap;
-    var limit = Math.min(otherCap, entries.length);
-    for (var i = 0; i < limit; i++) {
-        pruned[entries[i].command] = { count: entries[i].count, last: entries[i].last };
-    }
-    if (hasProtected) {
-        pruned[protectedKey] = { count: protectedEntry.count, last: protectedEntry.last };
-    }
+    recent.concat(frequent).sort(byUsage).forEach(function(entry) {
+        pruned[entry.command] = { count: entry.count, last: entry.last };
+    });
     return pruned;
 }
 
@@ -127,7 +155,7 @@ function recordCommand(cmdHistory, command, now, maxEntries) {
         count: existing.count + 1,
         last: (typeof now === "number" && now > 0) ? now : Date.now()
     };
-    return pruneCmdHistory(updated, maxEntries, targetCmd);
+    return pruneCmdHistory(updated, maxEntries);
 }
 
 function parseExecString(execString) {
@@ -202,12 +230,36 @@ function parseExecString(execString) {
 }
 
 /**
+ * Indique si la virgule sépare des arguments dans la parenthèse ouverte à `start`.
+ * C'est le cas pour les fonctions à plusieurs arguments (`min(3,4)`), sauf si l'appel
+ * utilise déjà `;` : la virgule y reste décimale (`min(1,5; 2)`).
+ * @param {string} expr
+ * @param {number} start
+ * @param {{type: string, value: *}|undefined} previous
+ * @returns {boolean}
+ */
+function opensArgumentList(expr, start, previous) {
+    if (!previous || previous.type !== "ident") return false;
+    if (previous.value !== "min" && previous.value !== "max") return false;
+    var depth = 0;
+    for (var i = start; i < expr.length; i++) {
+        var ch = expr.charAt(i);
+        if (ch === "(") depth++;
+        else if (ch === ")" && --depth === 0) return true;
+        else if (ch === ";" && depth === 1) return false;
+    }
+    return true;
+}
+
+/**
  * Découpe une expression arithmétique en jetons typés (sans recourir à eval).
  * @param {string} expr
  * @returns {Array<{type: string, value: *}>|null}
  */
 function tokenizeExpression(expr) {
     var tokens = [];
+    // Un niveau par parenthèse ouverte : vrai si la virgule y sépare des arguments.
+    var commaSeparates = [];
     var i = 0;
     var len = expr.length;
 
@@ -229,7 +281,8 @@ function tokenizeExpression(expr) {
                     hasDot = true;
                     numStr += ".";
                     i++;
-                } else if (c === "," && !hasDot && i + 1 < len && /[0-9]/.test(expr.charAt(i + 1))) {
+                } else if (c === "," && !hasDot && !commaSeparates[commaSeparates.length - 1]
+                           && i + 1 < len && /[0-9]/.test(expr.charAt(i + 1))) {
                     hasDot = true;
                     numStr += ".";
                     i++;
@@ -267,11 +320,13 @@ function tokenizeExpression(expr) {
             continue;
         }
         if (ch === "(") {
+            commaSeparates.push(opensArgumentList(expr, i, tokens[tokens.length - 1]));
             tokens.push({ type: "lparen", value: "(" });
             i++;
             continue;
         }
         if (ch === ")") {
+            commaSeparates.pop();
             tokens.push({ type: "rparen", value: ")" });
             i++;
             continue;
@@ -332,10 +387,10 @@ function evaluateExpression(expr) {
     }
 
     function parseMulDiv() {
-        var left = parsePower();
+        var left = parseUnary();
         while (peek() && peek().type === "op" && (peek().value === "*" || peek().value === "/" || peek().value === "%")) {
             var op = consume().value;
-            var right = parsePower();
+            var right = parseUnary();
             if (op === "*") left = left * right;
             else if (op === "/") left = left / right;
             else left = left % right;
@@ -343,11 +398,12 @@ function evaluateExpression(expr) {
         return left;
     }
 
+    // La puissance lie plus fort que le signe : -2^2 vaut -4, 2^-1 vaut 0,5.
     function parsePower() {
-        var base = parseUnary();
+        var base = parsePrimary();
         if (peek() && peek().type === "op" && peek().value === "^") {
             consume();
-            var exp = parsePower();
+            var exp = parseUnary();
             return Math.pow(base, exp);
         }
         return base;
@@ -359,7 +415,7 @@ function evaluateExpression(expr) {
             var val = parseUnary();
             return op === "-" ? -val : val;
         }
-        return parsePrimary();
+        return parsePower();
     }
 
     function parsePrimary() {
@@ -425,7 +481,7 @@ function evaluateExpression(expr) {
  */
 function filterWindows(toplevels, query) {
     if (!toplevels) return [];
-    var q = (query || "").toLowerCase().trim();
+    var q = foldText(query).trim();
     var items = [];
 
     for (var i = 0; i < toplevels.length; i++) {
@@ -444,7 +500,7 @@ function filterWindows(toplevels, query) {
         var addr = top.address ? String(top.address) : "";
         if (addr && addr.indexOf("0x") !== 0) addr = "0x" + addr;
 
-        var haystack = (title + " " + appClass + " " + ws).toLowerCase();
+        var haystack = foldText(title + " " + appClass + " " + ws);
         if (q && haystack.indexOf(q) === -1) continue;
 
         items.push({
@@ -459,8 +515,8 @@ function filterWindows(toplevels, query) {
 
     items.sort(function(a, b) {
         if (q) {
-            var aStarts = a.title.toLowerCase().indexOf(q) === 0 || a.appClass.toLowerCase().indexOf(q) === 0;
-            var bStarts = b.title.toLowerCase().indexOf(q) === 0 || b.appClass.toLowerCase().indexOf(q) === 0;
+            var aStarts = foldText(a.title).indexOf(q) === 0 || foldText(a.appClass).indexOf(q) === 0;
+            var bStarts = foldText(b.title).indexOf(q) === 0 || foldText(b.appClass).indexOf(q) === 0;
             if (aStarts !== bStarts) return aStarts ? -1 : 1;
         }
         if (a.activated !== b.activated) return a.activated ? 1 : -1;
@@ -506,14 +562,14 @@ function parseClipboardEntries(rawText, maxEntries) {
 function filterClipboardEntries(entries, query, limit) {
     if (!entries) return [];
     var cap = (typeof limit === "number" && limit > 0) ? Math.floor(limit) : 40;
-    var q = (query || "").toLowerCase().trim();
+    var q = foldText(query).trim();
     if (!q) return entries.slice(0, cap);
 
     var filtered = [];
     for (var i = 0; i < entries.length && filtered.length < cap; i++) {
         var entry = entries[i];
         if (!entry) continue;
-        if ((entry.preview || "").toLowerCase().indexOf(q) !== -1) {
+        if (foldText(entry.preview).indexOf(q) !== -1) {
             filtered.push(entry);
         }
     }

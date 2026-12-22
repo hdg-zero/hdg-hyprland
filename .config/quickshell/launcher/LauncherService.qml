@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import "../session"
 import "../components/IconResolver.js" as IconResolver
 import "LauncherLogic.js" as LauncherLogic
 
@@ -10,6 +11,8 @@ Singleton {
     id: root
 
     property bool launcherVisible: false
+    property string screenName: ""
+    readonly property string terminal: "kitty"
     property var appHistory: ({})
     property var cmdHistory: ({})
     property var iconCache: ({})
@@ -139,17 +142,9 @@ Singleton {
 
         root.close();
 
-        if (app.command && app.command.length > 0) {
-            Quickshell.execDetached(["uwsm", "app", "--"].concat(app.command));
-        } else if (app.execString) {
-            var argv = LauncherLogic.parseExecString(app.execString);
-            if (argv.length > 0) {
-                Quickshell.execDetached(["uwsm", "app", "--"].concat(argv));
-            } else if (typeof app.execute === "function") {
-                app.execute();
-            }
-        } else if (typeof app.execute === "function") {
-            app.execute();
+        var command = LauncherLogic.buildLaunchCommand(app, root.terminal);
+        if (command.length > 0) {
+            Quickshell.execDetached({ command: command, workingDirectory: app.workingDirectory || "" });
         }
     }
 
@@ -158,9 +153,9 @@ Singleton {
         var targetCmd = (cmd !== undefined && cmd !== null) ? cmd.toString().trim() : "";
 
         if (targetCmd.length > 0) {
-            Quickshell.execDetached(["uwsm", "app", "--", "kitty", "sh", "-c", targetCmd + "; exec ${SHELL:-bash}"]);
+            Quickshell.execDetached(["uwsm", "app", "--", root.terminal, "sh", "-c", targetCmd + "; exec ${SHELL:-bash}"]);
         } else {
-            Quickshell.execDetached(["uwsm", "app", "--", "kitty"]);
+            Quickshell.execDetached(["uwsm", "app", "--", root.terminal]);
         }
 
         if (targetCmd.length > 0) {
@@ -170,10 +165,12 @@ Singleton {
     }
 
     function toggle() {
-        launcherVisible = !launcherVisible;
+        if (launcherVisible) close();
+        else open();
     }
 
     function open() {
+        screenName = ScreenService.focusedName();
         launcherVisible = true;
     }
 

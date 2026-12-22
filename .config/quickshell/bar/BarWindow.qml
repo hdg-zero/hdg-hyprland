@@ -7,9 +7,8 @@ import "../caffeine"
 PanelWindow {
     id: root
 
-    property var modelData: null
-    property var targetScreen: null
-    screen: targetScreen || modelData
+    required property var targetScreen
+    screen: targetScreen
 
     anchors {
         top: true
