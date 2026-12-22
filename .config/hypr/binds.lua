@@ -26,7 +26,7 @@ return function(programs)
         up = "up",
         down = "down",
     }
-    local SCREENSHOT_DIR = "${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
+    local SCREENSHOT_DIR = "$(xdg-user-dir PICTURES)/Screenshots"
 
     hl.bind(MAIN_MOD .. " + Q", hl.dsp.exec_cmd("uwsm app -- " .. programs.terminal), { description = "Ouvrir le terminal" })
     hl.bind(MAIN_MOD .. " + C", hl.dsp.window.close(), { description = "Fermer la fenêtre active" })

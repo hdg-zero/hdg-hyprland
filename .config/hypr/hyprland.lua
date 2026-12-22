@@ -145,9 +145,11 @@ hl.window_rule({
     pin = true,
 })
 
+-- Navigateurs et mpv bloquent déjà la veille pendant la lecture : la règle ne vise que les
+-- lecteurs et les jeux, pour qu'un terminal en plein écran n'empêche pas le verrouillage.
 hl.window_rule({
     name = "idle-inhibit-fullscreen",
-    match = { class = ".*" },
+    match = { class = "^(vlc|org\\.videolan\\.VLC|gamescope|steam_app_.*)$" },
     idle_inhibit = "fullscreen",
 })
 

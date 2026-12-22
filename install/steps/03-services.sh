@@ -150,7 +150,8 @@ if command -v xdg-user-dirs-update >/dev/null 2>&1 || [ "$DRY_RUN" -eq 1 ]; then
   run_cmd xdg-user-dirs-update
 fi
 
-SCREENSHOT_DIR="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
+PICTURES_DIR="$(xdg-user-dir PICTURES 2>/dev/null || printf '%s' "$HOME/Pictures")"
+SCREENSHOT_DIR="$PICTURES_DIR/Screenshots"
 run_cmd mkdir -p "$SCREENSHOT_DIR" "$HOME/.local/bin"
 
 if command -v gsettings >/dev/null 2>&1 && [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then

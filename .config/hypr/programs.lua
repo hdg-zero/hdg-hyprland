@@ -20,7 +20,8 @@ local autostart_commands = {
     {
         check = "command -v wl-paste >/dev/null 2>&1 && command -v cliphist >/dev/null 2>&1",
         name = "wl-paste / cliphist",
-        command = "uwsm app -t service -u wl-paste-text.service -- wl-paste --type text --watch cliphist store & uwsm app -t service -u wl-paste-image.service -- wl-paste --type image --watch cliphist store",
+        -- L'historique repart vide à chaque session : il peut contenir des mots de passe.
+        command = "cliphist wipe; uwsm app -t service -u wl-paste-text.service -- wl-paste --type text --watch cliphist store & uwsm app -t service -u wl-paste-image.service -- wl-paste --type image --watch cliphist store",
     },
 }
 

@@ -84,24 +84,13 @@ Singleton {
     readonly property var activeDevice: {
         if (!Networking.devices || !Networking.devices.values) return null;
         var devs = Networking.devices.values;
-        var wifiDev = null;
-        var wiredDev = null;
+        function isUp(d) { return d.connected || d.state === ConnectionState.Connected; }
 
-        for (var i = 0; i < devs.length; i++) {
-            var d = devs[i];
-            if (!d) continue;
-            var isConn = (d.connected || d.state === ConnectionState.Connected);
-            if (d.type === DeviceType.Wifi) {
-                if (isConn) return d;
-                if (!wifiDev) wifiDev = d;
-            } else if (d.type === DeviceType.Wired) {
-                if (isConn && !wiredDev) wiredDev = d;
-            }
-        }
-
-        if (wiredDev) return wiredDev;
-        if (wifiDev) return wifiDev;
-        return devs.length > 0 ? devs[0] : null;
+        // Le filaire connecté passe devant le Wi-Fi : c'est la route que NetworkManager préfère.
+        return devs.find(function(d) { return d && d.type === DeviceType.Wired && isUp(d); })
+            || devs.find(function(d) { return d && d.type === DeviceType.Wifi && isUp(d); })
+            || devs.find(function(d) { return d && d.type === DeviceType.Wifi; })
+            || devs[0] || null;
     }
 
     readonly property bool isConnected: !!(activeDevice && (activeDevice.connected || activeDevice.state === ConnectionState.Connected))
