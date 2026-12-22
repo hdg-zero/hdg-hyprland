@@ -7,9 +7,9 @@ local programs = {
 
 -- Les démons persistants sont lancés en services systemd utilisateur (`uwsm app -t service --`)
 -- plutôt qu'en scopes transitoires pour le suivi et le cycle de vie sous UWSM.
+-- hypridle et hyprpolkitagent ont leur propre unité, activée à l'installation
+-- (install/steps/03-services.sh) ; le fond d'écran est lancé par le shell (scripts/wallpaper.sh).
 local autostart_commands = {
-    { check = "command -v hyprpaper >/dev/null 2>&1", name = "hyprpaper", command = "uwsm app -t service -- hyprpaper" },
-    { check = "command -v hypridle >/dev/null 2>&1", name = "hypridle", command = "uwsm app -t service -- hypridle" },
     { check = "command -v quickshell >/dev/null 2>&1", name = "quickshell", command = "uwsm app -t service -- quickshell --no-duplicate" },
     { check = "command -v hyprsunset >/dev/null 2>&1", name = "hyprsunset", command = "uwsm app -t service -- hyprsunset", optional = true },
     { check = "command -v udiskie >/dev/null 2>&1", name = "udiskie", command = "uwsm app -t service -- udiskie", optional = true },

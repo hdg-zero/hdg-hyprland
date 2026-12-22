@@ -8,13 +8,13 @@ REQUIRED_DEPS=(
   hypridle
   hyprland
   hyprlock
-  hyprpaper
   hyprshot
   kitty
   notify-send
   pidof
   playerctl
   quickshell
+  swaybg
   systemd-inhibit
   uwsm
   wl-copy
@@ -60,13 +60,16 @@ for dep in "${REQUIRED_DEPS[@]}"; do
   fi
 done
 
-# Agent polkit : hors du PATH (/usr/lib/hyprpolkitagent), on vérifie son service utilisateur.
-if systemctl --user is-enabled --quiet hyprpolkitagent.service 2>/dev/null; then
-  printf '  [OK]       %s\n' "hyprpolkitagent (service utilisateur)"
-else
-  printf '  [MANQUANT] %s\n' "hyprpolkitagent (systemctl --user enable --now hyprpolkitagent.service)"
-  missing_required=$((missing_required + 1))
-fi
+# Services utilisateur : hyprpolkitagent est hors du PATH, et sans hypridle.service la session ne
+# se verrouille plus après une période d'inactivité.
+for unit in hyprpolkitagent.service hypridle.service; do
+  if systemctl --user is-enabled --quiet "$unit" 2>/dev/null; then
+    printf '  [OK]       %s\n' "$unit"
+  else
+    printf '  [MANQUANT] %s\n' "$unit (systemctl --user enable --now $unit)"
+    missing_required=$((missing_required + 1))
+  fi
+done
 
 # Polices du shell (design Verre noir) : Inter pour l'interface (paquet Arch officiel : inter-font),
 # la Nerd Font pour les icônes.

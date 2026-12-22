@@ -3,10 +3,10 @@
 hyprland
 hypridle
 hyprlock
-hyprpaper
 hyprpolkitagent
 hyprshot
 quickshell
+swaybg
 uwsm
 
 # Portails Wayland & Qt

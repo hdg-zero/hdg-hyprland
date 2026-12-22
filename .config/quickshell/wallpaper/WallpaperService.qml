@@ -7,8 +7,7 @@ import Quickshell.Hyprland
 
 // Fond d'écran et apparence du shell.
 //  - Liste des fonds de ~/.config/hypr/picture, chacun avec son accent (fixé à la main).
-//  - Changement à chaud via l'IPC de hyprpaper :
-//      hyprctl hyprpaper wallpaper '[mon], [path], [fit_mode]'   (wiki Hypr, hyprpaper)
+//  - Affichage par swaybg, lancé par ~/.config/hypr/scripts/wallpaper.sh.
 //  - Choix mémorisés entre deux sessions dans $XDG_STATE_HOME/quickshell/by-shell/<id>/appearance.json
 //    (FileView + JsonAdapter, doc Quickshell.Io v0.3).
 // Ce singleton n'importe pas Theme : c'est Theme qui lit ses propriétés.
@@ -30,10 +29,9 @@ Singleton {
         { name: "Noir pur", path: noirPath, accent: "#8297a6" }
     ]
 
-    // Fond appliqué par hyprpaper.conf au démarrage (avant que le shell ne réapplique le choix).
     readonly property string defaultPath: pictureDir + "/vn-ardoise.jpg"
 
-    readonly property string currentPath: (root.settings.wallpaper !== "" && indexOf(root.settings.wallpaper) >= 0) ? root.settings.wallpaper : defaultPath
+    readonly property string currentPath: indexOf(root.settings.wallpaper) >= 0 ? root.settings.wallpaper : defaultPath
     readonly property int currentIndex: indexOf(currentPath)
     readonly property string currentAccent: currentIndex >= 0 ? wallpapers[currentIndex].accent : ""
     readonly property bool matchAccent: root.settings.matchAccent
@@ -49,7 +47,7 @@ Singleton {
     function setWallpaper(path) {
         if (!path) return;
         root.settings.wallpaper = path;
-        apply(path, 0);
+        apply();
     }
 
     function setMatchAccent(value) { root.settings.matchAccent = value; }
@@ -76,47 +74,25 @@ Singleton {
         }
     }
 
-    // Un appel par écran, plus le fond de secours (écrans branchés plus tard).
-    function apply(path, attempt) {
+    // Affiche currentPath ; un choix fait pendant un changement en cours est appliqué ensuite.
+    function apply(): void {
         if (applyProcess.running) {
-            pendingPath = path;
+            applyPending = true;
             return;
         }
-        var args = [", " + path + ", cover"];
-        var screens = Quickshell.screens;
-        for (let i = 0; i < screens.length; i++) {
-            if (screens[i] && screens[i].name) args.push(screens[i].name + ", " + path + ", cover");
-        }
-        applyAttempt = attempt || 0;
-        applyProcess.command = ["sh", "-c",
-            // hyprctl renvoie 0 même quand hyprpaper ne répond pas : on lit aussi sa sortie.
-            "status=0; for a in \"$@\"; do out=$(hyprctl hyprpaper wallpaper \"$a\" 2>&1) || status=1; "
-            + "case \"$out\" in *rror*|*ouldn*|*not*) status=1;; esac; done; exit $status",
-            "sh"].concat(args);
+        applyProcess.command = [Quickshell.env("HOME") + "/.config/hypr/scripts/wallpaper.sh", root.currentPath];
         applyProcess.running = true;
     }
 
-    property string pendingPath: ""
-    property int applyAttempt: 0
+    property bool applyPending: false
 
     Process {
         id: applyProcess
-        onExited: function(exitCode) {
-            if (root.pendingPath !== "") {
-                const next = root.pendingPath;
-                root.pendingPath = "";
-                root.apply(next, 0);
-            } else if (exitCode !== 0 && root.applyAttempt < 5) {
-                // hyprpaper peut démarrer après le shell : nouvel essai, 2 s plus tard.
-                retryTimer.restart();
-            }
+        onExited: {
+            if (!root.applyPending) return;
+            root.applyPending = false;
+            root.apply();
         }
-    }
-
-    Timer {
-        id: retryTimer
-        interval: 2000
-        onTriggered: root.apply(root.currentPath, root.applyAttempt + 1)
     }
 
     FileView {
@@ -129,7 +105,9 @@ Singleton {
         onLoaded: root.restore()
         onLoadFailed: function(error) {
             // Premier lancement : le fichier n'existe pas encore, on écrit les valeurs par défaut.
-            if (error === FileViewError.FileNotFound) writeAdapter();
+            if (error !== FileViewError.FileNotFound) return;
+            writeAdapter();
+            root.restore();
         }
         adapter: root.settings
     }
@@ -144,12 +122,9 @@ Singleton {
     function restore() {
         if (restored) return;
         restored = true;
-        if (root.settings.wallpaper !== "" && indexOf(root.settings.wallpaper) < 0) {
-            root.settings.wallpaper = defaultPath;
-            apply(defaultPath, 0);
-        } else if (root.settings.wallpaper !== "" && root.settings.wallpaper !== defaultPath) {
-            apply(root.settings.wallpaper, 0);
-        }
+        // Fond retiré de la liste depuis : retour au fond par défaut.
+        if (indexOf(root.settings.wallpaper) < 0) root.settings.wallpaper = "";
+        apply();
         if (root.settings.matte) syncBlur();
     }
 }

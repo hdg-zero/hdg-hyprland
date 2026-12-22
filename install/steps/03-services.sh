@@ -123,6 +123,7 @@ if [ "$DRY_RUN" -eq 1 ] || unit_exists system "mullvad-daemon.service"; then
 fi
 
 USER_SERVICES=(
+  "hypridle.service"
   "hyprpolkitagent.service"
   "pipewire.socket"
   "pipewire-pulse.socket"

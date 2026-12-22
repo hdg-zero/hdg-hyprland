@@ -42,11 +42,19 @@ Singleton {
     }
 
     function showVolume(): void {
+        if (!root.enabled) return;
         const percent = AudioService.volumePercent;
         const isMuted = AudioService.muted;
         root.show(AudioService.volumeGlyph(percent, isMuted || percent === 0),
             isMuted ? "Volume coupé" : "Volume",
             percent, percent > 100 ? AudioService.maxPercent : 100, isMuted, percent > 100, true);
+    }
+
+    function showMicrophone(): void {
+        if (!root.enabled) return;
+        const isMuted = AudioService.micMuted;
+        root.show(isMuted ? "󰍭" : "󰍬", isMuted ? "Micro coupé" : "Micro actif",
+            isMuted ? 0 : 100, 100, isMuted, false, false);
     }
 
     function show(glyphChar, titleText, val, maxVal, isMuted, isOverdrive, showBar) {
@@ -99,22 +107,20 @@ Singleton {
         function onVolumePercentChanged() {
             if (AudioService.volumePercent === root.lastVolume) return;
             root.lastVolume = AudioService.volumePercent;
-            if (root.enabled) root.showVolume();
+            // Différé : lors d'un changement de sortie, sa valeur arrive avant onSinkChanged.
+            Qt.callLater(root.showVolume);
         }
 
         function onMutedChanged() {
             if (AudioService.muted === root.lastMuted) return;
             root.lastMuted = AudioService.muted;
-            if (root.enabled) root.showVolume();
+            Qt.callLater(root.showVolume);
         }
 
         function onMicMutedChanged() {
-            const isMuted = AudioService.micMuted;
-            if (isMuted === root.lastMicMuted) return;
-            root.lastMicMuted = isMuted;
-            if (!root.enabled) return;
-            root.show(isMuted ? "󰍭" : "󰍬", isMuted ? "Micro coupé" : "Micro actif",
-                isMuted ? 0 : 100, 100, isMuted, false, false);
+            if (AudioService.micMuted === root.lastMicMuted) return;
+            root.lastMicMuted = AudioService.micMuted;
+            Qt.callLater(root.showMicrophone);
         }
     }
 
