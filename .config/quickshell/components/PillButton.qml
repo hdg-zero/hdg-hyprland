@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../theme"
+import "WheelSteps.js" as WheelSteps
 
 Rectangle {
     id: root
@@ -42,10 +43,13 @@ Rectangle {
         return layout.implicitWidth + (customPaddingH * 2);
     }
 
+    readonly property var wheelState: ({ sum: 0, time: 0 })
+
     signal clicked()
     signal rightClicked()
     signal middleClicked()
-    signal scrolled(var wheel)
+    /** Molette : nombre de crans signé, positif vers le haut. */
+    signal scrolled(int steps)
     signal entered()
     signal exited()
 
@@ -128,8 +132,8 @@ Rectangle {
         }
 
         onWheel: function(wheel) {
-            var dy = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : (wheel.pixelDelta.y !== 0 ? wheel.pixelDelta.y : 0);
-            root.scrolled({ angleDelta: { y: dy, x: wheel.angleDelta.x }, pixelDelta: wheel.pixelDelta, delta: dy });
+            const steps = WheelSteps.consume(root.wheelState, wheel.angleDelta.y, Date.now());
+            if (steps !== 0) root.scrolled(steps);
         }
     }
 }

@@ -89,20 +89,11 @@ Item {
             }
         }
 
-        onScrolled: function(wheel) {
-            var dy = (wheel && wheel.angleDelta && wheel.angleDelta.y !== undefined)
-                ? wheel.angleDelta.y
-                : ((wheel && wheel.delta !== undefined) ? wheel.delta : 0);
-
-            if (dy > 0) {
-                if (root.activePlayer && root.activePlayer.canGoNext) {
-                    root.activePlayer.next();
-                }
-            } else if (dy < 0) {
-                if (root.activePlayer && root.activePlayer.canGoPrevious) {
-                    root.activePlayer.previous();
-                }
-            }
+        onScrolled: function(steps) {
+            // Une piste au plus par événement, même sur un geste ample.
+            if (!root.activePlayer) return;
+            if (steps > 0 && root.activePlayer.canGoNext) root.activePlayer.next();
+            else if (steps < 0 && root.activePlayer.canGoPrevious) root.activePlayer.previous();
         }
     }
 }

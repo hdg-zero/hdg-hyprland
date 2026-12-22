@@ -28,15 +28,5 @@ BarPillButton {
         }
     }
 
-    onScrolled: function(wheel) {
-        var dy = (wheel && wheel.angleDelta && wheel.angleDelta.y !== undefined)
-            ? wheel.angleDelta.y
-            : ((wheel && wheel.delta !== undefined) ? wheel.delta : 0);
-
-        if (dy > 0) {
-            BacklightService.adjust(3);
-        } else if (dy < 0) {
-            BacklightService.adjust(-3);
-        }
-    }
+    onScrolled: function(steps) { BacklightService.adjust(3 * steps); }
 }

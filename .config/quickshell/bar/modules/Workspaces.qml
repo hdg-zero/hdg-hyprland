@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Hyprland
 import "../../theme"
 import "../../components"
+import "../../components/WheelSteps.js" as WheelSteps
 
 Rectangle {
     id: root
@@ -18,28 +19,20 @@ Rectangle {
     border.width: Theme.matte ? 1 : 0
 
     // Changement d'espace de travail via dispatch Hyprland direct par socket IPC (zéro fork).
-    function changeWorkspace(target) {
-        var str = target.toString();
-        // Hyprland 0.56+ (config Lua) : dispatch unique au format Lua via socket IPC.
-        Hyprland.dispatch("hl.dsp.focus({ workspace = " + (typeof target === "number" ? str : JSON.stringify(str)) + " })");
+    function changeWorkspace(id: int): void {
+        Hyprland.dispatch("hl.dsp.focus({ workspace = " + id + " })");
     }
 
+    readonly property var wheelState: ({ sum: 0, time: 0 })
+
     function handleWheel(wheel) {
-        var dy = (wheel && wheel.angleDelta && wheel.angleDelta.y !== 0)
-            ? wheel.angleDelta.y
-            : ((wheel && wheel.pixelDelta && wheel.pixelDelta.y !== 0) ? wheel.pixelDelta.y : 0);
-
-        if (dy === 0) return;
-
-        // Calcul dynamique de l'espace cible à partir du workspace actuellement actif
-        var currentId = (Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.id) ? Hyprland.focusedWorkspace.id : 1;
-        var targetId = dy > 0 ? Math.max(1, currentId - 1) : (currentId + 1);
-
-        changeWorkspace(targetId);
-
-        if (wheel && wheel.accepted !== undefined) {
-            wheel.accepted = true;
-        }
+        wheel.accepted = true;
+        const steps = WheelSteps.consume(root.wheelState, wheel.angleDelta.y, Date.now());
+        if (steps === 0) return;
+        const current = Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1;
+        // Un bureau par événement, même sur un geste ample.
+        const target = Math.max(1, current - Math.sign(steps));
+        if (target !== current) changeWorkspace(target);
     }
 
     // Gestion globale de la molette et du clic sur TOUTE la zone du module Workspaces
