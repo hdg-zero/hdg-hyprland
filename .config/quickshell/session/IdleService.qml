@@ -7,9 +7,11 @@ import Quickshell.Wayland
 Singleton {
     id: root
 
+    readonly property bool idle: monitor.isIdle
+
     // Vrai pendant l'inactivité, puis 1,5 s après la reprise : le temps que hypridle
     // rétablisse la luminosité.
-    readonly property bool quiet: monitor.isIdle || resumeTimer.running
+    readonly property bool quiet: idle || resumeTimer.running
 
     // Seuil placé juste avant l'atténuation par hypridle (150 s, voir hypridle.conf).
     IdleMonitor {

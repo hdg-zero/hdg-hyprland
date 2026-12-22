@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../session"
 
 // Singleton partagé de luminosité : lit directement /sys/class/backlight/*/brightness
 // via FileView asynchrone (zéro fork périodique par écran).
@@ -62,7 +63,7 @@ Singleton {
     // Repli léger partagé pour les pilotes noyau dont sysfs n'émet pas d'événement inotify.
     Timer {
         interval: 15000
-        running: root.deviceDir !== ""
+        running: root.deviceDir !== "" && !IdleService.idle
         repeat: true
         onTriggered: brightnessFile.reload()
     }

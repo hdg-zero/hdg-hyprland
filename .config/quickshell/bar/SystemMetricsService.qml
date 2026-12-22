@@ -4,12 +4,27 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Networking
 import "../theme"
+import "../session"
 import "SystemMetrics.js" as Metrics
 
 // Singleton partagé de métriques système et réseau : évite de dupliquer les lectures /proc/*
 // et l'introspection réseau lorsque plusieurs écrans affichent une barre d'état.
 Singleton {
     id: root
+
+    // Une seule minuterie pour les trois lectures, un seul réveil. Elle s'arrête quand la session est
+    // inactive et relit tout à la reprise.
+    Timer {
+        interval: root.detailSubscribers > 0 ? 1500 : 3000
+        running: !IdleService.idle
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: {
+            procStat.reload();
+            procMeminfo.reload();
+            netDevFile.reload();
+        }
+    }
 
     // --- CPU -----------------------------------------------------------------------------
     property int cpuUsage: 0
@@ -32,14 +47,6 @@ Singleton {
         root.lastCpuIdle = parsed.idle;
     }
 
-    Timer {
-        interval: 2000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: procStat.reload()
-    }
-
     // --- RAM -----------------------------------------------------------------------------
     property int memPercent: 0
     property string memUsedGb: "0"
@@ -59,14 +66,6 @@ Singleton {
         root.memPercent = parsed.percent;
         root.memUsedGb = parsed.usedGb;
         root.memTotalGb = parsed.totalGb;
-    }
-
-    Timer {
-        interval: 3000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: procMeminfo.reload()
     }
 
     // --- Réseau --------------------------------------------------------------------------
@@ -169,13 +168,5 @@ Singleton {
             root.lastIfaceTx = stats.ifaceTx;
             root.lastIfaceTime = now;
         }
-    }
-
-    Timer {
-        interval: root.detailSubscribers > 0 ? 1500 : 3000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: netDevFile.reload()
     }
 }
