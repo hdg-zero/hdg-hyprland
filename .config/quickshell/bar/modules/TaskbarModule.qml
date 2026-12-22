@@ -31,7 +31,7 @@ Item {
         }
     }
     onWidthChanged: Qt.callLater(revealFocused)
-    visible: Hyprland.toplevels && Hyprland.toplevels.values && Hyprland.toplevels.values.length > 0
+    visible: Hyprland.toplevels.values.length > 0
 
     Flickable {
         id: taskScroll
@@ -47,7 +47,8 @@ Item {
             height: taskScroll.height
             spacing: Theme.taskSpacing
             Repeater {
-                model: Hyprland.toplevels ? Hyprland.toplevels.values : []
+                // Modèle natif : une fenêtre ouverte ou fermée ne recrée pas les autres icônes.
+                model: Hyprland.toplevels
 
                 delegate: Rectangle {
                     id: taskItem
@@ -79,7 +80,12 @@ Item {
                         return "";
                     }
 
-                    readonly property var desktopEntry: appClass ? DesktopEntries.heuristicLookup(appClass) : null
+                    readonly property var desktopEntry: {
+                        // Dépendance explicite : la recherche est refaite quand la liste des
+                        // applications est chargée ou change.
+                        const loaded = DesktopEntries.applications.values.length > 0;
+                        return loaded && appClass ? DesktopEntries.heuristicLookup(appClass) : null;
+                    }
 
                     readonly property string iconSource: IconResolver.resolveWindowIcon(
                         appClass,
@@ -112,12 +118,13 @@ Item {
                         }
                     }
 
-                    // Popup paresseuse par tâche : instanciée à l'entrée du curseur sur l'icône,
-                    // détruite dès l'animation de fermeture terminée (une seule à la fois en pratique).
+                    // Popup paresseuse par tâche : instanciée au premier survol prolongé de l'icône,
+                    // puis conservée jusqu'à la fermeture de la fenêtre.
                     LazyPopup {
                         id: appLazy
                         targetWindow: root.parentWindow
                         anchor: taskItem
+                        keepAlive: true
                         popupComponent: Component {
                             AppPopup {
                                 toplevel: taskItem.toplevel

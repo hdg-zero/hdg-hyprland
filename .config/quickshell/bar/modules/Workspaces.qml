@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Hyprland
 import "../../theme"
 import "../../components"
@@ -76,7 +77,7 @@ Rectangle {
         spacing: 2
 
         Repeater {
-            model: root.workspaceIds
+            model: ScriptModel { values: root.workspaceIds }
 
             delegate: Item {
                 id: wsButton

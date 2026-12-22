@@ -53,20 +53,11 @@ Singleton {
         return sum.length > 0 || body.length > 0;
     }
 
-    readonly property var server: notifServer
-    readonly property var trackedNotifications: notifServer.trackedNotifications
-    readonly property int unreadCount: {
-        if (!notifServer.trackedNotifications) return 0;
-        var list = notifServer.trackedNotifications.values || notifServer.trackedNotifications;
-        if (!list) return 0;
-        var count = 0;
-        for (let i = 0; i < list.length; i++) {
-            if (root.isValidNotification(list[i])) {
-                count++;
-            }
-        }
-        return count;
-    }
+    // Le contenu est validé une fois, à la réception : tout ce qui est suivi est affichable.
+    readonly property var history: notifServer.trackedNotifications.values
+    readonly property int unreadCount: history.length
+    // Au-delà, les plus anciennes sont retirées de l'historique.
+    readonly property int maxHistory: 100
 
     Notifs.NotificationServer {
         id: notifServer
@@ -94,11 +85,14 @@ Singleton {
 
             notif.tracked = true;
 
-            // L'horodatage reste disponible dans l'historique, y compris en DND.
+            // L'horodatage reste disponible dans l'historique, y compris en DND. L'heure d'arrivée
+            // d'une notification reprise après un rechargement du shell est inconnue.
             var receivedId = notif.id;
-            var times = Object.assign({}, root.receivedAt);
-            times[receivedId] = Date.now();
-            root.receivedAt = times;
+            if (!notif.lastGeneration) {
+                const times = Object.assign({}, root.receivedAt);
+                times[receivedId] = Date.now();
+                root.receivedAt = times;
+            }
 
             notif.closed.connect(function() {
                 var remainingTimes = Object.assign({}, root.receivedAt);
@@ -106,6 +100,8 @@ Singleton {
                 root.receivedAt = remainingTimes;
                 root.dismissToast(receivedId);
             });
+
+            Qt.callLater(root.trimHistory);
 
             // Reprise après un rechargement du shell : historique seul, sans toast.
             if (notif.lastGeneration) return;
@@ -126,7 +122,24 @@ Singleton {
         }
     }
 
+    // Différé : la notification reçue n'entre dans l'historique qu'après onNotification.
+    function trimHistory() {
+        root.history.slice(0, Math.max(0, root.history.length - root.maxHistory))
+            .forEach(function(oldest) { oldest.expire(); });
+    }
+
     Component { id: lifetimeFactory; ToastLifetime {} }
+
+    // Une seule minuterie pour toutes les jauges : la fenêtre des toasts est redessinée cinq fois
+    // par seconde au plus, quel que soit leur nombre.
+    Timer {
+        interval: 200
+        repeat: true
+        running: root.activeToasts.some(function(toast) { return toast.lifetime.counting; })
+        onTriggered: root.activeToasts.forEach(function(toast) {
+            if (toast.lifetime.counting) toast.lifetime.updateRemaining();
+        })
+    }
 
     function releaseToast(toast) {
         if (!toast.lifetime) return;
@@ -160,14 +173,7 @@ Singleton {
     }
 
     function clearAll() {
-        if (notifServer.trackedNotifications && notifServer.trackedNotifications.values) {
-            const items = notifServer.trackedNotifications.values.slice();
-            for (let i = 0; i < items.length; i++) {
-                if (items[i] && typeof items[i].dismiss === "function") {
-                    items[i].dismiss();
-                }
-            }
-        }
+        root.history.slice().forEach(function(notif) { notif.dismiss(); });
         root.activeToasts.forEach(root.releaseToast);
         root.activeToasts = [];
     }

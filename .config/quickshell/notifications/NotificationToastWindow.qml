@@ -41,7 +41,11 @@ PanelWindow {
             width: parent.width
             spacing: 8
             Repeater {
-                model: NotificationService.activeToasts
+                // Les cartes déjà affichées sont conservées quand un toast arrive ou part.
+                model: ScriptModel {
+                    values: NotificationService.activeToasts
+                    objectProp: "id"
+                }
                 delegate: ToastCard {
                     required property var modelData
                     toast: modelData

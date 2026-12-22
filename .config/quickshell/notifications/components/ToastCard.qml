@@ -17,10 +17,7 @@ Rectangle {
     readonly property bool critical: notif && notif.urgency === Notifs.NotificationUrgency.Critical
     property double now: Date.now()
     property bool entered: false
-    readonly property var actions: {
-        if (!notif || !notif.actions) return [];
-        return notif.actions.values && typeof notif.actions.values !== "function" ? notif.actions.values : notif.actions;
-    }
+    readonly property var actions: notif && notif.actions ? notif.actions : []
     implicitHeight: content.implicitHeight + 28
     // Toast en verre ; un toast critique prend la teinte danger-glass.
     radius: Theme.radiusToast

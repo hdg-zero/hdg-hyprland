@@ -12,19 +12,14 @@ QtObject {
     property double deadlineMs: 0
     signal expired()
 
-    // Dix mises à jour par seconde suffisent pour la jauge d'un pixel ;
-    // aucune propriété JavaScript n'est animée à la fréquence de l'écran.
-    property Timer countdown: Timer {
-        interval: 100
-        repeat: true
-        running: root.initialized && root.durationMs > 0 && !root.paused && !root.stopped && !root.finishing
-        onTriggered: root.updateRemaining()
-    }
+    readonly property bool counting: initialized && durationMs > 0 && !paused && !stopped && !finishing
+
     // Laisser finir le fondu avant que le service ne retire la carte.
     property Timer exitDelay: Timer {
         interval: 150
         onTriggered: { if (!root.stopped) root.expired(); }
     }
+    // Appelé par la minuterie commune du service.
     function updateRemaining() {
         remainingMs = Math.max(0, Math.min(durationMs, deadlineMs - Date.now()));
         if (remainingMs <= 0 && !finishing && !stopped) {

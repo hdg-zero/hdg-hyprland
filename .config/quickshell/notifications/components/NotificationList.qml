@@ -16,11 +16,7 @@ ColumnLayout {
     property var expandedGroups: ({})
     property double now: Date.now()
     readonly property var groups: {
-        var notifications = NotificationService.trackedNotifications;
-        var values = notifications ? notifications.values : [];
-        return Groups.groupNotifications((values || []).filter(function(n) {
-            return NotificationService.isValidNotification(n);
-        }), NotificationService.receivedAt);
+        return Groups.groupNotifications(NotificationService.history, NotificationService.receivedAt);
     }
     spacing: Theme.spacingSm
 
@@ -38,11 +34,7 @@ ColumnLayout {
     }
 
     function getNotificationActions(item) {
-        if (!item || !item.actions) return [];
-        if (Array.isArray(item.actions)) return item.actions;
-        if (typeof item.actions.values !== "function" && item.actions.values) return item.actions.values;
-        if (typeof item.actions.length === "number") return item.actions;
-        return [];
+        return item && item.actions ? item.actions : [];
     }
 
     Timer {
@@ -101,7 +93,11 @@ ColumnLayout {
             reuseItems: true
             anchors.fill: parent
             visible: root.groups.length > 0
-            model: root.groups
+            // Même groupe, même carte : l'historique garde sa position et ses cartes à chaque arrivée.
+            model: ScriptModel {
+                values: root.groups
+                objectProp: "key"
+            }
             spacing: Theme.spacingSm
             boundsBehavior: Flickable.StopAtBounds
             clip: true
@@ -203,8 +199,10 @@ ColumnLayout {
                     }
 
                     Repeater {
-                        model: groupCard.expanded ? groupCard.modelData.notifications
-                            : groupCard.modelData.notifications.slice(0, 1)
+                        model: ScriptModel {
+                            values: groupCard.expanded ? groupCard.modelData.notifications
+                                : groupCard.modelData.notifications.slice(0, 1)
+                        }
 
                         delegate: ColumnLayout {
                             id: notificationItem
