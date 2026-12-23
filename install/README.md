@@ -67,7 +67,7 @@ Toutes les questions sont posées au démarrage (outils bureau optionnels, appli
 
 | Fichier | Dépôt | Inclus par défaut | Contenu |
 | :--- | :--- | :--- | :--- |
-| `packages/official-core.txt` | `core` / `extra` | Toujours | Hyprland, UWSM, Quickshell, hypridle/lock/paper/polkitagent/shot, portails Wayland, PipeWire/WirePlumber, UPower, NetworkManager, BlueZ, Kitty, `wl-clipboard`, `cliphist`, `brightnessctl`, `playerctl`, polices `Inter` / `JetBrainsMono Nerd Font` / `noto-fonts-emoji`, icônes `adwaita-icon-theme`, `bat`, `eza`, `fd`, `ripgrep`. |
+| `packages/official-core.txt` | `core` / `extra` | Toujours | Hyprland, UWSM, Quickshell, hypridle/lock/polkitagent/shot, `swaybg`, portails Wayland, PipeWire/WirePlumber, UPower, NetworkManager, BlueZ, Kitty, `wl-clipboard`, `cliphist`, `brightnessctl`, `playerctl`, polices `Inter` / `JetBrainsMono Nerd Font` / `noto-fonts-emoji`, icônes `adwaita-icon-theme`, `bat`, `eza`, `fd`, `ripgrep`. |
 | `packages/optional-desktop.txt` | `extra` | Oui en mode `--yes` / question au démarrage | `starship`, `btop`, `pavucontrol`, `nautilus`, `nm-connection-editor`, `blueman`, `hyprsunset`, `udiskie`, `jq`, `earlyoom`. |
 | `packages/optional-apps.txt` | `extra` | Non (question au démarrage) | `bitwarden`, `mullvad-vpn`, `imagemagick`, `ghostscript`. |
 | `packages/aur.txt` | AUR (`yay`) | Si non vide et sans `--skip-aur` | Vide par défaut (`quickshell` et `mullvad-vpn` étant désormais dans `extra`). Ajoutez un paquet par ligne pour étendre l'installation. |
@@ -95,8 +95,8 @@ L'étape `04-display-manager.sh` désactive proprement les éventuels display ma
 L'étape `03-services.sh` reste strictement idempotente et ignore les unités déjà `enabled`, `enabled-runtime`, `static` ou absentes :
 
 - **Système :** `NetworkManager.service` (activé sans `--now` pour éviter de couper une session réseau active), `bluetooth.service`, `upower.service` (ignoré si `static` car activé par D-Bus), et conditionnellement `earlyoom.service` et `mullvad-daemon.service`.
-- **Utilisateur** (si le bus `systemctl --user` est joignable) : `hyprpolkitagent.service`, `pipewire.socket`, `pipewire-pulse.socket`, `wireplumber.service`.
-- **Environnement :** `fc-cache -f`, `xdg-user-dirs-update`, création de `${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots` et `$HOME/.local/bin`, ainsi que `color-scheme = 'prefer-dark'` côté GTK si D-Bus est actif.
+- **Utilisateur** (si le bus `systemctl --user` est joignable) : `hyprpolkitagent.service`, `hypridle.service`, `pipewire.socket`, `pipewire-pulse.socket`, `wireplumber.service`.
+- **Environnement :** `fc-cache -f`, `xdg-user-dirs-update`, création du sous-dossier `Screenshots` dans le dossier Images XDG (`xdg-user-dir PICTURES`) et `$HOME/.local/bin`, ainsi que `color-scheme = 'prefer-dark'` côté GTK si D-Bus est actif.
 
 ---
 

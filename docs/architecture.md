@@ -8,7 +8,7 @@ Ce document regroupe la partie technique qui figurait auparavant dans le [README
 
 | Domaine | Couvert (In-Scope) | Hors Périmètre (Out-of-Scope) |
 |---|---|---|
-| **Compositeur** | Hyprland 0.56+ avec machine de configuration Lua typée | Hyprland legacy (syntaxe `.conf` dépréciée) |
+| **Compositeur** | Hyprland 0.57+ avec machine de configuration Lua typée | Hyprland legacy (syntaxe `.conf` dépréciée) |
 | **Gestionnaire de Session** | UWSM (systemd user slice, variables XDG, launch tracking) | Scripts de session X11, Display Managers lourds |
 | **Interface & Shell** | Quickshell (Top Bar, Popups, Notifications, Session, Launcher) | Démons tiers hétérogènes (Waybar, SwayNC, Wlogout, etc.) |
 | **Audio & Multimédia** | PipeWire / WirePlumber (`pw-dump`, `PwObjectTracker`), MPRIS | PulseAudio legacy / ALSA direct |
@@ -22,12 +22,12 @@ Ce document regroupe la partie technique qui figurait auparavant dans le [README
 
 L'architecture repose sur une séparation stricte des responsabilités en couches découplées :
 1. **Couche Déclarative Système (Hyprland Lua) :** Déclaration centralisée des raccourcis (`binds.lua`), de l'autostart sécurisé (`programs.lua`) et des profils d'affichage (`monitors.lua`).
-2. **Couche Services & Singletons QML (Quickshell) :** Gestionnaires d'état réactifs (`Theme.qml`, `LauncherService.qml`, `NotificationService.qml`, `SessionService.qml`, `CaffeineService.qml`, `OsdService.qml`, `BacklightService.qml`, `SystemMetricsService.qml`, `WallpaperService.qml`) communicant via D-Bus et IPC Quickshell.
+2. **Couche Services & Singletons QML (Quickshell) :** Gestionnaires d'état réactifs (`Theme.qml`, `LauncherService.qml`, `NotificationService.qml`, `SessionService.qml`, `CaffeineService.qml`, `OsdService.qml`, `BacklightService.qml`, `SystemMetricsService.qml`, `WallpaperService.qml`, et les services partagés de `services/` : `AudioService.qml`, `BatteryService.qml`, `ClipboardService.qml`) communicant via D-Bus et IPC Quickshell.
 3. **Couche UI / Vues Déclaratives (Wayland Layer-Shell Surfaces) :** Fenêtres `PanelWindow` WlrLayershell réparties dynamiquement sur chaque écran connecté (`Variants { model: Quickshell.screens }`).
 
 ```mermaid
 graph TD
-    subgraph HYPR["Hyprland 0.56+ & UWSM"]
+    subgraph HYPR["Hyprland 0.57+ & UWSM"]
         HL["hyprland.lua"] --> BINDS["binds.lua"]
         HL --> PROG["programs.lua"]
         HL --> MON["monitors.lua (profiles/local.lua > default.lua)"]
@@ -53,7 +53,7 @@ graph TD
         CS["CaffeineService (Inhibition de veille)"]
     end
 
-    BINDS -->|IPC / Raccourcis| QS_SERVICES
+    BINDS -->|Raccourcis globaux Hyprland| QS_SERVICES
     LW <--> LS
     NC <--> NS
     NT <--> NS
@@ -90,12 +90,15 @@ graph TD
 │   └── *-proposal.html                  # Maquettes interactives (barre, popups, panneau)
 ├── tests/
 │   ├── formatters.test.cjs             # Tests de formatage (uptime, durée batterie, média, calendrier)
+│   ├── idle-dim.test.cjs              # Tests de l'atténuation d'inactivité
 │   ├── icon-resolver.test.cjs          # Tests de résolution d'icônes (lanceur et tâches)
 │   ├── launcher-logic.test.cjs         # Tests du lanceur (MRU, commandes, calculatrice, fenêtres, cliphist)
 │   ├── notification-groups.test.cjs    # Tests du regroupement et assainissement texte des notifications
 │   ├── qml-sanity.test.cjs             # Contrôles statiques QML (délimiteurs, qmldir, zéro reliquat)
 │   ├── setup-installer.test.cjs        # Tests de l'installateur setup.sh, catalogues et profils écrans
-│   └── system-metrics.test.cjs         # Tests du parsing /proc/stat, /proc/meminfo, /proc/net/dev
+│   ├── system-metrics.test.cjs         # Tests du parsing /proc/stat, /proc/meminfo, /proc/net/dev
+│   ├── wallpaper.test.cjs              # Tests du lancement et du remplacement de swaybg
+│   └── wheel-steps.test.cjs            # Tests des crans de molette et du défilement touchpad
 └── .config/
     ├── hypr/
     │   ├── README.md                    # Documentation de la configuration Hyprland
@@ -105,14 +108,15 @@ graph TD
     │   ├── programs.lua                 # Applications par défaut et autostart UWSM
     │   ├── hypridle.conf                # Démon d'inactivité avec inhibit_sleep = 3
     │   ├── hyprlock.conf                # Écran de verrouillage
-    │   ├── hyprpaper.conf               # Fond d'écran (bloc wallpaper{})
     │   ├── picture/                     # Fonds d'écran
     │   ├── profiles/
     │   │   ├── default.lua              # Profil matériel générique (multi-PC)
     │   │   └── local.lua.example        # Modèle de surcharge locale (local.lua ignoré par Git)
     │   └── scripts/
     │       ├── caffeine.sh              # Repli du mode caféine (anti-sommeil via systemd-inhibit)
-    │       └── check-dependencies.sh    # Validation de l'environnement (code de retour)
+    │       ├── check-dependencies.sh    # Validation de l'environnement (code de retour)
+    │       ├── idle-dim.sh              # Atténuation d'inactivité (hypridle) et rétablissement
+    │       └── wallpaper.sh             # Fond d'écran par swaybg, lancé par WallpaperService
     ├── kitty/
     │   └── kitty.conf                   # Terminal Kitty
     ├── starship.toml                    # Prompt Starship
@@ -133,7 +137,14 @@ graph TD
         │   ├── ModulePopup.qml          # Popup flottante ancrée à la barre
         │   ├── MetricPopup.qml          # Cadre horizontal commun aux popups de métriques
         │   ├── Popup*.qml               # Texte, glyphes, boutons
+        │   ├── WheelSteps.js            # Conversion du défilement en crans (molette et touchpad)
+        │   ├── GlassSlider.qml          # Curseur commun (volume, luminosité, lecture)
         │   ├── GlassRim.qml, GlassSwitch.qml, SelectionLens.qml, PillButton.qml
+        │   └── qmldir
+        ├── services/                    # Services partagés entre barre, centre de contrôle, OSD et lanceur
+        │   ├── AudioService.qml         # Sortie et micro PipeWire : volume, muet, choix de la sortie
+        │   ├── BatteryService.qml       # Batterie UPower
+        │   ├── ClipboardService.qml     # Historique cliphist
         │   └── qmldir
         ├── osd/
         │   ├── OsdService.qml           # Singleton d'état OSD réactif (volume, micro, luminosité)
@@ -142,20 +153,23 @@ graph TD
         ├── caffeine/
         │   └── CaffeineService.qml      # Inhibition de veille et IPC
         ├── launcher/
-        │   ├── LauncherService.qml      # Singleton IPC, persistance asynchrone, cache, fenêtres et cliphist
+        │   ├── LauncherService.qml      # Singleton IPC et raccourci, persistance asynchrone, cache, fenêtres
         │   ├── LauncherLogic.js         # Indexation, filtrage MRU, calculatrice sûre, fenêtres, cliphist
-        │   ├── LauncherWindow.qml       # Fenêtre du lanceur (apps, '>', '=', '@', ':')
-        │   └── components/              # LauncherCalcCard, LauncherWindowList, LauncherClipboardList
+        │   ├── LauncherWindow.qml       # Fenêtre du lanceur : clavier et choix du mode
+        │   └── components/              # Barre de recherche, grille, et une vue par mode ('>', '=', '@', ':')
         ├── notifications/
         │   ├── NotificationService.qml  # Démon D-Bus, filtrage, DND persisté, bloc-notes
         │   ├── NotificationCenter.qml   # Centre de Contrôle haut-centré
         │   ├── NotificationToastWindow.qml # Pile de toasts
-        │   ├── ToastLifetime.qml        # Temps restant commun des toasts
+        │   ├── ToastLifetime.qml        # Temps restant d'un toast
         │   ├── NotificationGroups.js    # Regroupement, tri, temps relatifs et plainText
         │   └── components/              # QuickSettings, curseurs, liste, bloc-notes, DisplayProfilePicker, WallpaperPicker
         ├── session/
         │   ├── SessionService.qml       # Actions système (verrouiller, veille, etc.) et IPC
-        │   └── BatteryAlert.qml         # Alerte batterie faible / critique
+        │   ├── BatteryAlert.qml         # Alerte batterie faible / critique
+        │   ├── IdleService.qml          # Inactivité de la session (suspend les lectures périodiques)
+        │   ├── ScreenService.qml        # Écran cible des fenêtres du shell
+        │   └── MonitorRecovery.qml      # Récupération quand plus aucun écran n'est actif
         └── bar/
             ├── BacklightService.qml     # Singleton partagé de luminosité (/sys/class/backlight/*)
             ├── SystemMetricsService.qml # Singleton partagé CPU/RAM/réseau
@@ -187,9 +201,9 @@ graph TD
 
 | Technologie / Outil | Version | Rôle | Justification du Choix |
 |:---|:---|:---|:---|
-| **Hyprland** | `>= 0.56.0` | Compositeur Wayland dynamique | Performance GPU, architecture Wayland native et configuration Lua typée. |
+| **Hyprland** | `>= 0.57.0` | Compositeur Wayland dynamique | Performance GPU, architecture Wayland native et configuration Lua typée. |
 | **UWSM** | `>= 0.20` | Gestionnaire de session Wayland | Intégration Systemd native, gestion des tranches cgroups et autostart standardisé. |
-| **Quickshell** | `>= 0.3.1` | Shell unifié (Bar, Notifs, Session, Launcher) | Moteur QtQuick/QML C++, réactivité événementielle, bindings Wayland directs et zéro surcoût. |
+| **Quickshell** | `>= 0.3.2` | Shell unifié (Bar, Notifs, Session, Launcher) | Moteur QtQuick/QML C++, réactivité événementielle, bindings Wayland directs et zéro surcoût. |
 | **PipeWire / WirePlumber**| `>= 1.0` | Serveur audio & multimédia | Suivi événementiel sans polling via `PwObjectTracker`, latence ultra-faible. |
 | **UPower** | Standard | Suivi batterie & autonomie | API D-Bus standard pour niveau, autonomie et puissance (compatible `auto-cpufreq` via lecture sysfs `scaling_governor`). |
 | **Kitty** | Standard | Émulateur de terminal GPU | Rendu OpenGL matériel, support étendu des polices Nerd Font et faible latence. |
@@ -202,13 +216,15 @@ graph TD
 
 1. **Isolation des Processus & Services UWSM :**
    - Toutes les applications et commandes terminal lancées depuis le lanceur Quickshell, les modules de barre ou les raccourcis Hyprland sont exécutées dans leur propre unité Systemd via `uwsm app -- <commande>`.
-   - Les démons persistants de la session (`hyprpaper`, `hypridle`, `quickshell --no-duplicate`, `wl-paste`, etc.) sont lancés comme services utilisateur via `uwsm app -t service --` dans `programs.lua`, et les variables de session sont déclarées dans `.config/uwsm/env` et `.config/uwsm/env-hyprland`.
+   - Les démons persistants de la session (`quickshell --no-duplicate`, `wl-paste`, etc.) sont lancés comme services utilisateur via `uwsm app -t service --` dans `programs.lua`. `hypridle` et `hyprpolkitagent` tournent sous leur propre unité systemd, qui les relance en cas d'arrêt anormal. `swaybg` est lancé par `wallpaper.sh`, hors du shell : le fond reste affiché si Quickshell redémarre. Les raccourcis du shell passent par le protocole Hyprland `global_shortcuts`, sans lancer de processus, et les variables de session sont déclarées dans `.config/uwsm/env` et `.config/uwsm/env-hyprland`.
 2. **Gestion Sécurisée de la Veille (`hypridle.conf`) :**
    - Directive `inhibit_sleep = 3` (*lock notify*) activée pour empêcher la mise en veille avant que le verrouillage par `hyprlock` ne soit effectif, éliminant tout risque de session visible lors de la reprise.
 3. **Idempotence & Sécurité des Scripts Shell :**
    - Tous les scripts utilitaires respectent strictement la directive `set -euo pipefail`.
    - Contrôle systématique via `shellcheck` et absence de toute variable non initialisée.
-4. **Zéro Chemin en Dur & Confidentialité :**
+4. **Presse-papiers :**
+   - L'historique `cliphist` peut contenir des mots de passe : il est purgé à chaque ouverture de session et à chaque verrouillage.
+5. **Zéro Chemin en Dur & Confidentialité :**
    - Utilisation exclusive des variables d'environnement `$HOME`, `$XDG_CONFIG_HOME`, `$XDG_STATE_HOME` et `os.getenv("HOME")`.
    - Exclusion absolue des fichiers secrets (`credentials`, `.env`) dans `.gitignore`.
 
@@ -217,7 +233,7 @@ graph TD
 ## 🚨 6. Résilience, Gestion des Erreurs & Observabilité
 
 - **Cascade de Résolution d'Icônes Infaillible :**
-  - Moteur de recherche d'icônes à 5 niveaux dans `LauncherWindow.qml` (chemin direct, recherche minuscules, suppression du préfixe reverse-DNS `org.gnome.*`, dictionnaire d'alias et icône de secours Nerd Font thématique contextuelle selon la catégorie).
+  - Moteur de recherche d'icônes à 5 niveaux dans `IconResolver.js` (chemin direct, recherche minuscules, suppression du préfixe reverse-DNS `org.gnome.*`, dictionnaire d'alias et icône de secours Nerd Font thématique contextuelle selon la catégorie).
 - **Filtrage Anti-Spam des Notifications :**
   - Rejet automatique des notifications fantômes sans titre ni corps générées par les mises à jour DBus de certains démons d'arrière-plan (`StatusNotifierItem:IconName`).
 - **Validation Automatisée de l'Environnement :**
@@ -238,7 +254,11 @@ graph TD
   - Bluetooth et Wi-Fi pilotés nativement via `Quickshell.Bluetooth` et `Quickshell.Networking` (zéro fork shell).
   - Luminosité centralisée dans `BacklightService.qml` (lecture sysfs asynchrone via `FileView`, zéro polling `brightnessctl` par écran).
   - Horloge cadencée à la minute (`SystemClock.Minutes`).
-  - Débit réseau et monitoring système désactivés tant que les popups associées ne sont pas ouvertes (`running: root.isOpen`).
+  - Métriques CPU, RAM et réseau lues par une seule minuterie (3 s, 1,5 s avec la popup réseau ouverte), suspendue pendant l'inactivité (`IdleService`).
+- **Modèles de listes stables :**
+  - Les listes (tâches, bureaux, notifications, toasts, presse-papiers) passent par `ScriptModel` ou un modèle natif : un changement ne recrée que les lignes concernées. L'historique des notifications est limité à 100 entrées.
+- **Fond d'écran hors du moteur graphique :**
+  - `swaybg` transmet l'image à Hyprland puis libère sa copie (8 Mo de PSS mesurés en session simulée), au lieu d'un contexte OpenGL permanent.
 - **Maintien du Thread Graphique Dédié :**
   - Utilisation exclusive du composant natif et thread-safe `IconImage` (`Quickshell.Widgets`) pour éviter tout risque de crash de texture sous Qt 6 / Wayland.
   - Exécutions externes toujours asynchrones via `Quickshell.execDetached`.

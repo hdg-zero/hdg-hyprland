@@ -1,6 +1,6 @@
 # 💎 Barre d'État Quickshell (`hdg-quickshell-bar`)
 
-Documentation technique de la barre d'état supérieure et des fenêtres flottantes interactives (**Popups**) développées sous **[Quickshell](https://quickshell.outfoxxed.me/) v0.3.1+** pour l'environnement **Hyprland 0.56+ / Wayland**.
+Documentation technique de la barre d'état supérieure et des fenêtres flottantes interactives (**Popups**) développées sous **[Quickshell](https://quickshell.outfoxxed.me/) v0.3.2+** pour l'environnement **Hyprland 0.57+ / Wayland**.
 
 ---
 
@@ -8,7 +8,7 @@ Documentation technique de la barre d'état supérieure et des fenêtres flottan
 
 La barre d'état Quickshell est déployée dynamiquement sur tous les moniteurs connectés via `Quickshell.screens`.
 
-- **Rafraîchissements :** Horloge cadencée à la minute (`SystemClock.Minutes`), volume réactif avec PipeWire (`PwObjectTracker`) et chargement à la demande des popups (`running: root.isOpen`). Les périodes des métriques de la barre sont conservées ; aucun gain CPU chiffré n’est annoncé.
+- **Rafraîchissements :** Horloge cadencée à la minute (`SystemClock.Minutes`), volume réactif avec PipeWire (`PwObjectTracker`) et chargement à la demande des popups (`running: root.isOpen`). Les métriques CPU, RAM et réseau partagent une seule minuterie (3 s, 1,5 s avec la popup réseau ouverte), suspendue pendant l'inactivité.
 - **Design Verre noir :** Tokens centralisés dans [`Theme.qml`](../.config/quickshell/theme/Theme.qml) (fond noir `#000000` AMOLED, accent `#9fb6c6` ou assorti au fond d'écran, typographie `Inter` + `JetBrainsMono Nerd Font`). La hauteur reste `max(24, round(hauteurLogique × 0.024))`, avec la même zone exclusive.
 - **Découpage modulaire :** [`BarContent.qml`](../.config/quickshell/bar/BarContent.qml) structure 3 sous-sections indépendantes sous `.config/quickshell/bar/sections/` :
   - **`LeftSection.qml`** : Lanceur, Workspaces, métriques matérielles (CPU, RAM, Réseau) et lecteur multimédia MPRIS.
@@ -24,7 +24,7 @@ La barre d'état Quickshell est déployée dynamiquement sur tous les moniteurs 
 ├── BarWindow.qml            # Fenêtre PanelWindow WlrLayershell (Top, Zone exclusive)
 ├── BarContent.qml           # Disposition globale, titre borné à l’espace libre
 ├── BacklightService.qml     # Singleton partagé de luminosité (/sys/class/backlight/*)
-├── SystemMetricsService.qml # Singleton partagé CPU/RAM/réseau (/proc/*)
+├── SystemMetricsService.qml # Singleton partagé CPU/RAM/réseau (/proc/*), minuterie unique
 ├── components/
 │   ├── BarPillButton.qml     # Style local, noms accessibles ; actions conservées
 │   └── qmldir
@@ -79,7 +79,7 @@ La barre, les popups, le panneau, l'OSD et les toasts utilisent directement les 
 | `glass` | `rgba(10, 12, 16, 0.64)` (ou `#000000` en Noir mat) | Plaques de verre translucides des popups, panneau et lanceur |
 | `rim` | `rgba(255, 255, 255, 0.10)` (ou `#1b2126`) | Bordure discrète des surfaces |
 | `accent` | `#9fb6c6` (ou assorti au fond d'écran) | Couleur d'accent principale |
-| `text` | `#eef1f4` | Texte principal |
+| `textPrimary` | `#eef1f4` | Texte principal |
 | `danger` | `#e8928c` | Énergie et actions destructives |
 | `barHeightRatio` | `0.024` | Ratio de hauteur relative de la barre (26 px en 1080p, 35 px en 1440p, minimum 24 px) |
 | `notificationPanelWidth` | `480` | Largeur fixe standardisée du Centre de Contrôle (haut-centré) |
@@ -114,6 +114,8 @@ La barre, les popups, le panneau, l'OSD et les toasts utilisent directement les 
 - **󰥔 Horloge (`ClockModule` + `ClockPopup`) :** Heure `HH:mm` cadencée à la minute, popup avec calendrier navigable par mois (`‹`/`›` et retour à aujourd'hui) et uptime formaté.
 - **⏻ Menu Énergie (`PowerButton` + `PowerPopup`) :** Clic gauche ou droit pour les cinq actions, avec confirmation en 2 clics sur *Déconnexion*, *Redémarrer* et *Éteindre*.
 
+La molette et le touchpad passent par `WheelSteps.js` : un cran de molette vaut un pas, et le défilement fin du touchpad est cumulé jusqu'à un cran complet. Le volume, la batterie et le presse-papiers viennent des singletons de `.config/quickshell/services/`, communs à la barre, au centre de contrôle, à l'OSD et au lanceur.
+
 ---
 
 ## ⚡ 5. Modèle d'Interaction, Lazy Loading & Destroy-on-Close
@@ -126,7 +128,7 @@ Dans [`LazyPopup.qml`](../.config/quickshell/components/LazyPopup.qml) et [`Modu
 - **Ouverture maintenue au clic :** Le clic épingle une popup ouverte au survol. Un second clic, Échap ou un clic hors de la barre et de la popup la ferme. Une seule popup reste ouverte à la fois.
 - **Design Verre noir :** Tokens centralisés dans `Theme.qml`. Les actions utilisent des icônes avec des noms accessibles, sans infobulles au survol.
 - **Dimensions bornées :** Largeurs logiques de 220 à 300 px, réduites selon la largeur disponible ; hauteur limitée à l’écran avec défilement. Placement corrigé aux bords. Aucun flou supplémentaire n’est ajouté.
-- **Données à la demande :** Le timer de débit de la popup réseau s’arrête dès la fermeture. L’IP est lue à l’ouverture puis toutes les 15 secondes pendant l’affichage, l’uptime une fois par minute.
+- **Données à la demande :** La lecture du débit revient à 3 s dès la fermeture de la popup réseau. L’IP est lue à l’ouverture puis toutes les 15 secondes pendant l’affichage, l’uptime une fois par minute.
 
 
 ## Dimensions des popups

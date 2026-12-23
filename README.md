@@ -4,8 +4,8 @@
 
 **Un bureau Wayland sobre, sombre et cohérent : Hyprland en Lua, et tout le shell écrit à la main en Quickshell.**
 
-[![Hyprland](https://img.shields.io/badge/Hyprland-0.56%2B-8297a6?style=flat-square&logo=hyprland&logoColor=white)](https://hypr.land)
-[![Quickshell](https://img.shields.io/badge/Quickshell-0.3.1%2B-8297a6?style=flat-square&logo=qt&logoColor=white)](https://quickshell.org)
+[![Hyprland](https://img.shields.io/badge/Hyprland-0.57%2B-8297a6?style=flat-square&logo=hyprland&logoColor=white)](https://hypr.land)
+[![Quickshell](https://img.shields.io/badge/Quickshell-0.3.2%2B-8297a6?style=flat-square&logo=qt&logoColor=white)](https://quickshell.org)
 [![UWSM](https://img.shields.io/badge/session-UWSM-8297a6?style=flat-square)](https://github.com/Vladimir-csp/uwsm)
 [![Wayland](https://img.shields.io/badge/Wayland-natif-8297a6?style=flat-square&logo=wayland&logoColor=white)](https://wayland.freedesktop.org)
 [![Arch Linux](https://img.shields.io/badge/Arch_Linux-testé-8297a6?style=flat-square&logo=archlinux&logoColor=white)](https://archlinux.org)
@@ -75,7 +75,7 @@ Les maquettes interactives des choix de design sont dans `docs/` : [barre](docs/
 
 Une machine **Arch Linux** déjà installée (réseau actif et utilisateur standard avec `sudo`). Le script `setup.sh` installe automatiquement les paquets officiels, `yay`, les services systemd, le gestionnaire de connexion (`greetd` + `tuigreet` recommandé, `ly`, `sddm` ou inchangé) et les liens symboliques dans `~/.config` et `~/.bashrc` :
 
-- **Socle obligatoire (`install/packages/official-core.txt`) :** `hyprland` (0.56+), `quickshell` (0.3.1+), `uwsm`, `kitty`, `hypridle`, `hyprlock`, `hyprpaper`, `hyprpolkitagent`, `hyprshot`, portails Wayland, PipeWire/WirePlumber, UPower, NetworkManager, BlueZ, `brightnessctl`, `playerctl`, `wl-clipboard`, `cliphist`, `libnotify`, polices `Inter` (`inter-font`) et `JetBrainsMono Nerd Font`, `bat`, `eza`, `fd` et `ripgrep`.
+- **Socle obligatoire (`install/packages/official-core.txt`) :** `hyprland` (0.57+), `quickshell` (0.3.2+), `uwsm`, `kitty`, `hypridle`, `hyprlock`, `swaybg`, `hyprpolkitagent`, `hyprshot`, portails Wayland, PipeWire/WirePlumber, UPower, NetworkManager, BlueZ, `brightnessctl`, `playerctl`, `wl-clipboard`, `cliphist`, `libnotify`, polices `Inter` (`inter-font`) et `JetBrainsMono Nerd Font`, `bat`, `eza`, `fd` et `ripgrep`.
 - **Optionnels (`install/packages/optional-*.txt`) :** `starship`, `btop`, `pavucontrol`, `nautilus`, `nm-connection-editor`, `blueman`, `hyprsunset`, `udiskie`, `jq`, `earlyoom`, `bitwarden`, `mullvad-vpn`, `imagemagick`, `ghostscript`.
 
 Le script `check-dependencies.sh` vérifie automatiquement la présence des dépendances à la fin de l'installation.
@@ -137,9 +137,8 @@ Au touchpad (`hl.gesture`) : 3 doigts gauche/droite pour changer de bureau (inst
 | Les raccourcis | `.config/hypr/binds.lua` |
 | Le terminal, le gestionnaire de fichiers, les programmes au démarrage | `.config/hypr/programs.lua` |
 | Mon écran (résolution, fréquence, échelle) | `.config/hypr/profiles/local.lua` (copié depuis `local.lua.example`, prioritaire sur `default.lua`) |
-| Le fond d'écran | `.config/hypr/hyprpaper.conf` (images dans `.config/hypr/picture/`) |
 | Les couleurs, polices et rayons du shell | `.config/quickshell/theme/Theme.qml` |
-| Les fonds d'écran et leurs accents associés | `.config/quickshell/wallpaper/WallpaperService.qml` |
+| Les fonds d'écran proposés et leurs accents | `.config/quickshell/wallpaper/WallpaperService.qml` (images dans `.config/hypr/picture/`) |
 | Les modules de la barre et leur ordre | `.config/quickshell/bar/sections/` |
 | L'écran de verrouillage et la veille | `.config/hypr/hyprlock.conf`, `.config/hypr/hypridle.conf` |
 | Les variables d'environnement UWSM | `.config/uwsm/env`, `.config/uwsm/env-hyprland` |

@@ -1,5 +1,5 @@
 ---@diagnostic disable: undefined-global
--- Point d'entrée principal de la configuration Hyprland 0.56 sous UWSM
+-- Point d'entrée principal de la configuration Hyprland 0.57 sous UWSM
 
 local programs = require("programs")
 require("binds")(programs)

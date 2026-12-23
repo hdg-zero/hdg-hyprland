@@ -1,6 +1,6 @@
 # 🐚 Configuration Shell Bash (`.bashrc`)
 
-Documentation technique de la configuration du shell interactif **Bash** pour l'environnement **Hyprland 0.56+ / Wayland**.
+Documentation technique de la configuration du shell interactif **Bash** pour l'environnement **Hyprland 0.57+ / Wayland**.
 
 ---
 

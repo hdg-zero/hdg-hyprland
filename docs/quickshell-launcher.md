@@ -1,6 +1,6 @@
 # 🚀 Lanceur d'Applications Quickshell (`hdg-quickshell-launcher`)
 
-Documentation technique du Lanceur d'Applications natif au design Verre noir développé sous **[Quickshell](https://quickshell.outfoxxed.me/) v0.3.1+** pour l'environnement **Hyprland 0.56+ / Wayland**.
+Documentation technique du Lanceur d'Applications natif au design Verre noir développé sous **[Quickshell](https://quickshell.outfoxxed.me/) v0.3.2+** pour l'environnement **Hyprland 0.57+ / Wayland**.
 
 ---
 
@@ -25,11 +25,16 @@ Le lanceur d'applications réside dans `.config/quickshell/launcher/` et offre u
 
 ```
 .config/quickshell/launcher/
-├── LauncherService.qml          # Singleton IPC, persistance asynchrone, index, cache, cliphist, focus
+├── LauncherService.qml          # Singleton IPC et raccourci global, persistance asynchrone, index, cache, focus
 ├── LauncherLogic.js             # Logique pure testable (apps, commandes, calculatrice, fenêtres, cliphist)
-├── LauncherWindow.qml           # Fenêtre overlay 33 % et routage des 5 modes
+├── LauncherWindow.qml           # Fenêtre overlay 33 %, clavier et choix du mode
 ├── components/
+│   ├── LauncherSearchBar.qml    # Champ de recherche
+│   ├── LauncherAppGrid.qml      # Grille des applications
+│   ├── LauncherCommandCard.qml  # Vue mode '>' commande et top 5
 │   ├── LauncherCalcCard.qml     # Vue mode '=' calculatrice
+│   ├── LauncherGlyphTile.qml    # Tuile de glyphe commune aux cartes
+│   ├── LauncherKeyHint.qml      # Rappel de touche commun aux cartes
 │   ├── LauncherWindowList.qml   # Vue mode '@' fenêtres ouvertes
 │   └── LauncherClipboardList.qml # Vue mode ':' historique cliphist
 └── qmldir                       # Déclaration de module
@@ -53,7 +58,11 @@ Le lanceur d'applications réside dans `.config/quickshell/launcher/` et offre u
 
 ---
 
-## 🔌 4. Interface IPC
+Le raccourci passe par le protocole Hyprland (`GlobalShortcut`, `hl.dsp.global("quickshell:launcher")`), sans lancer de processus. Le lanceur s'ouvre sur l'écran actif et y reste jusqu'à sa fermeture. La recherche ignore les accents.
+
+---
+
+## 🔌 4. Interface IPC (scripts)
 
 ```bash
 quickshell ipc call launcher toggle

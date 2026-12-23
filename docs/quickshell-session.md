@@ -1,6 +1,6 @@
 # 🚪 Session Quickshell (`hdg-quickshell-session`)
 
-Documentation du module de session développé sous **[Quickshell](https://quickshell.org/) v0.3.1+** pour l'environnement **Hyprland 0.56+ / Wayland**.
+Documentation du module de session développé sous **[Quickshell](https://quickshell.org/) v0.3.2+** pour l'environnement **Hyprland 0.57+ / Wayland**.
 
 ---
 
@@ -20,6 +20,9 @@ Le module fournit aussi l'**alerte de batterie faible**, instanciée une seule f
 ```
 .config/quickshell/session/
 ├── SessionService.qml       # Singleton d'actions système et IpcHandler
+├── IdleService.qml          # Inactivité de la session (IdleMonitor), utilisée par les lectures périodiques
+├── ScreenService.qml        # Écran sur lequel s'ouvrent les fenêtres du shell
+├── MonitorRecovery.qml      # Relance la configuration des écrans quand plus aucun n'est actif
 ├── BatteryAlert.qml         # Alerte batterie faible (20 %) et critique (10 %) via UPower
 └── qmldir                   # Déclaration de module
 ```
