@@ -18,11 +18,11 @@ Ce dossier `~/.config/hypr` contient la configuration principale de la session H
 | `monitors.lua` | Configuration déclarative des écrans : charge `profiles/local.lua` en priorité, puis `profiles/default.lua` (générique multi-PC). |
 | `profiles/default.lua` | Profil d'écrans générique sûr pour n'importe quel PC (`preferred`, `auto`, 8 bits). |
 | `profiles/local.lua.example` | Modèle de profil matériel local à copier vers `profiles/local.lua` (ignoré par Git). |
-| `programs.lua` | Applications par défaut et autostart UWSM en services utilisateur (`uwsm app -t service --`). `hypridle` et `hyprpolkitagent` utilisent leur propre unité systemd (`systemctl --user enable --now hypridle.service`). |
+| `programs.lua` | Applications par défaut et autostart UWSM en services utilisateur (`uwsm app -t service --`). `hypridle`, `hyprpaper` et `hyprpolkitagent` utilisent leur propre unité systemd (`systemctl --user enable hypridle.service hyprpaper.service`). |
 | `binds.lua` | Raccourcis clavier/souris (`hl.bind`, `hl.dsp.*`), double liaison bureaux `fr`/`us`, plein écran/split/multi-écrans, raccourcis du shell par le protocole Hyprland (`hl.dsp.global("quickshell:…")`, sans processus) et gestes touchpad natifs (`hl.gesture`). |
 | `hypridle.conf` | Gestionnaire d'inactivité avec `inhibit_sleep = 3` (`lock notify`) pour garantir le verrouillage avant suspension ; purge l'historique `cliphist` au verrouillage. |
 | `hyprlock.conf` | Écran de verrouillage (`path = screenshot`, horloge native `$TIME`, indicateur `$LAYOUT`). |
-| `scripts/wallpaper.sh` | Affiche un fond d'écran sur toutes les sorties avec `swaybg` ; appelé par `WallpaperService.qml` au démarrage du shell et à chaque changement. |
+| `hyprpaper.conf` | Fond d'écran par défaut (`vn-ardoise.jpg`, `splash = false`, syntaxe bloc `wallpaper { ... }`). |
 | `scripts/idle-dim.sh` | Atténuation de l'écran à 10 % pendant l'inactivité (`dim`) et rétablissement (`restore`), sans effet si aucune atténuation n'est en cours. |
 | `scripts/caffeine.sh` | Repli du mode Caféine hors de Quickshell (`systemd-inhibit`). |
 | `scripts/check-dependencies.sh` | Validation des dépendances obligatoires et optionnelles (retourne un code d'erreur non-nul en cas de manque). |

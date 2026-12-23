@@ -12,7 +12,7 @@ Du verre très sombre posé sur du noir pur, pensé pour les écrans AMOLED. Ré
 | `components/SelectionLens.qml` | Toute sélection : bureau actif, jour courant, résultat du lanceur, survol des listes. |
 | `components/GlassSlider.qml` | Curseur commun : volume, luminosité, progression du lecteur. |
 | `components/GlassSwitch.qml` | Interrupteur : Ne pas déranger, Thème assorti, Noir mat. |
-| `wallpaper/WallpaperService.qml` | Fonds d'écran (accent fixé par fond), appel à `wallpaper.sh`, choix mémorisés. |
+| `wallpaper/WallpaperService.qml` | Fonds d'écran (accent fixé par fond), hyprpaper, choix mémorisés. |
 | `notifications/components/WallpaperPicker.qml` | Sélecteur de fonds d'écran et de thème dans le centre de contrôle. |
 
 ## Règles
@@ -41,7 +41,7 @@ Un `hyprctl reload` remet le flou côté Hyprland ; `WallpaperService.qml` écou
 
 ## Fonds d'écran
 
-La liste et l'accent de chaque fond sont dans `WallpaperService.wallpapers` : 7 rendus géométriques 4K de `picture/` (`vn-ardoise.jpg`, `vn-isometrie.jpg`, `vn-ondes.jpg`, `vn-prisme.jpg`, `vn-orbite.jpg`, `vn-eclipse.jpg`, `vn-aube.jpg`) et `noir-pur.png` (grille 2×4 dans le centre de contrôle). L'affichage passe par `swaybg`, lancé par `.config/hypr/scripts/wallpaper.sh` : le nouveau fond est affiché avant l'arrêt de l'ancien, et le processus vit hors du shell. `swaybg` remplace `hyprpaper`, qui gardait environ 100 Mo en mémoire. Le choix, l'option Thème assorti et Noir mat sont enregistrés dans `~/.local/state/quickshell/by-shell/<id>/appearance.json` et réappliqués au démarrage ; `vn-ardoise.jpg` est le fond par défaut.
+La liste et l'accent de chaque fond sont dans `WallpaperService.wallpapers` : 7 rendus géométriques 4K de `picture/` (`vn-ardoise.jpg`, `vn-isometrie.jpg`, `vn-ondes.jpg`, `vn-prisme.jpg`, `vn-orbite.jpg`, `vn-eclipse.jpg`, `vn-aube.jpg`) et `noir-pur.png` (grille 2×4 dans le centre de contrôle). `hyprpaper` ne supportant pas le SVG nativement, ces rendus 4K légers offrent le rendu vectoriel souhaité. Le changement passe par l'IPC de hyprpaper (`hyprctl hyprpaper wallpaper ', <chemin>, cover'`, puis un appel par écran). Le choix, l'option Thème assorti et Noir mat sont enregistrés dans `~/.local/state/quickshell/by-shell/<id>/appearance.json` et réappliqués au démarrage ; `hyprpaper.conf` garde `vn-ardoise.jpg` comme fond de départ.
 
 ## Terminal & Prompt (Kitty / Starship)
 

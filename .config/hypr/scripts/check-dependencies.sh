@@ -8,13 +8,13 @@ REQUIRED_DEPS=(
   hypridle
   hyprland
   hyprlock
+  hyprpaper
   hyprshot
   kitty
   notify-send
   pidof
   playerctl
   quickshell
-  swaybg
   systemd-inhibit
   uwsm
   wl-copy
@@ -62,7 +62,7 @@ done
 
 # Services utilisateur : hyprpolkitagent est hors du PATH, et sans hypridle.service la session ne
 # se verrouille plus après une période d'inactivité.
-for unit in hyprpolkitagent.service hypridle.service; do
+for unit in hyprpolkitagent.service hypridle.service hyprpaper.service; do
   if systemctl --user is-enabled --quiet "$unit" 2>/dev/null; then
     printf '  [OK]       %s\n' "$unit"
   else

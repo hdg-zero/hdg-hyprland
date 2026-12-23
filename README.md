@@ -75,7 +75,7 @@ Les maquettes interactives des choix de design sont dans `docs/` : [barre](docs/
 
 Une machine **Arch Linux** déjà installée (réseau actif et utilisateur standard avec `sudo`). Le script `setup.sh` installe automatiquement les paquets officiels, `yay`, les services systemd, le gestionnaire de connexion (`greetd` + `tuigreet` recommandé, `ly`, `sddm` ou inchangé) et les liens symboliques dans `~/.config` et `~/.bashrc` :
 
-- **Socle obligatoire (`install/packages/official-core.txt`) :** `hyprland` (0.57+), `quickshell` (0.3.2+), `uwsm`, `kitty`, `hypridle`, `hyprlock`, `swaybg`, `hyprpolkitagent`, `hyprshot`, portails Wayland, PipeWire/WirePlumber, UPower, NetworkManager, BlueZ, `brightnessctl`, `playerctl`, `wl-clipboard`, `cliphist`, `libnotify`, polices `Inter` (`inter-font`) et `JetBrainsMono Nerd Font`, `bat`, `eza`, `fd` et `ripgrep`.
+- **Socle obligatoire (`install/packages/official-core.txt`) :** `hyprland` (0.57+), `quickshell` (0.3.2+), `uwsm`, `kitty`, `hypridle`, `hyprlock`, `hyprpaper`, `hyprpolkitagent`, `hyprshot`, portails Wayland, PipeWire/WirePlumber, UPower, NetworkManager, BlueZ, `brightnessctl`, `playerctl`, `wl-clipboard`, `cliphist`, `libnotify`, polices `Inter` (`inter-font`) et `JetBrainsMono Nerd Font`, `bat`, `eza`, `fd` et `ripgrep`.
 - **Optionnels (`install/packages/optional-*.txt`) :** `starship`, `btop`, `pavucontrol`, `nautilus`, `nm-connection-editor`, `blueman`, `hyprsunset`, `udiskie`, `jq`, `earlyoom`, `bitwarden`, `mullvad-vpn`, `imagemagick`, `ghostscript`.
 
 Le script `check-dependencies.sh` vérifie automatiquement la présence des dépendances à la fin de l'installation.
@@ -138,6 +138,7 @@ Au touchpad (`hl.gesture`) : 3 doigts gauche/droite pour changer de bureau (inst
 | Le terminal, le gestionnaire de fichiers, les programmes au démarrage | `.config/hypr/programs.lua` |
 | Mon écran (résolution, fréquence, échelle) | `.config/hypr/profiles/local.lua` (copié depuis `local.lua.example`, prioritaire sur `default.lua`) |
 | Les couleurs, polices et rayons du shell | `.config/quickshell/theme/Theme.qml` |
+| Le fond d'écran de départ | `.config/hypr/hyprpaper.conf` |
 | Les fonds d'écran proposés et leurs accents | `.config/quickshell/wallpaper/WallpaperService.qml` (images dans `.config/hypr/picture/`) |
 | Les modules de la barre et leur ordre | `.config/quickshell/bar/sections/` |
 | L'écran de verrouillage et la veille | `.config/hypr/hyprlock.conf`, `.config/hypr/hypridle.conf` |

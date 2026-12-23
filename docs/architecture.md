@@ -97,7 +97,6 @@ graph TD
 │   ├── qml-sanity.test.cjs             # Contrôles statiques QML (délimiteurs, qmldir, zéro reliquat)
 │   ├── setup-installer.test.cjs        # Tests de l'installateur setup.sh, catalogues et profils écrans
 │   ├── system-metrics.test.cjs         # Tests du parsing /proc/stat, /proc/meminfo, /proc/net/dev
-│   ├── wallpaper.test.cjs              # Tests du lancement et du remplacement de swaybg
 │   └── wheel-steps.test.cjs            # Tests des crans de molette et du défilement touchpad
 └── .config/
     ├── hypr/
@@ -108,6 +107,7 @@ graph TD
     │   ├── programs.lua                 # Applications par défaut et autostart UWSM
     │   ├── hypridle.conf                # Démon d'inactivité avec inhibit_sleep = 3
     │   ├── hyprlock.conf                # Écran de verrouillage
+    │   ├── hyprpaper.conf               # Fond d'écran (bloc wallpaper{})
     │   ├── picture/                     # Fonds d'écran
     │   ├── profiles/
     │   │   ├── default.lua              # Profil matériel générique (multi-PC)
@@ -115,8 +115,7 @@ graph TD
     │   └── scripts/
     │       ├── caffeine.sh              # Repli du mode caféine (anti-sommeil via systemd-inhibit)
     │       ├── check-dependencies.sh    # Validation de l'environnement (code de retour)
-    │       ├── idle-dim.sh              # Atténuation d'inactivité (hypridle) et rétablissement
-    │       └── wallpaper.sh             # Fond d'écran par swaybg, lancé par WallpaperService
+    │       └── idle-dim.sh              # Atténuation d'inactivité (hypridle) et rétablissement
     ├── kitty/
     │   └── kitty.conf                   # Terminal Kitty
     ├── starship.toml                    # Prompt Starship
@@ -216,7 +215,7 @@ graph TD
 
 1. **Isolation des Processus & Services UWSM :**
    - Toutes les applications et commandes terminal lancées depuis le lanceur Quickshell, les modules de barre ou les raccourcis Hyprland sont exécutées dans leur propre unité Systemd via `uwsm app -- <commande>`.
-   - Les démons persistants de la session (`quickshell --no-duplicate`, `wl-paste`, etc.) sont lancés comme services utilisateur via `uwsm app -t service --` dans `programs.lua`. `hypridle` et `hyprpolkitagent` tournent sous leur propre unité systemd, qui les relance en cas d'arrêt anormal. `swaybg` est lancé par `wallpaper.sh`, hors du shell : le fond reste affiché si Quickshell redémarre. Les raccourcis du shell passent par le protocole Hyprland `global_shortcuts`, sans lancer de processus, et les variables de session sont déclarées dans `.config/uwsm/env` et `.config/uwsm/env-hyprland`.
+   - Les démons persistants de la session (`quickshell --no-duplicate`, `wl-paste`, etc.) sont lancés comme services utilisateur via `uwsm app -t service --` dans `programs.lua`. `hypridle`, `hyprpaper` et `hyprpolkitagent` tournent sous leur propre unité systemd, qui les relance en cas d'arrêt anormal. Les raccourcis du shell passent par le protocole Hyprland `global_shortcuts`, sans lancer de processus, et les variables de session sont déclarées dans `.config/uwsm/env` et `.config/uwsm/env-hyprland`.
 2. **Gestion Sécurisée de la Veille (`hypridle.conf`) :**
    - Directive `inhibit_sleep = 3` (*lock notify*) activée pour empêcher la mise en veille avant que le verrouillage par `hyprlock` ne soit effectif, éliminant tout risque de session visible lors de la reprise.
 3. **Idempotence & Sécurité des Scripts Shell :**
@@ -257,8 +256,6 @@ graph TD
   - Métriques CPU, RAM et réseau lues par une seule minuterie (3 s, 1,5 s avec la popup réseau ouverte), suspendue pendant l'inactivité (`IdleService`).
 - **Modèles de listes stables :**
   - Les listes (tâches, bureaux, notifications, toasts, presse-papiers) passent par `ScriptModel` ou un modèle natif : un changement ne recrée que les lignes concernées. L'historique des notifications est limité à 100 entrées.
-- **Fond d'écran hors du moteur graphique :**
-  - `swaybg` transmet l'image à Hyprland puis libère sa copie (8 Mo de PSS mesurés en session simulée), au lieu d'un contexte OpenGL permanent.
 - **Maintien du Thread Graphique Dédié :**
   - Utilisation exclusive du composant natif et thread-safe `IconImage` (`Quickshell.Widgets`) pour éviter tout risque de crash de texture sous Qt 6 / Wayland.
   - Exécutions externes toujours asynchrones via `Quickshell.execDetached`.

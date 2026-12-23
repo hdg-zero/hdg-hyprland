@@ -124,6 +124,7 @@ fi
 
 USER_SERVICES=(
   "hypridle.service"
+  "hyprpaper.service"
   "hyprpolkitagent.service"
   "pipewire.socket"
   "pipewire-pulse.socket"
