@@ -34,7 +34,7 @@ alias lumi="brightnessctl s "
 
 alias wifi-off="nmcli radio wifi off"
 alias wifi-on="nmcli radio wifi on"
-alias wifi-config="nmtui"
+alias wifi-config="hdg-nm"
 
 alias ls="eza --icons=always"
 alias tree="eza -TL"
@@ -56,9 +56,9 @@ find() {
   command find "$@"
 }
 
-# Réinitialise le pilote btusb (noyau) et relance bluetoothd en cas de gel matériel
-# ou de plantage du contrôleur Bluetooth au réveil (suspend/resume).
-alias fix-bt='sudo modprobe -r btusb && sudo modprobe btusb && sudo systemctl restart bluetooth'
+# Réinitialise un contrôleur Bluetooth figé. Le démon hdg-bluetooth le fait seul quand il détecte la
+# panne ; l'alias sert à le forcer. Diagnostic : hdg-bluetooth doctor.
+alias fix-bt='hdg-bluetooth reset'
 
 # Added by LM Studio CLI (lms) & Local user binaries
 export PATH="$PATH:$HOME/.local/bin:$HOME/.lmstudio/bin"

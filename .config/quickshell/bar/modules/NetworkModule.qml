@@ -48,13 +48,13 @@ BarPillButton {
     customPaddingH: Theme.spacingSm
     customPaddingV: 1
     customWidth: Theme.networkWidth(screenWidth)
-    description: "Réseau · " + text + " · clic droit : nmtui"
+    description: "Réseau · " + text + " · clic droit : hdg-nm"
 
     onClicked: {
         netLazy.toggle();
     }
 
     onRightClicked: {
-        Quickshell.execDetached(["uwsm", "app", "--", "kitty", "-e", "nmtui"]);
+        Quickshell.execDetached(["uwsm", "app", "--", "hdg-nm", "ui", "--toggle"]);
     }
 }

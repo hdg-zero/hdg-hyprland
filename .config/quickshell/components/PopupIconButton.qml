@@ -13,6 +13,13 @@ Button {
     property bool destructive: false
     property int glyphSize: tile ? 24 : 17
 
+    signal rightClicked()
+
+    TapHandler {
+        acceptedButtons: Qt.RightButton
+        onTapped: root.rightClicked()
+    }
+
     implicitWidth: 32
     implicitHeight: tile ? 64 : 32
     padding: 0

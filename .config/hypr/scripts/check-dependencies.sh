@@ -29,14 +29,14 @@ REQUIRED_DEPS=(
 
 OPTIONAL_DEPS=(
   bitwarden-desktop
-  blueman-applet
-  bluetoothctl
   btop
+  hdg-bluetooth
+  hdg-disk-gui
+  hdg-files
+  hdg-nm
   hyprsunset
   jq
   mullvad-vpn
-  nautilus
-  nm-connection-editor
   nmcli
   pavucontrol
   rfkill
@@ -93,6 +93,19 @@ for dep in "${OPTIONAL_DEPS[@]}"; do
     missing_optional=$((missing_optional + 1))
   fi
 done
+
+# hdg-bluetooth installé mais inactif : BlueZ garde le contrôleur et aucun agent ne répond aux appairages.
+if command -v hdg-bluetooth >/dev/null 2>&1; then
+  for entry in "system hdg-bluetooth.service sudo systemctl" "user hdg-bluetooth-agent.service systemctl --user"; do
+    read -r scope unit enable_cmd <<<"$entry"
+    if systemctl "--$scope" is-enabled --quiet "$unit" 2>/dev/null; then
+      printf '  [OK]       %s\n' "$unit"
+    else
+      printf '  [OPTIONNEL] %s\n' "$unit ($enable_cmd enable --now $unit)"
+      missing_optional=$((missing_optional + 1))
+    fi
+  done
+fi
 
 echo ""
 echo "=== Synthèse ==="

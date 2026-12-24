@@ -1,7 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Networking
+import ".."
 import "../../theme"
 import "../../components"
 import "../../caffeine"
@@ -14,10 +16,16 @@ ColumnLayout {
 
     // États matériels réactifs natifs (zéro fork shell) :
     // - Networking.wifiEnabled pilote le commutateur logiciel rfkill.
-    // - Bluetooth.defaultAdapter.enabled pilote l'adaptateur BlueZ via D-Bus.
+    // - Bluetooth.defaultAdapter.enabled pilote l'adaptateur via D-Bus (org.bluez, servi par hdg-bluetooth ou BlueZ).
+    // Un clic droit ouvre le gestionnaire correspondant.
     readonly property bool wifiEnabled: Networking.wifiEnabled
     readonly property var btAdapter: Bluetooth.defaultAdapter
     readonly property bool btEnabled: !!(btAdapter && btAdapter.enabled)
+
+    function openManager(program) {
+        Quickshell.execDetached(["uwsm", "app", "--", program, "ui"]);
+        NotificationService.panelVisible = false;
+    }
 
     RowLayout {
         Layout.fillWidth: true
@@ -27,18 +35,19 @@ ColumnLayout {
             Layout.fillWidth: true
             tile: true
             glyph: root.wifiEnabled ? "󰖩" : "󰖪"
-            description: "Wi-Fi"
+            description: "Wi-Fi · clic droit : hdg-nm"
             selected: root.wifiEnabled
             onClicked: {
                 Networking.wifiEnabled = !Networking.wifiEnabled;
             }
+            onRightClicked: root.openManager("hdg-nm")
         }
 
         PopupIconButton {
             Layout.fillWidth: true
             tile: true
             glyph: root.btEnabled ? "󰂯" : "󰂲"
-            description: "Bluetooth"
+            description: "Bluetooth · clic droit : hdg-bluetooth"
             selected: root.btEnabled
             enabled: root.btAdapter !== null
             onClicked: {
@@ -46,6 +55,7 @@ ColumnLayout {
                     root.btAdapter.enabled = !root.btAdapter.enabled;
                 }
             }
+            onRightClicked: root.openManager("hdg-bluetooth")
         }
 
         PopupIconButton {
