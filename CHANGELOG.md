@@ -7,6 +7,21 @@ et ce projet adhère au versionnage sémantique.
 
 ## [Unreleased]
 
+### Ajouté
+- **Outils hdg intégrés au bureau** (`programs.lua`, `binds.lua`, `hyprland.lua`, `NetworkModule.qml`, `NetworkPopup.qml`, `QuickSettings.qml`, `PopupIconButton.qml`) : [hdg-files](https://github.com/hdg-zero/hdg-files), [hdg-nm](https://github.com/hdg-zero/hdg-nm), [hdg-bluetooth](https://github.com/hdg-zero/hdg-bluetooth) et [hdg-disk](https://github.com/hdg-zero/hdg-disk). Raccourcis <kbd>SUPER</kbd> + <kbd>N</kbd> (réseau), <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>B</kbd> (Bluetooth) et <kbd>SUPER</kbd> + <kbd>D</kbd> (stockage) ; clic droit sur les tuiles Wi-Fi et Bluetooth du centre de contrôle.
+- **Installation des outils hdg** (`install/packages/hdg-tools.txt`, `02-packages.sh`, `03-services.sh`, `check-dependencies.sh`) : construction depuis leurs dépôts, activation du service et de l'agent Bluetooth, hdg-files défini par défaut.
+
+### Modifié
+- **Remplacements** : <kbd>SUPER</kbd> + <kbd>E</kbd> ouvre hdg-files au lieu de Nautilus ; la barre et l'alias `wifi-config` ouvrent hdg-nm au lieu de `nmtui` et `nm-connection-editor` ; `fix-bt` appelle `hdg-bluetooth reset` au lieu de recharger `btusb`. **Mise à jour d'une installation existante :**
+  ```bash
+  hdg-files --set-default
+  sudo systemctl disable --now bluetooth && sudo systemctl enable --now hdg-bluetooth
+  systemctl --user enable --now hdg-bluetooth-agent
+  ```
+
+### Supprimé
+- **`nautilus`, `nm-connection-editor`, `blueman` et `bluez-utils`** des catalogues d'installation, et démarrage automatique de `blueman-applet`, remplacé par l'agent de hdg-bluetooth. `bluez` reste installé comme solution de repli, `udiskie` reste pour le montage automatique des clés USB.
+
 ## [v0.3.0] - 2026-12-23
 
 ### Ajouté

@@ -250,7 +250,7 @@ graph TD
   - Les popups de la barre d'état détruisent leur surface Wayland et buffers GPU dès l'animation de fermeture terminée. Exception : une popup déclarée `keepAlive` (celle du tray) est conservée après sa première ouverture pour ne pas recréer sa surface à chaque survol.
 - **Élimination Intégrale du Polling :**
   - Volume audio PipeWire suivi réactivement par `PwObjectTracker`.
-  - Bluetooth et Wi-Fi pilotés nativement via `Quickshell.Bluetooth` et `Quickshell.Networking` (zéro fork shell).
+  - Bluetooth et Wi-Fi pilotés nativement via `Quickshell.Bluetooth` et `Quickshell.Networking` (zéro fork shell). `Quickshell.Bluetooth` parle à `org.bluez`, que servent aussi bien hdg-bluetooth que BlueZ.
   - Luminosité centralisée dans `BacklightService.qml` (lecture sysfs asynchrone via `FileView`, zéro polling `brightnessctl` par écran).
   - Horloge cadencée à la minute (`SystemClock.Minutes`).
   - Métriques CPU, RAM et réseau lues par une seule minuterie (3 s, 1,5 s avec la popup réseau ouverte), suspendue pendant l'inactivité (`IdleService`).

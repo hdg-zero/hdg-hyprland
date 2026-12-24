@@ -59,7 +59,7 @@ La barre d'état Quickshell est déployée dynamiquement sur tous les moniteurs 
     ├── ClipboardPopup.qml   # 40 dernières entrées cliphist : recopier, supprimer, effacer (2 clics)
     ├── ClockPopup.qml       # Calendrier navigable par mois, secondes et uptime formaté
     ├── MprisPopup.qml       # Sélecteur de lecteur, pochette HD, barre de progression et contrôles
-    ├── NetworkPopup.qml     # Adresse locale, débits ↑/↓ et boutons nmtui/VPN
+    ├── NetworkPopup.qml     # Adresse locale, débits ↑/↓ et boutons hdg-nm/VPN
     ├── PowerPopup.qml       # Menu compact : verrouiller, veille, déconnexion/redémarrer/éteindre (2 clics)
     ├── TrayPopup.qml        # Applications du tray et menus natifs SNI (QsMenuAnchor)
     ├── VolumePopup.qml      # Curseur 0–150 % et basculement direct des sorties PipeWire
@@ -96,7 +96,7 @@ La barre, les popups, le panneau, l'OSD et les toasts utilisent directement les 
 - **Workspaces (`Workspaces`) :** Affichage réactif des bureaux Hyprland avec bascule au clic gauche et défilement à la molette.
 - **󰻠 CPU (`CpuModule`) :** Charge en direct (3.8% écran), btop au clic droit.
 - **󰍛 Mémoire (`MemoryModule`) :** Consommation RAM (3.8% écran), btop au clic droit.
-- **󰤨 Réseau (`NetworkModule` + `NetworkPopup`) :** Signal Wi-Fi/Filaire (6.8% écran), popup avec SSID, signal et débits de l’interface affichée ; IP locale directement visible et commandes Connexions, nmtui et VPN par icônes.
+- **󰤨 Réseau (`NetworkModule` + `NetworkPopup`) :** Signal Wi-Fi/Filaire (6.8% écran), popup avec SSID, signal et débits de l’interface affichée ; IP locale directement visible et commandes Connexions (hdg-nm) et VPN par icônes. Clic droit sur le module : ouvre ou ferme hdg-nm.
 - **󰝚 Lecteur MPRIS (`MprisModule` + `MprisPopup`) :** Titre défilant (12% écran), contrôles au clic (Lecture/Pause, Piste suivante/précédente), popup avec sélecteur multi-lecteur, pochette de 64 px, barre de progression interactive et commandes natives.
 
 ### 📌 Section Centre (`CenterSection.qml`)

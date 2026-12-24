@@ -27,7 +27,7 @@ L’ordre reste : lanceur, bureaux, CPU, RAM, réseau, musique ; titre actif ; f
 | Lanceur | Clic : ouverture du lanceur. |
 | Bureaux | Clic : changement de bureau ; molette : précédent/suivant ; bureaux supplémentaires dynamiques et état occupé/actif. |
 | CPU / RAM | Survol : popup ; clic : maintien de la popup ; clic droit : btop. |
-| Réseau | Survol ou clic : popup ; clic droit : nmtui ; état connecté et débit en direct. |
+| Réseau | Survol ou clic : popup ; clic droit : hdg-nm ; état connecté et débit en direct. |
 | Musique | Clic : lecture/pause ; clic droit : popup ; clic milieu : piste suivante ; molette : changement de piste ; masquage sans lecteur. |
 | Fenêtres | Clic : activation et changement de bureau ; clic milieu : fermeture ; survol : détails de l’application ; toutes les fenêtres conservées. |
 | Tray | Activation, activation secondaire et molette transmises aux applications ; filtrage actuel de l’icône réseau conservé. |
