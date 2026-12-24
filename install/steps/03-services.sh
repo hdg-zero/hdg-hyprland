@@ -110,7 +110,16 @@ enable_user_service() {
 
 # NetworkManager est activé sans --now pour ne pas couper une connexion active (systemd-networkd/iwd).
 enable_system_service "NetworkManager.service" "boot"
-enable_system_service "bluetooth.service" "now"
+# hdg-bluetooth remplace bluetoothd : un seul des deux peut tenir le contrôleur et le nom org.bluez.
+# BlueZ reste installé, pour y revenir en deux commandes.
+if [ "$DRY_RUN" -eq 1 ] || unit_exists system "hdg-bluetooth.service"; then
+  if [ "$DRY_RUN" -eq 1 ] || unit_exists system "bluetooth.service"; then
+    run_sudo systemctl disable --now bluetooth.service
+  fi
+  enable_system_service "hdg-bluetooth.service" "now"
+else
+  enable_system_service "bluetooth.service" "now"
+fi
 # upower.service est static (activé via D-Bus) sur Arch : auto-ignoré proprement.
 enable_system_service "upower.service" "boot"
 
@@ -123,6 +132,7 @@ if [ "$DRY_RUN" -eq 1 ] || unit_exists system "mullvad-daemon.service"; then
 fi
 
 USER_SERVICES=(
+  "hdg-bluetooth-agent.service"
   "hypridle.service"
   "hyprpaper.service"
   "hyprpolkitagent.service"
@@ -155,6 +165,11 @@ fi
 PICTURES_DIR="$(xdg-user-dir PICTURES 2>/dev/null || printf '%s' "$HOME/Pictures")"
 SCREENSHOT_DIR="$PICTURES_DIR/Screenshots"
 run_cmd mkdir -p "$SCREENSHOT_DIR" "$HOME/.local/bin"
+
+if command -v hdg-files >/dev/null 2>&1 || [ "$DRY_RUN" -eq 1 ]; then
+  log_info "hdg-files devient le gestionnaire de fichiers par défaut..."
+  run_cmd hdg-files --set-default || log_warn "À relancer dans la session : hdg-files --set-default"
+fi
 
 if command -v gsettings >/dev/null 2>&1 && [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
   log_info "Application du thème sombre GTK (prefer-dark)..."

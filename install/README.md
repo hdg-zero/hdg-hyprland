@@ -15,8 +15,9 @@ install/
 ├── lib.sh                        # Fonctions communes (logs, prompts, --dry-run, vérifs Arch/sudo/réseau)
 ├── packages/
 │   ├── official-core.txt         # Socle pacman obligatoire
-│   ├── optional-desktop.txt      # Outils bureau optionnels (starship, btop, nautilus, etc.)
+│   ├── optional-desktop.txt      # Outils bureau optionnels (starship, btop, pavucontrol, etc.)
 │   ├── optional-apps.txt         # Applications optionnelles (bitwarden, mullvad-vpn, etc.)
+│   ├── hdg-tools.txt             # Outils hdg-zero compilés depuis leurs dépôts GitHub
 │   └── aur.txt                   # Paquets AUR supplémentaires installés via yay
 └── steps/
     ├── 01-yay.sh                 # Pré-contrôles Arch + base-devel/git + bootstrap idempotent de yay
@@ -68,7 +69,8 @@ Toutes les questions sont posées au démarrage (outils bureau optionnels, appli
 | Fichier | Dépôt | Inclus par défaut | Contenu |
 | :--- | :--- | :--- | :--- |
 | `packages/official-core.txt` | `core` / `extra` | Toujours | Hyprland, UWSM, Quickshell, hypridle/lock/paper/polkitagent/shot, portails Wayland, PipeWire/WirePlumber, UPower, NetworkManager, BlueZ, Kitty, `wl-clipboard`, `cliphist`, `brightnessctl`, `playerctl`, polices `Inter` / `JetBrainsMono Nerd Font` / `noto-fonts-emoji`, icônes `adwaita-icon-theme`, `bat`, `eza`, `fd`, `ripgrep`. |
-| `packages/optional-desktop.txt` | `extra` | Oui en mode `--yes` / question au démarrage | `starship`, `btop`, `pavucontrol`, `nautilus`, `nm-connection-editor`, `blueman`, `hyprsunset`, `udiskie`, `jq`, `earlyoom`. |
+| `packages/optional-desktop.txt` | `extra` | Oui en mode `--yes` / question au démarrage | `starship`, `btop`, `pavucontrol`, `hyprsunset`, `udiskie`, `jq`, `earlyoom`. |
+| `packages/hdg-tools.txt` | GitHub (`hdg-zero`) | Avec les outils bureau optionnels | `hdg-files`, `hdg-disk`, `hdg-nm`, `hdg-bluetooth` : construits par `makepkg` avec le `PKGBUILD` de chaque dépôt. Un outil déjà installé est ignoré ; un échec est signalé sans interrompre la suite. |
 | `packages/optional-apps.txt` | `extra` | Non (question au démarrage) | `bitwarden`, `mullvad-vpn`, `imagemagick`, `ghostscript`. |
 | `packages/aur.txt` | AUR (`yay`) | Si non vide et sans `--skip-aur` | Vide par défaut (`quickshell` et `mullvad-vpn` étant désormais dans `extra`). Ajoutez un paquet par ligne pour étendre l'installation. |
 
@@ -94,9 +96,9 @@ L'étape `04-display-manager.sh` désactive proprement les éventuels display ma
 
 L'étape `03-services.sh` reste strictement idempotente et ignore les unités déjà `enabled`, `enabled-runtime`, `static` ou absentes :
 
-- **Système :** `NetworkManager.service` (activé sans `--now` pour éviter de couper une session réseau active), `bluetooth.service`, `upower.service` (ignoré si `static` car activé par D-Bus), et conditionnellement `earlyoom.service` et `mullvad-daemon.service`.
-- **Utilisateur** (si le bus `systemctl --user` est joignable) : `hyprpolkitagent.service`, `hypridle.service`, `hyprpaper.service`, `pipewire.socket`, `pipewire-pulse.socket`, `wireplumber.service`.
-- **Environnement :** `fc-cache -f`, `xdg-user-dirs-update`, création du sous-dossier `Screenshots` dans le dossier Images XDG (`xdg-user-dir PICTURES`) et `$HOME/.local/bin`, ainsi que `color-scheme = 'prefer-dark'` côté GTK si D-Bus est actif.
+- **Système :** `NetworkManager.service` (activé sans `--now` pour éviter de couper une session réseau active), `hdg-bluetooth.service` s'il est installé (il remplace alors `bluetooth.service`, désactivé ; BlueZ reste installé pour y revenir) ou sinon `bluetooth.service`, `upower.service` (ignoré si `static` car activé par D-Bus), et conditionnellement `earlyoom.service` et `mullvad-daemon.service`.
+- **Utilisateur** (si le bus `systemctl --user` est joignable) : `hdg-bluetooth-agent.service`, `hyprpolkitagent.service`, `hypridle.service`, `hyprpaper.service`, `pipewire.socket`, `pipewire-pulse.socket`, `wireplumber.service`.
+- **Environnement :** `hdg-files --set-default` (ouverture des dossiers), `fc-cache -f`, `xdg-user-dirs-update`, création du sous-dossier `Screenshots` dans le dossier Images XDG (`xdg-user-dir PICTURES`) et `$HOME/.local/bin`, ainsi que `color-scheme = 'prefer-dark'` côté GTK si D-Bus est actif.
 
 ---
 

@@ -1,0 +1,6 @@
+# Outils hdg-zero, compilés depuis https://github.com/hdg-zero/<nom> avec le PKGBUILD du dépôt.
+# Installés avec les outils bureau optionnels. Format : <nom> <dossier du PKGBUILD>
+hdg-files packaging/arch
+hdg-disk packaging/arch
+hdg-nm packaging
+hdg-bluetooth packaging

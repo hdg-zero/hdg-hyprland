@@ -32,7 +32,7 @@ Modes :
 Options :
   -n, --dry-run             Simule les opérations sans modifier le système ni $HOME
       --dm <choix>          Display manager : greetd | ly | sddm | none
-      --with-optional-desktop  Inclut les outils bureau optionnels (starship, btop, nautilus, etc.)
+      --with-optional-desktop  Inclut les outils bureau optionnels (starship, btop, outils hdg, etc.)
       --no-optional-desktop    Exclut les outils bureau optionnels
       --with-optional-apps     Inclut les applications optionnelles (bitwarden, mullvad-vpn, etc.)
       --no-optional-apps       Exclut les applications optionnelles
@@ -174,7 +174,7 @@ run_wizard() {
 
   if [ -n "$OPT_DESKTOP_OVERRIDE" ]; then
     INSTALL_OPTIONAL_DESKTOP="$OPT_DESKTOP_OVERRIDE"
-  elif ask_yes_no "Installer les outils bureau optionnels (starship, btop, pavucontrol, nautilus, blueman, hyprsunset, udiskie, jq, earlyoom) ?" "y"; then
+  elif ask_yes_no "Installer les outils bureau optionnels (starship, btop, pavucontrol, outils hdg, hyprsunset, udiskie, jq, earlyoom) ?" "y"; then
     INSTALL_OPTIONAL_DESKTOP=1
   else
     INSTALL_OPTIONAL_DESKTOP=0

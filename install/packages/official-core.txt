@@ -35,7 +35,6 @@ wireplumber
 upower
 networkmanager
 bluez
-bluez-utils
 
 # Polices & icônes (design Verre noir)
 inter-font

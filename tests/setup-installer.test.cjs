@@ -90,6 +90,22 @@ test('setup.sh --yes --dm greetd --dry-run configure tuigreet avec uwsm start --
     assert.match(out, /\[DRY-RUN\]\s+lien :/);
 });
 
+test('les outils hdg suivent les outils bureau optionnels et hdg-bluetooth remplace BlueZ', () => {
+    const tools = parsePkgFile(join(pkgDir, 'hdg-tools.txt'));
+    assert.equal(tools.length, 4);
+    for (const line of tools) assert.match(line, /^hdg-[a-z]+ packaging(\/arch)?$/);
+
+    const full = execFileSync(setupScript, ['--yes', '--dm', 'none', '--dry-run'], { encoding: 'utf8' });
+    for (const line of tools) {
+        const [name, dir] = line.split(' ');
+        assert.ok(full.includes(`hdg-zero/${name}.git -> cd ${dir} -> makepkg`), `${name} absent`);
+    }
+    assert.match(full, /disable --now bluetooth\.service[\s\S]*enable --now hdg-bluetooth\.service/);
+
+    const minimal = execFileSync(setupScript, ['--minimal', '--dry-run'], { encoding: 'utf8' });
+    assert.doesNotMatch(minimal, /makepkg.*hdg-|hdg-zero\/.*makepkg/);
+});
+
 test('setup.sh --only dotfiles est idempotent et sauvegarde les fichiers existants', () => {
     const tempHome = mkdtempSync(join(tmpdir(), 'hdg-hyprland-test-'));
     const tempConfig = join(tempHome, '.config');

@@ -21,7 +21,7 @@ Usage: 02-packages.sh [-n|--dry-run] [-h|--help]
 
 Installe les catalogues de paquets situés dans install/packages/.
 Variables d'environnement prises en compte :
-  INSTALL_OPTIONAL_DESKTOP=1   Ajoute optional-desktop.txt
+  INSTALL_OPTIONAL_DESKTOP=1   Ajoute optional-desktop.txt et hdg-tools.txt
   INSTALL_OPTIONAL_APPS=1      Ajoute optional-apps.txt
   SKIP_AUR=1                   Ignore aur.txt
 EOF
@@ -74,6 +74,30 @@ if [ "${#official_pkgs[@]}" -gt 0 ]; then
   log_info "Installation de ${#official_pkgs[@]} paquets officiels via pacman..."
   run_sudo pacman -S --needed --noconfirm "${official_pkgs[@]}"
   log_ok "Paquets officiels traités."
+fi
+
+# Outils hdg : paquets construits par makepkg, qui installe lui-même les dépendances (dont Rust).
+if [ "$INSTALL_OPTIONAL_DESKTOP" -eq 1 ]; then
+  while read -r tool pkgbuild_dir; do
+    if command -v pacman >/dev/null 2>&1 && pacman -Q "$tool" >/dev/null 2>&1; then
+      log_ok "$tool est déjà installé."
+      continue
+    fi
+    if [ "$DRY_RUN" -eq 1 ]; then
+      log_dry "git clone https://github.com/hdg-zero/${tool}.git -> cd $pkgbuild_dir -> makepkg -si --nocheck --noconfirm"
+      continue
+    fi
+    log_info "Construction de $tool depuis les sources..."
+    build_dir="$(mktemp -d)"
+    # Un échec de construction n'interrompt pas l'installation du reste du bureau.
+    if git clone "https://github.com/hdg-zero/${tool}.git" "$build_dir/$tool" \
+      && (cd "$build_dir/$tool/$pkgbuild_dir" && makepkg -si --nocheck --noconfirm </dev/null); then
+      log_ok "$tool installé."
+    else
+      log_warn "$tool n'a pas pu être installé : voir https://github.com/hdg-zero/$tool"
+    fi
+    rm -rf "$build_dir"
+  done < <(read_pkg_list "$PKG_DIR/hdg-tools.txt")
 fi
 
 if [ "$SKIP_AUR" -eq 1 ]; then
