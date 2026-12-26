@@ -5,6 +5,7 @@ set -euo pipefail
 REQUIRED_DEPS=(
   brightnessctl
   cliphist
+  hdg-audio
   hypridle
   hyprland
   hyprlock
@@ -19,7 +20,6 @@ REQUIRED_DEPS=(
   uwsm
   wl-copy
   wl-paste
-  wpctl
   # Outils des alias du .bashrc
   bat
   eza
@@ -38,7 +38,6 @@ OPTIONAL_DEPS=(
   jq
   mullvad-vpn
   nmcli
-  pavucontrol
   rfkill
   starship
   udiskie

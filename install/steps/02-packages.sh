@@ -19,7 +19,8 @@ while [ "$#" -gt 0 ]; do
       cat <<'EOF'
 Usage: 02-packages.sh [-n|--dry-run] [-h|--help]
 
-Installe les catalogues de paquets situés dans install/packages/.
+Installe les catalogues de paquets situés dans install/packages/, puis hdg-audio depuis sa
+dernière version GitHub.
 Variables d'environnement prises en compte :
   INSTALL_OPTIONAL_DESKTOP=1   Ajoute optional-desktop.txt et hdg-tools.txt
   INSTALL_OPTIONAL_APPS=1      Ajoute optional-apps.txt
@@ -74,6 +75,47 @@ if [ "${#official_pkgs[@]}" -gt 0 ]; then
   log_info "Installation de ${#official_pkgs[@]} paquets officiels via pacman..."
   run_sudo pacman -S --needed --noconfirm "${official_pkgs[@]}"
   log_ok "Paquets officiels traités."
+fi
+
+# hdg-audio : hors des dépôts Arch, mais obligatoire (touches de volume). Paquet publié sur GitHub,
+# installé seulement si sa somme de contrôle est bonne.
+install_hdg_audio() {
+  local base_url="https://github.com/hdg-zero/hdg-audio/releases/latest/download"
+  local pkg_file="hdg-audio-x86_64.pkg.tar.zst"
+
+  if command -v pacman >/dev/null 2>&1 && pacman -Q hdg-audio >/dev/null 2>&1; then
+    log_ok "hdg-audio est déjà installé."
+    return 0
+  fi
+  if [ "$DRY_RUN" -eq 1 ]; then
+    log_dry "curl $base_url/{$pkg_file,SHA256SUMS} -> sha256sum --check"
+    run_sudo pacman -U --needed --noconfirm "$pkg_file"
+    return 0
+  fi
+
+  log_info "Téléchargement de hdg-audio..."
+  local download_dir status=0
+  download_dir="$(mktemp -d)" || return 1
+  if ! curl -fsSL --retry 3 --output-dir "$download_dir" --remote-name-all \
+    "$base_url/$pkg_file" "$base_url/SHA256SUMS"; then
+    log_warn "Échec du téléchargement de hdg-audio."
+    status=1
+  # Seule la ligne du paquet compte : son absence de SHA256SUMS est aussi un échec.
+  elif ! (cd "$download_dir" && grep -E "^[0-9a-f]{64} [ *]${pkg_file//./\\.}\$" SHA256SUMS | sha256sum --check --status); then
+    log_warn "Somme de contrôle de hdg-audio incorrecte : paquet non installé."
+    status=1
+  elif ! run_sudo pacman -U --needed --noconfirm "$download_dir/$pkg_file"; then
+    status=1
+  fi
+  rm -rf "$download_dir"
+  return "$status"
+}
+
+# Un échec n'interrompt pas l'installation du reste du bureau : la vérification finale le signale.
+if install_hdg_audio; then
+  log_ok "hdg-audio traité."
+else
+  log_warn "hdg-audio n'a pas pu être installé, les touches de volume resteront sans effet : voir https://github.com/hdg-zero/hdg-audio"
 fi
 
 # Outils hdg : paquets construits par makepkg, qui installe lui-même les dépendances (dont Rust).

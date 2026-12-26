@@ -1,7 +1,6 @@
 # Outils bureau optionnels (dépôts officiels Arch Linux : extra)
 starship
 btop
-pavucontrol
 hyprsunset
 udiskie
 jq

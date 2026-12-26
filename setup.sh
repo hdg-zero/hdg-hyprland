@@ -168,13 +168,13 @@ run_wizard() {
     log_info "(Mode simulation --dry-run : aucune modification effectuée)"
   fi
   printf '\nInclus systématiquement :\n'
-  printf '  • Socle minimal (Hyprland, UWSM, Quickshell, PipeWire, UPower, NetworkManager, BlueZ, polices, bat/eza/fd/ripgrep)\n'
+  printf '  • Socle minimal (Hyprland, UWSM, Quickshell, PipeWire, hdg-audio, UPower, NetworkManager, BlueZ, polices, bat/eza/fd/ripgrep)\n'
   printf '  • Assistant AUR yay (sauf --skip-aur)\n'
   printf '  • Services systemd essentiels et déploiement des dotfiles par liens symboliques\n\n'
 
   if [ -n "$OPT_DESKTOP_OVERRIDE" ]; then
     INSTALL_OPTIONAL_DESKTOP="$OPT_DESKTOP_OVERRIDE"
-  elif ask_yes_no "Installer les outils bureau optionnels (starship, btop, pavucontrol, outils hdg, hyprsunset, udiskie, jq, earlyoom) ?" "y"; then
+  elif ask_yes_no "Installer les outils bureau optionnels (starship, btop, outils hdg, hyprsunset, udiskie, jq, earlyoom) ?" "y"; then
     INSTALL_OPTIONAL_DESKTOP=1
   else
     INSTALL_OPTIONAL_DESKTOP=0

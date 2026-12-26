@@ -15,13 +15,13 @@ install/
 ├── lib.sh                        # Fonctions communes (logs, prompts, --dry-run, vérifs Arch/sudo/réseau)
 ├── packages/
 │   ├── official-core.txt         # Socle pacman obligatoire
-│   ├── optional-desktop.txt      # Outils bureau optionnels (starship, btop, pavucontrol, etc.)
+│   ├── optional-desktop.txt      # Outils bureau optionnels (starship, btop, etc.)
 │   ├── optional-apps.txt         # Applications optionnelles (bitwarden, mullvad-vpn, etc.)
 │   ├── hdg-tools.txt             # Outils hdg-zero compilés depuis leurs dépôts GitHub
 │   └── aur.txt                   # Paquets AUR supplémentaires installés via yay
 └── steps/
     ├── 01-yay.sh                 # Pré-contrôles Arch + base-devel/git + bootstrap idempotent de yay
-    ├── 02-packages.sh            # Installation pacman + yay selon la sélection
+    ├── 02-packages.sh            # Installation pacman, hdg-audio (GitHub) et yay selon la sélection
     ├── 03-services.sh            # Services système & utilisateur, fc-cache, dossiers XDG
     ├── 04-display-manager.sh     # Installation & config du display manager (greetd/tuigreet, ly, sddm)
     └── 05-dotfiles.sh            # Liens symboliques idempotents vers ~/.config et ~/.bashrc (backups .bak.*)
@@ -69,10 +69,12 @@ Toutes les questions sont posées au démarrage (outils bureau optionnels, appli
 | Fichier | Dépôt | Inclus par défaut | Contenu |
 | :--- | :--- | :--- | :--- |
 | `packages/official-core.txt` | `core` / `extra` | Toujours | Hyprland, UWSM, Quickshell, hypridle/lock/paper/polkitagent/shot, portails Wayland, PipeWire/WirePlumber, UPower, NetworkManager, BlueZ, Kitty, `wl-clipboard`, `cliphist`, `brightnessctl`, `playerctl`, polices `Inter` / `JetBrainsMono Nerd Font` / `noto-fonts-emoji`, icônes `adwaita-icon-theme`, `bat`, `eza`, `fd`, `ripgrep`. |
-| `packages/optional-desktop.txt` | `extra` | Oui en mode `--yes` / question au démarrage | `starship`, `btop`, `pavucontrol`, `hyprsunset`, `udiskie`, `jq`, `earlyoom`. |
+| `packages/optional-desktop.txt` | `extra` | Oui en mode `--yes` / question au démarrage | `starship`, `btop`, `hyprsunset`, `udiskie`, `jq`, `earlyoom`. |
 | `packages/hdg-tools.txt` | GitHub (`hdg-zero`) | Avec les outils bureau optionnels | `hdg-files`, `hdg-disk`, `hdg-nm`, `hdg-bluetooth` : construits par `makepkg` avec le `PKGBUILD` de chaque dépôt. Un outil déjà installé est ignoré ; un échec est signalé sans interrompre la suite. |
 | `packages/optional-apps.txt` | `extra` | Non (question au démarrage) | `bitwarden`, `mullvad-vpn`, `imagemagick`, `ghostscript`. |
 | `packages/aur.txt` | AUR (`yay`) | Si non vide et sans `--skip-aur` | Vide par défaut (`quickshell` et `mullvad-vpn` étant désormais dans `extra`). Ajoutez un paquet par ligne pour étendre l'installation. |
+
+`hdg-audio` n'est dans aucun catalogue : hors des dépôts Arch mais obligatoire (les touches de volume l'appellent), il est installé dans tous les modes par `02-packages.sh` avec `pacman -U`, depuis sa [dernière version GitHub](https://github.com/hdg-zero/hdg-audio/releases/latest) et seulement si `SHA256SUMS` correspond. S'il est déjà installé, il est ignoré ; un échec est signalé sans interrompre la suite.
 
 ---
 

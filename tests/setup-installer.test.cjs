@@ -8,6 +8,7 @@ const {
     readFileSync,
     readlinkSync,
     rmSync,
+    symlinkSync,
     writeFileSync,
 } = require('node:fs');
 const { tmpdir } = require('node:os');
@@ -104,6 +105,28 @@ test('les outils hdg suivent les outils bureau optionnels et hdg-bluetooth rempl
 
     const minimal = execFileSync(setupScript, ['--minimal', '--dry-run'], { encoding: 'utf8' });
     assert.doesNotMatch(minimal, /makepkg.*hdg-|hdg-zero\/.*makepkg/);
+});
+
+test('hdg-audio est installé dans tous les modes, après vérification de sa somme de contrôle', () => {
+    // PATH sans pacman : le résultat ne dépend pas des paquets de la machine.
+    const bin = mkdtempSync(join(tmpdir(), 'hdg-hyprland-bin-'));
+    try {
+        for (const tool of ['bash', 'cat', 'dirname', 'id', 'sed']) {
+            symlinkSync(execFileSync('/bin/sh', ['-c', `command -v ${tool}`], { encoding: 'utf8' }).trim(), join(bin, tool));
+        }
+        for (const desktop of ['0', '1']) {
+            const out = execFileSync(join(installDir, 'steps', '02-packages.sh'), ['--dry-run'], {
+                encoding: 'utf8',
+                env: { ...process.env, PATH: bin, INSTALL_OPTIONAL_DESKTOP: desktop },
+            });
+            assert.match(
+                out,
+                /hdg-audio\/releases\/latest\/download\/.*SHA256SUMS.*sha256sum --check[\s\S]*pacman -U .*hdg-audio-x86_64\.pkg\.tar\.zst/
+            );
+        }
+    } finally {
+        rmSync(bin, { recursive: true, force: true });
+    }
 });
 
 test('setup.sh --only dotfiles est idempotent et sauvegarde les fichiers existants', () => {
