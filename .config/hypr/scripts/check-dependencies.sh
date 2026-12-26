@@ -40,7 +40,6 @@ OPTIONAL_DEPS=(
   nmcli
   rfkill
   starship
-  udiskie
 )
 
 missing_required=0

@@ -21,6 +21,11 @@ et ce projet adhère au versionnage sémantique.
   ```
 - **hdg-audio remplace pavucontrol** (`AudioService.qml`, `VolumeModule.qml`, `VolumePopup.qml`, `hyprland.lua`) : clic droit sur le volume et bouton de la popup, fenêtre flottante et centrée.
 - **Touches de volume et de silence** (`binds.lua`) : `hdg-audio` au lieu de `wpctl`, qui effaçait la balance. Limite de 150 % conservée, hausse progressive.
+- **Montage automatique par [hdg-disk](https://github.com/hdg-zero/hdg-disk#montage-automatique) (0.6.0+) au lieu d'udiskie** (`programs.lua`, `03-services.sh`, `check-dependencies.sh`, `setup.sh`, `optional-desktop.txt`) : udiskie n'est plus installé ni lancé, l'installateur active `hdg-disk-agent.service` si hdg-disk est présent. Facultatif. **Mise à jour d'une installation existante**, pour éviter que les deux se concurrencent :
+  ```bash
+  pkill -x udiskie
+  systemctl --user enable --now hdg-disk-agent.service
+  ```
 
 ### Supprimé
 - **`pavucontrol`** du catalogue optionnel, et `wpctl` des dépendances vérifiées : plus rien ne l'appelle.
