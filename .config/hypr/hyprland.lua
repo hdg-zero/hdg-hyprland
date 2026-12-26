@@ -126,7 +126,7 @@ hl.window_rule({
 hl.window_rule({
     name = "float-system-utilities",
     match = {
-        class = "^(org\\.pulseaudio\\.pavucontrol|pavucontrol|hdg-nm|hdg-bluetooth|xdg-desktop-portal-gtk)$",
+        class = "^(hdg-audio|hdg-nm|hdg-bluetooth|xdg-desktop-portal-gtk)$",
     },
     float = true,
     center = true,

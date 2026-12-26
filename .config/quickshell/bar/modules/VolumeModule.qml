@@ -21,7 +21,7 @@ BarPillButton {
     textColor: isMuted ? Theme.textDisabled : Theme.textPrimary
     customPaddingH: Theme.spacingSm
     customPaddingV: 1
-    description: "Volume · " + text + " · clic : sorties ; milieu : muet ; droit : pavucontrol"
+    description: "Volume · " + text + " · clic : sorties ; milieu : muet ; droit : hdg-audio"
 
     onClicked: volumeLazy.toggle()
     onMiddleClicked: AudioService.toggleMute()

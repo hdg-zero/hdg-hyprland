@@ -206,7 +206,7 @@ test('filterWindows extrait, filtre et trie les fenêtres Hyprland', () => {
         null,
         { address: 'abc1', title: 'Terminal — fish', activated: true, workspace: { id: 1 }, lastIpcObject: { class: 'kitty' } },
         { address: '0xdef2', title: 'Firefox Nightly', activated: false, workspace: { name: '2' }, lastIpcObject: { class: 'firefox' } },
-        { address: '0x999', title: 'Paramètres audio', activated: false, workspace: { id: 3 }, wayland: { appId: 'pavucontrol' } },
+        { address: '0x999', title: 'Paramètres audio', activated: false, workspace: { id: 3 }, wayland: { appId: 'hdg-audio' } },
     ];
     const all = host(logic.filterWindows(tops, ''));
     assert.equal(all.length, 3);
@@ -218,9 +218,9 @@ test('filterWindows extrait, filtre et trie les fenêtres Hyprland', () => {
     assert.equal(ff[0].address, '0xdef2');
     assert.equal(ff[0].workspace, '2');
 
-    const byWs = host(logic.filterWindows(tops, 'pavu'));
+    const byWs = host(logic.filterWindows(tops, 'hdg-'));
     assert.equal(byWs.length, 1);
-    assert.equal(byWs[0].appClass, 'pavucontrol');
+    assert.equal(byWs[0].appClass, 'hdg-audio');
 });
 
 test('parseClipboardEntries et filterClipboardEntries analysent et filtrent cliphist', () => {

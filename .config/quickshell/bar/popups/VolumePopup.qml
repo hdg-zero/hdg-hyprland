@@ -47,7 +47,7 @@ ModulePopup {
 
             PopupIconButton {
                 glyph: "󰒓"
-                description: "Ouvrir pavucontrol"
+                description: "Ouvrir hdg-audio"
                 onClicked: {
                     AudioService.openMixer();
                     root.close();

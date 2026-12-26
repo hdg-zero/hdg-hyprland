@@ -100,21 +100,22 @@ return function(programs)
     hl.bind(MAIN_MOD .. " + ALT + " .. DIRECTIONS.up, hl.dsp.window.resize({ x = 0, y = -20 }), { repeating = true, description = "Redimensionner fenêtre vers le haut" })
     hl.bind(MAIN_MOD .. " + ALT + " .. DIRECTIONS.down, hl.dsp.window.resize({ x = 0, y = 20 }), { repeating = true, description = "Redimensionner fenêtre vers le bas" })
 
-    hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"), {
+    -- hdg-audio plutôt que wpctl, qui donne le même volume à tous les canaux et efface la balance.
+    hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("hdg-audio volume sortie +5"), {
         locked = true,
         repeating = true,
         description = "Augmenter le volume (max 150%)",
     })
-    hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), {
+    hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("hdg-audio volume sortie -5"), {
         locked = true,
         repeating = true,
         description = "Baisser le volume",
     })
-    hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), {
+    hl.bind("XF86AudioMute", hl.dsp.exec_cmd("hdg-audio mute sortie"), {
         locked = true,
         description = "Couper/rétablir la sortie audio",
     })
-    hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), {
+    hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("hdg-audio mute micro"), {
         locked = true,
         description = "Couper/rétablir le micro",
     })
