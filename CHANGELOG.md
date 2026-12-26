@@ -7,6 +7,8 @@ et ce projet adhère au versionnage sémantique.
 
 ## [Unreleased]
 
+## [v0.3.0] - 2026-12-26
+
 ### Ajouté
 - **[Site GitHub Pages](https://hdg-zero.github.io/hdg-hyprland/)** (`site/`, `.github/workflows/site.yml`, `.github/scripts/check-site.sh`) : présentation du bureau et des applications hdg, avec un lien vers le site de chacune. HTML, CSS et JavaScript sans compilation ni ressource externe ; la CI vérifie les liens et l'accord de la liste d'applications avec le README. Pour ajouter une application : un article dans `site/index.html`, une icône et une capture dans `site/img/`.
 - **Outils hdg intégrés au bureau** (`programs.lua`, `binds.lua`, `hyprland.lua`, `NetworkModule.qml`, `NetworkPopup.qml`, `QuickSettings.qml`, `PopupIconButton.qml`) : [hdg-files](https://github.com/hdg-zero/hdg-files), [hdg-nm](https://github.com/hdg-zero/hdg-nm), [hdg-bluetooth](https://github.com/hdg-zero/hdg-bluetooth) et [hdg-disk](https://github.com/hdg-zero/hdg-disk). Raccourcis <kbd>SUPER</kbd> + <kbd>N</kbd> (réseau), <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>B</kbd> (Bluetooth) et <kbd>SUPER</kbd> + <kbd>D</kbd> (stockage) ; clic droit sur les tuiles Wi-Fi et Bluetooth du centre de contrôle.
@@ -17,29 +19,6 @@ et ce projet adhère au versionnage sémantique.
   ./setup.sh --only dotfiles
   systemctl --user restart xdg-desktop-portal.service
   ```
-
-### Modifié
-- **Remplacements** : <kbd>SUPER</kbd> + <kbd>E</kbd> ouvre hdg-files au lieu de Nautilus ; la barre et l'alias `wifi-config` ouvrent hdg-nm au lieu de `nmtui` et `nm-connection-editor` ; `fix-bt` appelle `hdg-bluetooth reset` au lieu de recharger `btusb`. **Mise à jour d'une installation existante :**
-  ```bash
-  hdg-files --set-default
-  sudo systemctl disable --now bluetooth && sudo systemctl enable --now hdg-bluetooth
-  systemctl --user enable --now hdg-bluetooth-agent
-  ```
-- **hdg-audio remplace pavucontrol** (`AudioService.qml`, `VolumeModule.qml`, `VolumePopup.qml`, `hyprland.lua`) : clic droit sur le volume et bouton de la popup, fenêtre flottante et centrée.
-- **Touches de volume et de silence** (`binds.lua`) : `hdg-audio` au lieu de `wpctl`, qui effaçait la balance. Limite de 150 % conservée, hausse progressive.
-- **Montage automatique par [hdg-disk](https://github.com/hdg-zero/hdg-disk#montage-automatique) (0.6.0+) au lieu d'udiskie** (`programs.lua`, `03-services.sh`, `check-dependencies.sh`, `setup.sh`, `optional-desktop.txt`) : udiskie n'est plus installé ni lancé, l'installateur active `hdg-disk-agent.service` si hdg-disk est présent. Facultatif. **Mise à jour d'une installation existante**, pour éviter que les deux se concurrencent :
-  ```bash
-  pkill -x udiskie
-  systemctl --user enable --now hdg-disk-agent.service
-  ```
-
-### Supprimé
-- **`pavucontrol`** du catalogue optionnel, et `wpctl` des dépendances vérifiées : plus rien ne l'appelle.
-- **`nautilus`, `nm-connection-editor`, `blueman` et `bluez-utils`** des catalogues d'installation, et démarrage automatique de `blueman-applet`, remplacé par l'agent de hdg-bluetooth. `bluez` reste installé comme solution de repli, `udiskie` reste pour le montage automatique des clés USB.
-
-## [v0.3.0] - 2026-12-23
-
-### Ajouté
 - **Contrôle qmllint du shell dans la CI** (`.qmllint.ini`, `.github/scripts/qmllint.sh`, `.github/workflows/ci.yml`) : analyse statique de tous les fichiers QML dans un conteneur Arch Linux, avec les modules de Quickshell installés. Les avertissements existants sont corrigés.
 - **Services partagés** (`services/AudioService.qml`, `services/BatteryService.qml`, `services/ClipboardService.qml`) et **curseur commun** (`components/GlassSlider.qml`) : une seule implémentation pour la barre, le centre de contrôle, l'OSD et le lanceur.
 - **Récupération sans écran actif** (`session/MonitorRecovery.qml`) : la configuration est rechargée quand le dernier écran disparaît, par exemple en débranchant l'externe avec le profil *Externe seul*.
@@ -57,6 +36,19 @@ et ce projet adhère au versionnage sémantique.
 - **Prise en charge des écrans externes explicites dans le profil matériel** (`monitors.lua`, `profiles/default.lua`) : support d'une liste `external_monitors` avec configuration pour écran Xiaomi 3440x1440@60 en 8 bits, repli 8 bits pour la stabilité du lien MST sur dock USB-C, et ajustement de l'échelle interne à 1.33.
 
 ### Modifié
+- **Remplacements** : <kbd>SUPER</kbd> + <kbd>E</kbd> ouvre hdg-files au lieu de Nautilus ; la barre et l'alias `wifi-config` ouvrent hdg-nm au lieu de `nmtui` et `nm-connection-editor` ; `fix-bt` appelle `hdg-bluetooth reset` au lieu de recharger `btusb`. **Mise à jour d'une installation existante :**
+  ```bash
+  hdg-files --set-default
+  sudo systemctl disable --now bluetooth && sudo systemctl enable --now hdg-bluetooth
+  systemctl --user enable --now hdg-bluetooth-agent
+  ```
+- **hdg-audio remplace pavucontrol** (`AudioService.qml`, `VolumeModule.qml`, `VolumePopup.qml`, `hyprland.lua`) : clic droit sur le volume et bouton de la popup, fenêtre flottante et centrée.
+- **Touches de volume et de silence** (`binds.lua`) : `hdg-audio` au lieu de `wpctl`, qui effaçait la balance. Limite de 150 % conservée, hausse progressive.
+- **Montage automatique par [hdg-disk](https://github.com/hdg-zero/hdg-disk#montage-automatique) (0.6.0+) au lieu d'udiskie** (`programs.lua`, `03-services.sh`, `check-dependencies.sh`, `setup.sh`, `optional-desktop.txt`) : udiskie n'est plus installé ni lancé, l'installateur active `hdg-disk-agent.service` si hdg-disk est présent. Facultatif. **Mise à jour d'une installation existante**, pour éviter que les deux se concurrencent :
+  ```bash
+  pkill -x udiskie
+  systemctl --user enable --now hdg-disk-agent.service
+  ```
 - **`hypridle` et `hyprpaper` supervisés par systemd** (`programs.lua`, `03-services.sh`, `check-dependencies.sh`) : leurs unités remplacent le lancement par `programs.lua`. **Mise à jour d'une installation existante :** `systemctl --user enable hypridle.service hyprpaper.service`, sinon la session ne se verrouille plus automatiquement et le fond d'écran n'est plus affiché.
 - **Raccourcis du shell sans processus** (`binds.lua`, `LauncherService.qml`, `NotificationService.qml`, `CaffeineService.qml`) : `GlobalShortcut` et `hl.dsp.global(...)` remplacent `quickshell ipc call`. L'IPC reste disponible pour les scripts.
 - **Métriques lues par une seule minuterie** (`SystemMetricsService.qml`, `IdleService.qml`) : 3 s, ou 1,5 s avec la popup réseau ouverte, et suspendue pendant l'inactivité.
@@ -99,6 +91,8 @@ et ce projet adhère au versionnage sémantique.
 - **Optimisation des sous-processus et timers périodiques** (`NetworkPopup.qml`, `BacklightModule.qml`) : espacement de la requête d'IP locale dans la popup réseau à 15s (au lieu de 1,5s), et allègement du timer d'arrière-plan de luminosité à 30s (au lieu de 10s), éliminant les réveils CPU et forks de processus superflus.
 
 ### Supprimé
+- **`pavucontrol`** du catalogue optionnel, et `wpctl` des dépendances vérifiées : plus rien ne l'appelle.
+- **`nautilus`, `nm-connection-editor`, `blueman` et `bluez-utils`** des catalogues d'installation, et démarrage automatique de `blueman-applet`, remplacé par l'agent de hdg-bluetooth. `bluez` reste installé comme solution de repli.
 - **Suppression du script monolithique `install.sh`** : remplacé par `setup.sh` et l'étape modulaire `install/steps/05-dotfiles.sh` (`./setup.sh --only dotfiles`).
 - **Suppression des trois singletons d'alias historiques** (`BarStyle.qml`, `PopupStyle.qml`, `NotificationStyle.qml`) : migration intégrale vers l'unique source de vérité `Theme.qml`.
 - **Suppression des photos raster lourdes et de la vignette Nébuleuse** (`.config/hypr/picture/`) : retrait des 8 photos `w1.jpg`, `w2.jpg`, `wd_*.jpg` et de `vn-nebuleuse.jpg` au profit de la grille 2×4 de fonds géométriques et `Noir pur`.
