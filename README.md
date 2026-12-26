@@ -58,7 +58,7 @@ Cinq outils écrits pour ce bureau, dans la même palette :
 | [hdg-files](https://github.com/hdg-zero/hdg-files) | Fichiers | <kbd>SUPER</kbd> + <kbd>E</kbd>, ouverture des dossiers, « Afficher dans le dossier » |
 | [hdg-nm](https://github.com/hdg-zero/hdg-nm) | Wi-Fi, filaire, VPN | <kbd>SUPER</kbd> + <kbd>N</kbd>, clic droit sur le réseau dans la barre ou sur la tuile Wi-Fi |
 | [hdg-bluetooth](https://github.com/hdg-zero/hdg-bluetooth) | Service et gestionnaire Bluetooth | <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>B</kbd>, clic droit sur la tuile Bluetooth |
-| [hdg-disk](https://github.com/hdg-zero/hdg-disk) | Espace disque, volumes, santé | <kbd>SUPER</kbd> + <kbd>D</kbd>, menu d'un dossier dans hdg-files |
+| [hdg-disk](https://github.com/hdg-zero/hdg-disk) | Espace disque, volumes, santé, montage automatique | <kbd>SUPER</kbd> + <kbd>D</kbd>, menu d'un dossier dans hdg-files |
 | [hdg-audio](https://github.com/hdg-zero/hdg-audio) | Mélangeur PipeWire | Clic droit sur le volume dans la barre, bouton de sa popup, touches de volume du clavier |
 
 ## Design
@@ -89,8 +89,9 @@ Une machine **Arch Linux** déjà installée (réseau actif et utilisateur stand
 
 - **Socle obligatoire (`install/packages/official-core.txt`) :** `hyprland` (0.57+), `quickshell` (0.3.2+), `uwsm`, `kitty`, `hypridle`, `hyprlock`, `hyprpaper`, `hyprpolkitagent`, `hyprshot`, portails Wayland, PipeWire/WirePlumber, UPower, NetworkManager, BlueZ, `brightnessctl`, `playerctl`, `wl-clipboard`, `cliphist`, `libnotify`, polices `Inter` (`inter-font`) et `JetBrainsMono Nerd Font`, `bat`, `eza`, `fd` et `ripgrep`.
 - **hdg-audio :** obligatoire pour les touches de volume, installé depuis sa dernière version GitHub après vérification de la somme de contrôle.
-- **Optionnels (`install/packages/optional-*.txt`) :** `starship`, `btop`, `hyprsunset`, `udiskie`, `jq`, `earlyoom`, `bitwarden`, `mullvad-vpn`, `imagemagick`, `ghostscript`.
+- **Optionnels (`install/packages/optional-*.txt`) :** `starship`, `btop`, `hyprsunset`, `jq`, `earlyoom`, `bitwarden`, `mullvad-vpn`, `imagemagick`, `ghostscript`.
 - **Autres outils hdg (`install/packages/hdg-tools.txt`) :** compilés depuis leurs dépôts avec les outils bureau optionnels, voir [Applications intégrées](#applications-intégrées).
+- **Montage automatique des clés USB et disques externes (facultatif) :** assuré par l'agent de [hdg-disk](https://github.com/hdg-zero/hdg-disk#montage-automatique) (0.6.0+), `hdg-disk-agent.service`, activé par `setup.sh` si hdg-disk est installé. Pour l'installer seul : `sudo pacman -U` avec le paquet de ses [versions publiées](https://github.com/hdg-zero/hdg-disk/releases), puis `systemctl --user enable --now hdg-disk-agent.service`. Sans hdg-disk, le reste du bureau fonctionne et les volumes se montent à la demande.
 
 Le script `check-dependencies.sh` vérifie automatiquement la présence des dépendances à la fin de l'installation.
 

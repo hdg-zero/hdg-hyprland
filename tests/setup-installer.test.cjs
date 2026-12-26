@@ -107,6 +107,13 @@ test('les outils hdg suivent les outils bureau optionnels et hdg-bluetooth rempl
     assert.doesNotMatch(minimal, /makepkg.*hdg-|hdg-zero\/.*makepkg/);
 });
 
+test("le montage automatique vient de l'agent de hdg-disk, sans udiskie", () => {
+    const stdout = execFileSync(setupScript, ['--only', 'services', '--dry-run'], { encoding: 'utf8' });
+    assert.match(stdout, /systemctl --user enable hdg-disk-agent\.service/);
+    for (const file of [setupScript, join(pkgDir, 'optional-desktop.txt'), join(repoRoot, '.config/hypr/programs.lua')])
+        assert.doesNotMatch(readFileSync(file, 'utf8'), /udiskie/, file);
+});
+
 test('hdg-audio est installé dans tous les modes, après vérification de sa somme de contrôle', () => {
     // PATH sans pacman : le résultat ne dépend pas des paquets de la machine.
     const bin = mkdtempSync(join(tmpdir(), 'hdg-hyprland-bin-'));

@@ -174,7 +174,7 @@ run_wizard() {
 
   if [ -n "$OPT_DESKTOP_OVERRIDE" ]; then
     INSTALL_OPTIONAL_DESKTOP="$OPT_DESKTOP_OVERRIDE"
-  elif ask_yes_no "Installer les outils bureau optionnels (starship, btop, outils hdg, hyprsunset, udiskie, jq, earlyoom) ?" "y"; then
+  elif ask_yes_no "Installer les outils bureau optionnels (starship, btop, outils hdg, hyprsunset, jq, earlyoom) ?" "y"; then
     INSTALL_OPTIONAL_DESKTOP=1
   else
     INSTALL_OPTIONAL_DESKTOP=0

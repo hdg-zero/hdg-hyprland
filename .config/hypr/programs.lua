@@ -10,13 +10,11 @@ local programs = {
 
 -- Les démons persistants sont lancés en services systemd utilisateur (`uwsm app -t service --`)
 -- plutôt qu'en scopes transitoires pour le suivi et le cycle de vie sous UWSM.
--- hypridle, hyprpaper, hyprpolkitagent et l'agent d'appairage hdg-bluetooth-agent ont leur propre
--- unité, activée à l'installation (install/steps/03-services.sh).
+-- hypridle, hyprpaper, hyprpolkitagent, l'agent d'appairage hdg-bluetooth-agent et l'agent de montage
+-- automatique hdg-disk-agent ont leur propre unité, activée à l'installation (install/steps/03-services.sh).
 local autostart_commands = {
     { check = "command -v quickshell >/dev/null 2>&1", name = "quickshell", command = "uwsm app -t service -- quickshell --no-duplicate" },
     { check = "command -v hyprsunset >/dev/null 2>&1", name = "hyprsunset", command = "uwsm app -t service -- hyprsunset", optional = true },
-    -- Monte les clés USB dès leur branchement : hdg-files et hdg-disk ne montent qu'à la demande.
-    { check = "command -v udiskie >/dev/null 2>&1", name = "udiskie", command = "uwsm app -t service -- udiskie", optional = true },
     {
         check = "command -v wl-paste >/dev/null 2>&1 && command -v cliphist >/dev/null 2>&1",
         name = "wl-paste / cliphist",
