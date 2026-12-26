@@ -12,6 +12,7 @@ var DEFAULT_ALIAS_MAP = {
     "distrobox": "distrobox",
     "portal": "applications-system-symbolic",
     "xdg-desktop-portal-gtk": "applications-system-symbolic",
+    "io.github.hdg_zero.Files.Portal": "io.github.hdg_zero.Files",
     "user-dirs-update-gtk": "user-home",
     "user folders update": "user-home",
     "lstopo": "hwloc",

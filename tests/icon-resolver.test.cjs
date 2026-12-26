@@ -116,6 +116,16 @@ test('resolveWindowIcon priorise desktopEntry.icon puis gère reverse-DNS et ali
         '/icons/mullvad.svg'
     );
 
+    // Le gestionnaire et le sélecteur de hdg-files partagent une icône. Sans alias, le suffixe
+    // « portal » du sélecteur donnerait celle des réglages système.
+    const icons = ['io.github.hdg_zero.Files', 'applications-system-symbolic'];
+    for (const cls of ['io.github.hdg_zero.Files', 'io.github.hdg_zero.Files.Portal']) {
+        assert.equal(
+            resolver.resolveWindowIcon(cls, null, name => (icons.includes(name) ? name : '')),
+            'io.github.hdg_zero.Files'
+        );
+    }
+
     assert.equal(resolver.resolveWindowIcon('', null, () => ''), '');
 });
 

@@ -55,7 +55,7 @@ Cinq outils écrits pour ce bureau, dans la même palette :
 
 | Outil | Rôle | Accès |
 |:---|:---|:---|
-| [hdg-files](https://github.com/hdg-zero/hdg-files) | Fichiers | <kbd>SUPER</kbd> + <kbd>E</kbd>, ouverture des dossiers, « Afficher dans le dossier » |
+| [hdg-files](https://github.com/hdg-zero/hdg-files) | Fichiers | <kbd>SUPER</kbd> + <kbd>E</kbd>, ouverture des dossiers, « Afficher dans le dossier », fenêtres « Ouvrir » et « Enregistrer sous » des autres applications |
 | [hdg-nm](https://github.com/hdg-zero/hdg-nm) | Wi-Fi, filaire, VPN | <kbd>SUPER</kbd> + <kbd>N</kbd>, clic droit sur le réseau dans la barre ou sur la tuile Wi-Fi |
 | [hdg-bluetooth](https://github.com/hdg-zero/hdg-bluetooth) | Service et gestionnaire Bluetooth | <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>B</kbd>, clic droit sur la tuile Bluetooth |
 | [hdg-disk](https://github.com/hdg-zero/hdg-disk) | Espace disque, volumes, santé, montage automatique | <kbd>SUPER</kbd> + <kbd>D</kbd>, menu d'un dossier dans hdg-files |
@@ -160,6 +160,7 @@ Au touchpad (`hl.gesture`) : 3 doigts gauche/droite pour changer de bureau (inst
 | Les fonds d'écran proposés et leurs accents | `.config/quickshell/wallpaper/WallpaperService.qml` (images dans `.config/hypr/picture/`) |
 | Les modules de la barre et leur ordre | `.config/quickshell/bar/sections/` |
 | L'écran de verrouillage et la veille | `.config/hypr/hyprlock.conf`, `.config/hypr/hypridle.conf` |
+| Le sélecteur de fichiers des applications (hdg-files, sinon GTK) | `.config/xdg-desktop-portal/hyprland-portals.conf` (une fois le dossier lié, `hdg-files --set-portal` et `--unset-portal` modifient le fichier du dépôt) |
 | Les variables d'environnement UWSM | `.config/uwsm/env`, `.config/uwsm/env-hyprland` |
 
 ## Documentation
