@@ -108,7 +108,7 @@ La barre, les popups, le panneau, l'OSD et les toasts utilisent directement les 
 - **Presse-papier (`ClipboardModule` + `ClipboardPopup`) :** Clic pour parcourir l'historique cliphist ; confirmation en 2 clics pour *Tout effacer*, et raccourci `:` dans le lanceur pour la recherche clavier.
 - **󰅶 Mode Caféine (`CaffeineModule`) :** Bascule directe au clic du maintien de l'écran allumé (inhibition Wayland native `idle-inhibit-unstable-v1`).
 - **󰃠 Luminosité (`BacklightModule` + `BacklightService`) :** Réglage à la molette (pas de 3%) et lecture sysfs mutualisée via `FileView` (zéro fork par écran).
-- **󰕾 Volume Audio (`VolumeModule` + `VolumePopup`) :** Bascule entre sorties PipeWire et curseur au clic gauche, muet au clic milieu, `pavucontrol` au clic droit, réglage à la molette (pas de 5%).
+- **󰕾 Volume Audio (`VolumeModule` + `VolumePopup`) :** Bascule entre sorties PipeWire et curseur au clic gauche, muet au clic milieu, `hdg-audio` au clic droit, réglage à la molette (pas de 5%).
 - **󰁹 Batterie (`BatteryModule` + `BatteryPopup`) :** Pourcentage et état UPower, popup avec autonomie, consommation en watts et gouverneur CPU (`scaling_governor`, compatible `auto-cpufreq`).
 - **󰂚 Centre de Contrôle (`NotificationButton`) :** Ouvre le Centre de Contrôle Quickshell (`NotificationService.togglePanel()`), badge du nombre de notifications non lues.
 - **󰥔 Horloge (`ClockModule` + `ClockPopup`) :** Heure `HH:mm` cadencée à la minute, popup avec calendrier navigable par mois (`‹`/`›` et retour à aujourd'hui) et uptime formaté.

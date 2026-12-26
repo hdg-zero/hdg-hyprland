@@ -33,7 +33,7 @@ L’ordre reste : lanceur, bureaux, CPU, RAM, réseau, musique ; titre actif ; f
 | Tray | Activation, activation secondaire et molette transmises aux applications ; filtrage actuel de l’icône réseau conservé. |
 | Caféine | Clic : bascule ; survol ou clic droit : popup ; inhibition d’inactivité inchangée. |
 | Luminosité | Survol ou clic : popup ; molette : pas de 3 %. |
-| Volume | Survol ou clic : popup ; clic droit : pavucontrol ; molette : pas de 5 %, jusqu’à 150 %. |
+| Volume | Survol ou clic : popup ; clic droit : hdg-audio ; molette : pas de 5 %, jusqu’à 150 %. |
 | Batterie | Survol ou clic : popup ; charge et état en direct ; masquage sans batterie. |
 | Notifications | Clic : panneau ; clic droit : DND ; compteur et état conservés. |
 | Horloge | Heure à la minute ; survol ou clic : calendrier. |

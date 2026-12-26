@@ -10,6 +10,7 @@ et ce projet adhère au versionnage sémantique.
 ### Ajouté
 - **Outils hdg intégrés au bureau** (`programs.lua`, `binds.lua`, `hyprland.lua`, `NetworkModule.qml`, `NetworkPopup.qml`, `QuickSettings.qml`, `PopupIconButton.qml`) : [hdg-files](https://github.com/hdg-zero/hdg-files), [hdg-nm](https://github.com/hdg-zero/hdg-nm), [hdg-bluetooth](https://github.com/hdg-zero/hdg-bluetooth) et [hdg-disk](https://github.com/hdg-zero/hdg-disk). Raccourcis <kbd>SUPER</kbd> + <kbd>N</kbd> (réseau), <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>B</kbd> (Bluetooth) et <kbd>SUPER</kbd> + <kbd>D</kbd> (stockage) ; clic droit sur les tuiles Wi-Fi et Bluetooth du centre de contrôle.
 - **Installation des outils hdg** (`install/packages/hdg-tools.txt`, `02-packages.sh`, `03-services.sh`, `check-dependencies.sh`) : construction depuis leurs dépôts, activation du service et de l'agent Bluetooth, hdg-files défini par défaut.
+- **Installation de [hdg-audio](https://github.com/hdg-zero/hdg-audio)** (`02-packages.sh`, `check-dependencies.sh`) : dépendance obligatoire, installée dans tous les modes depuis sa dernière version GitHub, après vérification de la somme de contrôle.
 
 ### Modifié
 - **Remplacements** : <kbd>SUPER</kbd> + <kbd>E</kbd> ouvre hdg-files au lieu de Nautilus ; la barre et l'alias `wifi-config` ouvrent hdg-nm au lieu de `nmtui` et `nm-connection-editor` ; `fix-bt` appelle `hdg-bluetooth reset` au lieu de recharger `btusb`. **Mise à jour d'une installation existante :**
@@ -18,8 +19,11 @@ et ce projet adhère au versionnage sémantique.
   sudo systemctl disable --now bluetooth && sudo systemctl enable --now hdg-bluetooth
   systemctl --user enable --now hdg-bluetooth-agent
   ```
+- **hdg-audio remplace pavucontrol** (`AudioService.qml`, `VolumeModule.qml`, `VolumePopup.qml`, `hyprland.lua`) : clic droit sur le volume et bouton de la popup, fenêtre flottante et centrée.
+- **Touches de volume et de silence** (`binds.lua`) : `hdg-audio` au lieu de `wpctl`, qui effaçait la balance. Limite de 150 % conservée, hausse progressive.
 
 ### Supprimé
+- **`pavucontrol`** du catalogue optionnel, et `wpctl` des dépendances vérifiées : plus rien ne l'appelle.
 - **`nautilus`, `nm-connection-editor`, `blueman` et `bluez-utils`** des catalogues d'installation, et démarrage automatique de `blueman-applet`, remplacé par l'agent de hdg-bluetooth. `bluez` reste installé comme solution de repli, `udiskie` reste pour le montage automatique des clés USB.
 
 ## [v0.3.0] - 2026-12-23

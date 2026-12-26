@@ -51,7 +51,7 @@ Pas de Waybar, de SwayNC, de wlogout ni de rofi : la barre, les popups, le centr
 
 ### Applications intégrées
 
-Quatre outils écrits pour ce bureau, dans la même palette :
+Cinq outils écrits pour ce bureau, dans la même palette :
 
 | Outil | Rôle | Accès |
 |:---|:---|:---|
@@ -59,6 +59,7 @@ Quatre outils écrits pour ce bureau, dans la même palette :
 | [hdg-nm](https://github.com/hdg-zero/hdg-nm) | Wi-Fi, filaire, VPN | <kbd>SUPER</kbd> + <kbd>N</kbd>, clic droit sur le réseau dans la barre ou sur la tuile Wi-Fi |
 | [hdg-bluetooth](https://github.com/hdg-zero/hdg-bluetooth) | Service et gestionnaire Bluetooth | <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>B</kbd>, clic droit sur la tuile Bluetooth |
 | [hdg-disk](https://github.com/hdg-zero/hdg-disk) | Espace disque, volumes, santé | <kbd>SUPER</kbd> + <kbd>D</kbd>, menu d'un dossier dans hdg-files |
+| [hdg-audio](https://github.com/hdg-zero/hdg-audio) | Mélangeur PipeWire | Clic droit sur le volume dans la barre, bouton de sa popup, touches de volume du clavier |
 
 ## Design
 
@@ -87,8 +88,9 @@ Les maquettes interactives des choix de design sont dans `docs/` : [barre](docs/
 Une machine **Arch Linux** déjà installée (réseau actif et utilisateur standard avec `sudo`). Le script `setup.sh` installe automatiquement les paquets officiels, `yay`, les services systemd, le gestionnaire de connexion (`greetd` + `tuigreet` recommandé, `ly`, `sddm` ou inchangé) et les liens symboliques dans `~/.config` et `~/.bashrc` :
 
 - **Socle obligatoire (`install/packages/official-core.txt`) :** `hyprland` (0.57+), `quickshell` (0.3.2+), `uwsm`, `kitty`, `hypridle`, `hyprlock`, `hyprpaper`, `hyprpolkitagent`, `hyprshot`, portails Wayland, PipeWire/WirePlumber, UPower, NetworkManager, BlueZ, `brightnessctl`, `playerctl`, `wl-clipboard`, `cliphist`, `libnotify`, polices `Inter` (`inter-font`) et `JetBrainsMono Nerd Font`, `bat`, `eza`, `fd` et `ripgrep`.
-- **Optionnels (`install/packages/optional-*.txt`) :** `starship`, `btop`, `pavucontrol`, `hyprsunset`, `udiskie`, `jq`, `earlyoom`, `bitwarden`, `mullvad-vpn`, `imagemagick`, `ghostscript`.
-- **Outils hdg (`install/packages/hdg-tools.txt`) :** compilés depuis leurs dépôts avec les outils bureau optionnels, voir [Applications intégrées](#applications-intégrées).
+- **hdg-audio :** obligatoire pour les touches de volume, installé depuis sa dernière version GitHub après vérification de la somme de contrôle.
+- **Optionnels (`install/packages/optional-*.txt`) :** `starship`, `btop`, `hyprsunset`, `udiskie`, `jq`, `earlyoom`, `bitwarden`, `mullvad-vpn`, `imagemagick`, `ghostscript`.
+- **Autres outils hdg (`install/packages/hdg-tools.txt`) :** compilés depuis leurs dépôts avec les outils bureau optionnels, voir [Applications intégrées](#applications-intégrées).
 
 Le script `check-dependencies.sh` vérifie automatiquement la présence des dépendances à la fin de l'installation.
 
