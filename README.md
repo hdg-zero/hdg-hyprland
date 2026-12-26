@@ -12,6 +12,8 @@
 [![Version](https://img.shields.io/github/v/tag/hdg-zero/hdg-hyprland?style=flat-square&color=8297a6&label=version)](CHANGELOG.md)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-8297a6?style=flat-square)](LICENSE)
 
+**[Site du projet](https://hdg-zero.github.io/hdg-hyprland/)**
+
 </div>
 
 Pas de Waybar, de SwayNC, de wlogout ni de rofi : la barre, les popups, le centre de contrôle, les notifications et le lanceur forment **une seule application Quickshell**, avec la même palette, les mêmes coins et la même typographie partout. Les fenêtres secondaires ne sont créées qu'à l'ouverture, et toutes les dimensions suivent la taille de l'écran, du 720p au 4K.
@@ -51,7 +53,7 @@ Pas de Waybar, de SwayNC, de wlogout ni de rofi : la barre, les popups, le centr
 
 ### Applications intégrées
 
-Cinq outils écrits pour ce bureau, dans la même palette :
+Cinq outils écrits pour ce bureau, dans la même palette ([les voir sur le site](https://hdg-zero.github.io/hdg-hyprland/#applications)) :
 
 | Outil | Rôle | Accès |
 |:---|:---|:---|

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hdg-hyprland, un bureau et ses applications</title>
+<meta name="description" content="Bureau Hyprland pour Arch Linux : un shell écrit en Quickshell et ses applications assorties, hdg-files, hdg-nm, hdg-bluetooth, hdg-disk et hdg-audio.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://hdg-zero.github.io/hdg-hyprland/">
+<meta property="og:title" content="hdg-hyprland, un bureau et ses applications">
+<meta property="og:description" content="Un shell Quickshell et ses applications assorties pour Hyprland et Arch Linux.">
+<meta property="og:image" content="https://hdg-zero.github.io/hdg-hyprland/img/apercu.png">
+<link rel="canonical" href="https://hdg-zero.github.io/hdg-hyprland/">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+<noscript><style>.desk { display: none; }</style></noscript>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#haut"><img src="logo.svg" alt="" width="28" height="28"> hdg-hyprland</a>
+  <nav aria-label="Sections">
+    <a href="#applications">Applications</a>
+    <a href="#shell">Shell</a>
+    <a href="#installer">Installer</a>
+    <a href="#raccourcis">Raccourcis</a>
+    <a href="https://github.com/hdg-zero/hdg-hyprland">GitHub</a>
+  </nav>
+</header>
+
+<main id="haut">
+  <section class="hero">
+    <h1>Un bureau Hyprland et ses applications</h1>
+    <p>Sur Arch Linux, la barre, le lanceur et les notifications forment un seul shell Quickshell. Fichiers, réseau, Bluetooth, stockage et son ont chacun leur application, dans la même palette.</p>
+    <p class="actions">
+      <a class="button primary" href="#applications">Voir les applications</a>
+      <a class="button" href="#installer">Installer le bureau</a>
+    </p>
+  </section>
+
+  <!-- Bureau de démonstration : app.js y crée une fenêtre et un bouton par article de #applications. -->
+  <div class="desk" id="desk" role="group" aria-label="Bureau de démonstration">
+    <div class="screen">
+      <div class="bar">
+        <span class="spaces" aria-hidden="true"><i class="on">1</i><i>2</i><i>3</i><i>4</i></span>
+        <span class="title" id="bar-title" aria-hidden="true"></span>
+        <time id="bar-clock" aria-hidden="true"></time>
+      </div>
+      <div class="windows" id="windows"></div>
+    </div>
+    <div class="launch" id="launch"></div>
+    <p class="status"><span id="status" aria-live="polite"></span> <a id="status-link" href="#applications" hidden></a></p>
+    <p class="note">Captures réelles, données d’exemple. Au clavier : la lettre du raccourci sans SUPER, C pour fermer.</p>
+  </div>
+
+  <section id="applications">
+    <h2>Les applications</h2>
+    <p>Chacune s’installe seule, sans le reste du bureau, et possède son propre site.</p>
+
+    <!--
+      Une application = un article. Pour en ajouter une : copier un bloc, puis déposer img/<nom>.svg (icône) et
+      img/<nom>.webp (capture). data-key : lettre du raccourci ; data-float : fenêtre flottante dans Hyprland ;
+      data-open : ouverte au chargement ; data-size : dimensions de la capture.
+    -->
+    <div class="apps">
+      <article data-app="hdg-files" data-key="e" data-label="Fichiers" data-size="1080x680" data-open>
+        <img src="img/hdg-files.svg" alt="" width="56" height="56">
+        <h3>hdg-files</h3>
+        <p>Gestionnaire de fichiers où tout s’annule : copie sûre, renommage par lot, et fenêtres « Ouvrir » et « Enregistrer sous » des autres applications.</p>
+        <dl>
+          <dt>Ouvrir</dt><dd><kbd>SUPER</kbd> <kbd>E</kbd></dd>
+          <dt>Remplace</dt><dd>Nautilus</dd>
+        </dl>
+        <p class="links"><a class="button primary" href="https://hdg-zero.github.io/hdg-files/">Site de hdg-files</a> <a href="https://github.com/hdg-zero/hdg-files">Code</a></p>
+      </article>
+
+      <article data-app="hdg-disk" data-key="d" data-label="Stockage" data-size="1400x860" data-open>
+        <img src="img/hdg-disk.svg" alt="" width="56" height="56">
+        <h3>hdg-disk</h3>
+        <p>Montre ce qui remplit le disque et à quel programme cela appartient, nettoie après simulation, monte les clés USB et surveille la santé des disques.</p>
+        <dl>
+          <dt>Ouvrir</dt><dd><kbd>SUPER</kbd> <kbd>D</kbd></dd>
+          <dt>Remplace</dt><dd>udiskie</dd>
+        </dl>
+        <p class="links"><a class="button primary" href="https://hdg-zero.github.io/hdg-disk/">Site de hdg-disk</a> <a href="https://github.com/hdg-zero/hdg-disk">Code</a></p>
+      </article>
+
+      <article data-app="hdg-audio" data-key="a" data-label="Son" data-size="1290x960" data-float>
+        <img src="img/hdg-audio.svg" alt="" width="56" height="56">
+        <h3>hdg-audio</h3>
+        <p>Mélangeur pour PipeWire et WirePlumber : volumes, sorties, profils et codecs, en fenêtre ou en ligne de commande.</p>
+        <dl>
+          <dt>Ouvrir</dt><dd>clic droit sur le volume</dd>
+          <dt>Remplace</dt><dd>pavucontrol</dd>
+        </dl>
+        <p class="links"><a class="button primary" href="https://hdg-zero.github.io/hdg-audio/">Site de hdg-audio</a> <a href="https://github.com/hdg-zero/hdg-audio">Code</a></p>
+      </article>
+
+      <article data-app="hdg-bluetooth" data-key="b" data-label="Bluetooth" data-size="660x1020" data-float data-open>
+        <img src="img/hdg-bluetooth.svg" alt="" width="56" height="56">
+        <h3>hdg-bluetooth</h3>
+        <p>Le service Bluetooth, sa ligne de commande et son interface en un seul paquet, derrière la même API que BlueZ.</p>
+        <dl>
+          <dt>Ouvrir</dt><dd><kbd>SUPER</kbd> <kbd>SHIFT</kbd> <kbd>B</kbd></dd>
+          <dt>Remplace</dt><dd>bluetoothd, Blueman</dd>
+        </dl>
+        <p class="links"><a class="button primary" href="https://hdg-zero.github.io/hdg-bluetooth/">Site de hdg-bluetooth</a> <a href="https://github.com/hdg-zero/hdg-bluetooth">Code</a></p>
+      </article>
+
+      <article data-app="hdg-nm" data-key="n" data-label="Réseau" data-size="1300x875" data-float>
+        <img src="img/hdg-nm.svg" alt="" width="56" height="56">
+        <h3>hdg-nm</h3>
+        <p>Wi-Fi, filaire et VPN avec NetworkManager, en fenêtre ou en mode texte. Son site fait tourner la véritable interface texte.</p>
+        <dl>
+          <dt>Ouvrir</dt><dd><kbd>SUPER</kbd> <kbd>N</kbd></dd>
+          <dt>Remplace</dt><dd>nmtui, nm-connection-editor</dd>
+        </dl>
+        <p class="links"><a class="button primary" href="https://hdg-zero.github.io/hdg-nm/">Site de hdg-nm</a> <a href="https://github.com/hdg-zero/hdg-nm">Code</a></p>
+      </article>
+    </div>
+  </section>
+
+  <section id="shell">
+    <h2>Le shell qui les relie</h2>
+    <p>Une seule application Quickshell remplace Waybar, SwayNC, wlogout et rofi. Les fenêtres secondaires ne sont créées qu’à l’ouverture.</p>
+    <div class="parts">
+      <div>
+        <h3>Barre d’état</h3>
+        <p>Une par écran : bureaux, processeur, mémoire, débit réseau, musique, fenêtres ouvertes, presse-papiers, volume, batterie et calendrier.</p>
+      </div>
+      <div>
+        <h3>Centre de contrôle</h3>
+        <p>Réglages rapides, profils d’écrans, fonds d’écran, notifications groupées par application et bloc-notes.</p>
+      </div>
+      <div>
+        <h3>Session</h3>
+        <p>Hyprland configuré en Lua, services suivis par systemd avec UWSM, verrouillage garanti avant la mise en veille.</p>
+      </div>
+      <div>
+        <h3>Lanceur</h3>
+        <p>Les applications les plus lancées d’abord. Un préfixe change de mode :</p>
+        <dl class="prefixes">
+          <dt><code>&gt;</code></dt><dd>commande dans Kitty</dd>
+          <dt><code>=</code></dt><dd>calcul en direct</dd>
+          <dt><code>@</code></dt><dd>fenêtre ouverte</dd>
+          <dt><code>:</code></dt><dd>presse-papiers</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="installer">
+    <h2>Installer le bureau</h2>
+    <p>Il faut une machine Arch Linux déjà installée, avec le réseau et un utilisateur <code>sudo</code>. L’assistant pose les paquets, les services et les liens de configuration ; la simulation montre tout sans rien modifier.</p>
+    <div class="code">
+      <pre id="install-cmd" tabindex="0"><code>git clone https://github.com/hdg-zero/hdg-hyprland.git
+cd hdg-hyprland
+./setup.sh --dry-run
+./setup.sh</code></pre>
+      <button type="button" id="copy">Copier</button>
+    </div>
+    <p>Les fichiers existants sont sauvegardés. Les modes non interactifs sont décrits dans le <a href="https://github.com/hdg-zero/hdg-hyprland/blob/main/install/README.md">guide d’installation</a>.</p>
+  </section>
+
+  <section id="raccourcis">
+    <h2>Les raccourcis à connaître</h2>
+    <dl class="keys">
+      <div><dt><kbd>SUPER</kbd> <kbd>Espace</kbd></dt><dd>Lanceur</dd></div>
+      <div><dt><kbd>SUPER</kbd> <kbd>F</kbd></dt><dd>Centre de contrôle</dd></div>
+      <div><dt><kbd>SUPER</kbd> <kbd>Q</kbd></dt><dd>Terminal</dd></div>
+      <div><dt><kbd>SUPER</kbd> <kbd>C</kbd></dt><dd>Fermer la fenêtre</dd></div>
+      <div><dt><kbd>SUPER</kbd> <kbd>1</kbd> à <kbd>0</kbd></dt><dd>Aller à un bureau</dd></div>
+      <div><dt><kbd>SUPER</kbd> <kbd>S</kbd></dt><dd>Bureau spécial</dd></div>
+      <div><dt><kbd>SUPER</kbd> <kbd>U</kbd></dt><dd>Capturer une zone</dd></div>
+      <div><dt><kbd>SUPER</kbd> <kbd>SHIFT</kbd> <kbd>L</kbd></dt><dd>Verrouiller</dd></div>
+    </dl>
+    <p>Ils fonctionnent en AZERTY et en QWERTY. La <a href="https://github.com/hdg-zero/hdg-hyprland#raccourcis-clavier">liste complète</a> est dans le dépôt.</p>
+  </section>
+</main>
+
+<footer>
+  <a href="https://github.com/hdg-zero/hdg-hyprland">Dépôt</a>
+  <a href="https://github.com/hdg-zero/hdg-hyprland/blob/main/docs/architecture.md">Architecture</a>
+  <a href="https://github.com/hdg-zero/hdg-hyprland/blob/main/docs/quickshell-verre-noir.md">Design Verre noir</a>
+  <a href="https://github.com/hdg-zero/hdg-hyprland/blob/main/CHANGELOG.md">Journal des versions</a>
+  <a href="https://github.com/hdg-zero/hdg-hyprland/blob/main/LICENSE">Licence MIT</a>
+</footer>
+</body>
+</html>
