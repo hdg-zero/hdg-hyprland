@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Même tuile et mêmes teintes que l'icône de hdg-disk. Même dessin que ui/components/Logo.qml. -->
+  <rect x="24" y="24" width="464" height="464" rx="120" fill="#000000" stroke="#2b333a" stroke-width="8"/>
+  <!-- Rune du Bluetooth -->
+  <path d="M 256 292 V 402 L 348 329 L 287 281 M 164 183 L 225 231 M 164 329 L 225 281" fill="none" stroke="#3c464f" stroke-width="38"/>
+  <!-- Boucle détachée : l'appareil relié -->
+  <path d="M 256 220 V 110 L 348 183 L 287 231" fill="none" stroke="#9fb6c6" stroke-width="38"/>
+  <circle cx="256" cy="256" r="24" fill="#eef1f4"/>
+</svg>
