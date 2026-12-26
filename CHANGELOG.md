@@ -11,6 +11,11 @@ et ce projet adhère au versionnage sémantique.
 - **Outils hdg intégrés au bureau** (`programs.lua`, `binds.lua`, `hyprland.lua`, `NetworkModule.qml`, `NetworkPopup.qml`, `QuickSettings.qml`, `PopupIconButton.qml`) : [hdg-files](https://github.com/hdg-zero/hdg-files), [hdg-nm](https://github.com/hdg-zero/hdg-nm), [hdg-bluetooth](https://github.com/hdg-zero/hdg-bluetooth) et [hdg-disk](https://github.com/hdg-zero/hdg-disk). Raccourcis <kbd>SUPER</kbd> + <kbd>N</kbd> (réseau), <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>B</kbd> (Bluetooth) et <kbd>SUPER</kbd> + <kbd>D</kbd> (stockage) ; clic droit sur les tuiles Wi-Fi et Bluetooth du centre de contrôle.
 - **Installation des outils hdg** (`install/packages/hdg-tools.txt`, `02-packages.sh`, `03-services.sh`, `check-dependencies.sh`) : construction depuis leurs dépôts, activation du service et de l'agent Bluetooth, hdg-files défini par défaut.
 - **Installation de [hdg-audio](https://github.com/hdg-zero/hdg-audio)** (`02-packages.sh`, `check-dependencies.sh`) : dépendance obligatoire, installée dans tous les modes depuis sa dernière version GitHub, après vérification de la somme de contrôle.
+- **Sélecteur de fichiers [hdg-files](https://github.com/hdg-zero/hdg-files#sélecteur-de-fichiers) (0.2.0+)** (`xdg-desktop-portal/hyprland-portals.conf`, `hyprland.lua`, `05-dotfiles.sh`, `IconResolver.js`) : fenêtres « Ouvrir » et « Enregistrer sous » des autres applications, flottantes et centrées, avec GTK en repli. La capture et le partage d'écran restent à Hyprland. Une fois le dossier lié, `hdg-files --set-portal` et `--unset-portal` modifient le fichier du dépôt. **Mise à jour d'une installation existante**, hors partage d'écran :
+  ```bash
+  ./setup.sh --only dotfiles
+  systemctl --user restart xdg-desktop-portal.service
+  ```
 
 ### Modifié
 - **Remplacements** : <kbd>SUPER</kbd> + <kbd>E</kbd> ouvre hdg-files au lieu de Nautilus ; la barre et l'alias `wifi-config` ouvrent hdg-nm au lieu de `nmtui` et `nm-connection-editor` ; `fix-bt` appelle `hdg-bluetooth reset` au lieu de recharger `btusb`. **Mise à jour d'une installation existante :**

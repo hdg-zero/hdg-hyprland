@@ -122,6 +122,8 @@ graph TD
     ├── uwsm/
     │   ├── env                          # Variables d'environnement partagées Wayland
     │   └── env-hyprland                 # Variables d'environnement spécifiques à Hyprland
+    ├── xdg-desktop-portal/
+    │   └── hyprland-portals.conf        # Choix des portails XDG (sélecteur de fichiers hdg-files)
     └── quickshell/
         ├── shell.qml                    # Point d'entrée ShellRoot (chargement à la demande)
         ├── theme/

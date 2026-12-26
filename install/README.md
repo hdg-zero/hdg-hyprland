@@ -104,6 +104,19 @@ L'étape `03-services.sh` reste strictement idempotente et ignore les unités d�
 
 ---
 
+## Sélecteur de fichiers (portail XDG)
+
+L'étape `05-dotfiles.sh` lie aussi `.config/xdg-desktop-portal`. Son `hyprland-portals.conf` confie les fenêtres « Ouvrir » et « Enregistrer sous » à [hdg-files](https://github.com/hdg-zero/hdg-files#sélecteur-de-fichiers) (0.2.0+), ou à GTK s'il n'est pas installé au démarrage du portail.
+
+- Il remplace le fichier du système : gardez la ligne `default`, dont dépendent la capture et le partage d'écran.
+- Un dossier `~/.config/xdg-desktop-portal` existant est sauvegardé en `.bak.<timestamp>`, comme les autres.
+- Une fois le dossier lié, `hdg-files --set-portal` et `--unset-portal` modifient le fichier du dépôt.
+- `hdg-files-portal.service` est lancé par D-Bus à la demande : ne pas l'activer.
+
+Pour appliquer un changement, hors partage d'écran : `systemctl --user restart xdg-desktop-portal.service`.
+
+---
+
 ## Profils d'écrans multi-PC
 
 Le profil versionné `.config/hypr/profiles/default.lua` est volontairement **générique** (`mode = "preferred"`, `position = "auto"`, `scale = "auto"`, `bitdepth = 8`) afin de démarrer proprement sur n'importe quel ordinateur.

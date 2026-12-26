@@ -75,7 +75,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
   log_info "(Mode simulation --dry-run : aucune modification effectuée)"
 fi
 
-for dir in hypr kitty quickshell uwsm; do
+for dir in hypr kitty quickshell uwsm xdg-desktop-portal; do
   link_item "$REPO_DIR/.config/$dir" "$CONFIG_DIR/$dir"
 done
 

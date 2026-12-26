@@ -144,6 +144,10 @@ test('setup.sh --only dotfiles est idempotent et sauvegarde les fichiers existan
         writeFileSync(join(tempHome, '.bashrc'), '# ancien bashrc\n', 'utf8');
         mkdirSync(join(tempConfig, 'kitty'), { recursive: true });
         writeFileSync(join(tempConfig, 'kitty', 'kitty.conf'), '# ancien kitty\n', 'utf8');
+        // Dossier créé par `hdg-files --set-portal`.
+        const portalConf = join('xdg-desktop-portal', 'hyprland-portals.conf');
+        mkdirSync(join(tempConfig, 'xdg-desktop-portal'));
+        writeFileSync(join(tempConfig, portalConf), '# ancien portail\n', 'utf8');
 
         const env = { ...process.env, HOME: tempHome, XDG_CONFIG_HOME: tempConfig };
 
@@ -158,7 +162,7 @@ test('setup.sh --only dotfiles est idempotent et sauvegarde les fichiers existan
         // Exécution réelle : liens créés + sauvegardes .bak.*.
         execFileSync(setupScript, ['--only', 'dotfiles'], { encoding: 'utf8', env });
 
-        for (const dir of ['hypr', 'kitty', 'quickshell', 'uwsm']) {
+        for (const dir of ['hypr', 'kitty', 'quickshell', 'uwsm', 'xdg-desktop-portal']) {
             const dest = join(tempConfig, dir);
             assert.equal(lstatSync(dest).isSymbolicLink(), true, `${dest} devrait être un lien`);
             assert.equal(readlinkSync(dest), join(repoRoot, '.config', dir));
@@ -176,6 +180,12 @@ test('setup.sh --only dotfiles est idempotent et sauvegarde les fichiers existan
         const cfgBackupsBefore = readdirSync(tempConfig).filter((f) => f.startsWith('kitty.bak.'));
         assert.equal(homeBackupsBefore.length, 1);
         assert.equal(cfgBackupsBefore.length, 1);
+        const portalBackups = readdirSync(tempConfig).filter((f) => f.startsWith('xdg-desktop-portal.bak.'));
+        assert.equal(portalBackups.length, 1);
+        assert.equal(
+            readFileSync(join(tempConfig, portalBackups[0], 'hyprland-portals.conf'), 'utf8'),
+            '# ancien portail\n'
+        );
 
         // Seconde exécution : idempotence, aucune nouvelle sauvegarde.
         const secondOut = execFileSync(setupScript, ['--only', 'dotfiles'], {
@@ -194,6 +204,27 @@ test('setup.sh --only dotfiles est idempotent et sauvegarde les fichiers existan
     } finally {
         rmSync(tempHome, { recursive: true, force: true });
     }
+});
+
+test('le portail garde la capture à Hyprland et GTK en repli du sélecteur hdg-files', () => {
+    // Ce fichier remplace celui du système : sans « default », la capture d'écran se perdrait.
+    const conf = parsePkgFile(join(repoRoot, '.config/xdg-desktop-portal/hyprland-portals.conf'));
+    assert.deepEqual(conf, [
+        '[preferred]',
+        'default=hyprland;gtk',
+        'org.freedesktop.impl.portal.FileChooser=hdg-files;gtk',
+    ]);
+    const core = parsePkgFile(join(pkgDir, 'official-core.txt'));
+    for (const pkg of ['xdg-desktop-portal', 'xdg-desktop-portal-hyprland', 'xdg-desktop-portal-gtk'])
+        assert.ok(core.includes(pkg), `${pkg} absent`);
+
+    // La règle flottante vise le sélecteur, pas la fenêtre principale de hdg-files.
+    const rules = readFileSync(join(repoRoot, '.config/hypr/hyprland.lua'), 'utf8');
+    const [, luaClass] = rules.match(/name = "float-system-utilities",\s*match = \{\s*class = "([^"]+)"/);
+    const floating = new RegExp(luaClass.replaceAll('\\\\', '\\'));
+    assert.match('io.github.hdg_zero.Files.Portal', floating);
+    assert.match('xdg-desktop-portal-gtk', floating);
+    assert.doesNotMatch('io.github.hdg_zero.Files', floating);
 });
 
 test('aucun chemin absolu utilisateur en dur dans setup.sh et install/', () => {
