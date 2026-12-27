@@ -1,5 +1,8 @@
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
+const { createHash } = require('node:crypto');
 const {
+    appendFileSync,
+    cpSync,
     existsSync,
     lstatSync,
     mkdirSync,
@@ -133,6 +136,128 @@ test('hdg-audio est installé dans tous les modes, après vérification de sa so
         }
     } finally {
         rmSync(bin, { recursive: true, force: true });
+    }
+});
+
+test("agent-ws n'est installé que sur demande explicite, dans tous les modes", () => {
+    const modes = [['--yes', '--dm', 'none'], ['--minimal'], ['--only', 'packages']];
+    const run = (args) => execFileSync(setupScript, [...args, '--dry-run'], { encoding: 'utf8' });
+    for (const mode of modes) {
+        for (const extra of [[], ['--with-optional-desktop', '--with-optional-apps'], ['--no-agent-ws']])
+            assert.doesNotMatch(run([...mode, ...extra]), /agent-ws/, [...mode, ...extra].join(' '));
+        assert.match(run([...mode, '--with-agent-ws']), /\[DRY-RUN\][^\n]*agent-ws/, mode.join(' '));
+    }
+    for (const file of readdirSync(pkgDir))
+        assert.doesNotMatch(readFileSync(join(pkgDir, file), 'utf8'), /agent-ws/, file);
+});
+
+test("l'assistant interactif propose agent-ws avec « non » par défaut", () => {
+    const run = (args, input) =>
+        spawnSync(setupScript, ['--dm', 'none', '--dry-run', ...args], { encoding: 'utf8', input }).stdout;
+
+    const byDefault = run([], '\n\n\n\n');
+    assert.match(byDefault, /agent-ws \(agents IA\) +: non/);
+    assert.match(byDefault, /Simulation terminée/);
+    assert.doesNotMatch(byDefault, /releases\/latest\/download\/.*agent-ws/);
+
+    assert.match(run([], '\n\no\n\n'), /agent-ws \(agents IA\) +: oui[\s\S]*pacman -U .*agent-ws-any/);
+    // Avec l'option, la question n'est plus posée : une réponse de moins.
+    assert.match(run(['--with-agent-ws'], '\n\n\n'), /agent-ws \(agents IA\) +: oui[\s\S]*Simulation terminée/);
+});
+
+// Exécute réellement 02-packages.sh, avec de faux pacman, sudo et curl. `releases` donne, pour chaque
+// outil, le contenu du paquet et la somme publiée ; un outil absent simule un téléchargement en échec.
+// La copie de lib.sh accepte tout système : la CI tourne sous Ubuntu.
+function runPackagesStep(releases, env = {}) {
+    const dir = mkdtempSync(join(tmpdir(), 'hdg-hyprland-step-'));
+    const bin = join(dir, 'bin');
+    const calls = join(dir, 'calls');
+    try {
+        mkdirSync(bin);
+        mkdirSync(join(dir, 'tmp'));
+        writeFileSync(calls, '');
+        cpSync(installDir, join(dir, 'install'), { recursive: true });
+        appendFileSync(join(dir, 'install', 'lib.sh'), '\nrequire_arch_linux() { :; }\nrequire_non_root() { :; }\nrequire_network() { :; }\n');
+        for (const [name, { content, sums }] of Object.entries(releases)) {
+            mkdirSync(join(dir, name));
+            const file = { 'hdg-audio': 'hdg-audio-x86_64.pkg.tar.zst', 'agent-ws': 'agent-ws-any.pkg.tar.zst' }[name];
+            const digest = createHash('sha256').update(content).digest('hex');
+            writeFileSync(join(dir, name, file), content);
+            writeFileSync(join(dir, name, 'SHA256SUMS'), sums ?? `${digest}  ${file}\n`);
+        }
+        const stub = (name, body) => writeFileSync(join(bin, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
+        stub('pacman', 'exit 1');
+        stub('sudo', `[ "$1" = -v ] && exit 0\nprintf '%s\\n' "$*" >> '${calls}'`);
+        stub(
+            'curl',
+            `while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --output-dir) out="$2"; shift ;;
+    https://github.com/hdg-zero/*) name="\${1#https://github.com/hdg-zero/}"; name="\${name%%/*}"
+      cp "${dir}/$name/\${1##*/}" "$out/" 2>/dev/null || exit 22 ;;
+  esac
+  shift
+done`
+        );
+        const result = spawnSync(join(dir, 'install', 'steps', '02-packages.sh'), [], {
+            encoding: 'utf8',
+            env: {
+                ...process.env,
+                PATH: `${bin}:${process.env.PATH}`,
+                TMPDIR: join(dir, 'tmp'),
+                DRY_RUN: '0',
+                SKIP_AUR: '1',
+                INSTALL_OPTIONAL_DESKTOP: '0',
+                INSTALL_OPTIONAL_APPS: '0',
+                INSTALL_AGENT_WS: '0',
+                ...env,
+            },
+        });
+        const installed = readFileSync(calls, 'utf8').match(/pacman -U .*/g) ?? [];
+        return {
+            status: result.status,
+            output: result.stdout + result.stderr,
+            installed: installed.map((line) => line.replace(/ \S*\//, ' ')),
+            leftovers: readdirSync(join(dir, 'tmp')),
+        };
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
+}
+
+const HDG_AUDIO_INSTALL = 'pacman -U --needed --noconfirm hdg-audio-x86_64.pkg.tar.zst';
+const AGENT_WS_INSTALL = 'pacman -U --needed --noconfirm agent-ws-any.pkg.tar.zst';
+const audio = { content: 'audio' };
+
+test('02-packages.sh installe les paquets publiés quand leur somme est correcte', () => {
+    const without = runPackagesStep({ 'hdg-audio': audio, 'agent-ws': { content: 'agent' } });
+    assert.equal(without.status, 0, without.output);
+    assert.deepEqual(without.installed, [HDG_AUDIO_INSTALL]);
+    assert.doesNotMatch(without.output, /agent-ws/);
+
+    const both = runPackagesStep({ 'hdg-audio': audio, 'agent-ws': { content: 'agent' } }, { INSTALL_AGENT_WS: '1' });
+    assert.equal(both.status, 0, both.output);
+    assert.deepEqual(both.installed, [HDG_AUDIO_INSTALL, AGENT_WS_INSTALL]);
+    assert.deepEqual(both.leftovers, []);
+});
+
+test("un échec de téléchargement ou de somme de contrôle n'installe rien et ne bloque rien", () => {
+    const wrongSum = `${'0'.repeat(64)}  `;
+    const cases = [
+        ['agent-ws', undefined, /Échec du téléchargement de agent-ws/],
+        ['agent-ws', { content: 'x', sums: `${wrongSum}agent-ws-any.pkg.tar.zst\n` }, /Somme de contrôle de agent-ws incorrecte/],
+        ['agent-ws', { content: 'x', sums: `${wrongSum}autre.pkg.tar.zst\n` }, /Somme de contrôle de agent-ws incorrecte/],
+        ['hdg-audio', undefined, /touches de volume resteront sans effet/],
+        ['hdg-audio', { content: 'x', sums: `${wrongSum}hdg-audio-x86_64.pkg.tar.zst\n` }, /touches de volume resteront sans effet/],
+    ];
+    for (const [name, release, message] of cases) {
+        const releases = { 'hdg-audio': audio, 'agent-ws': { content: 'agent' }, [name]: release };
+        if (!release) delete releases[name];
+        const { status, output, installed, leftovers } = runPackagesStep(releases, { INSTALL_AGENT_WS: '1' });
+        assert.equal(status, 0, output);
+        assert.match(output, message);
+        assert.deepEqual(installed, [name === 'agent-ws' ? HDG_AUDIO_INSTALL : AGENT_WS_INSTALL]);
+        assert.deepEqual(leftovers, []);
     }
 });
 

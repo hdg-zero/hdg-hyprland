@@ -12,6 +12,7 @@ MODE="interactive"
 ONLY_STEP=""
 OPT_DESKTOP_OVERRIDE=""
 OPT_APPS_OVERRIDE=""
+OPT_AGENT_WS_OVERRIDE=""
 DM_OVERRIDE=""
 KEYMAP_OVERRIDE=""
 
@@ -36,6 +37,8 @@ Options :
       --no-optional-desktop    Exclut les outils bureau optionnels
       --with-optional-apps     Inclut les applications optionnelles (bitwarden, mullvad-vpn, etc.)
       --no-optional-apps       Exclut les applications optionnelles
+      --with-agent-ws          Inclut agent-ws (compte Linux et conteneur séparés pour les agents IA)
+      --no-agent-ws            Exclut agent-ws (défaut de tous les modes)
       --keymap <keymap>     Clavier console TTY pour greetd/ly (ex. fr-latin9)
       --skip-aur            Ignore yay et les paquets AUR
   -h, --help                Affiche cette aide
@@ -87,6 +90,14 @@ while [ "$#" -gt 0 ]; do
       ;;
     --no-optional-apps)
       OPT_APPS_OVERRIDE=0
+      shift
+      ;;
+    --with-agent-ws)
+      OPT_AGENT_WS_OVERRIDE=1
+      shift
+      ;;
+    --no-agent-ws)
+      OPT_AGENT_WS_OVERRIDE=0
       shift
       ;;
     --keymap)
@@ -188,6 +199,14 @@ run_wizard() {
     INSTALL_OPTIONAL_APPS=0
   fi
 
+  if [ -n "$OPT_AGENT_WS_OVERRIDE" ]; then
+    INSTALL_AGENT_WS="$OPT_AGENT_WS_OVERRIDE"
+  elif ask_yes_no "Installer agent-ws (compte Linux et conteneur séparés pour les agents IA) ?" "n"; then
+    INSTALL_AGENT_WS=1
+  else
+    INSTALL_AGENT_WS=0
+  fi
+
   if [ -n "$DM_OVERRIDE" ]; then
     DM_CHOICE="$DM_OVERRIDE"
     validate_dm "$DM_CHOICE"
@@ -208,6 +227,7 @@ run_wizard() {
   printf '  Assistant AUR yay           : %s\n' "$([ "$SKIP_AUR" -eq 1 ] && printf 'ignoré' || printf 'oui')"
   printf '  Outils bureau optionnels    : %s\n' "$(bool_label "$INSTALL_OPTIONAL_DESKTOP")"
   printf '  Applications optionnelles   : %s\n' "$(bool_label "$INSTALL_OPTIONAL_APPS")"
+  printf '  agent-ws (agents IA)        : %s\n' "$(bool_label "$INSTALL_AGENT_WS")"
   printf '  Display manager             : %s\n' "$(dm_label "$DM_CHOICE")"
   if [ -n "$CONSOLE_KEYMAP" ]; then
     printf '  Clavier console (KEYMAP)    : %s\n' "$CONSOLE_KEYMAP"
@@ -220,10 +240,17 @@ run_wizard() {
   fi
 }
 
+# Le paquet n'installe que les commandes : le compte et le conteneur demandent une étape interactive.
+agent_ws_needs_setup() {
+  [ "$INSTALL_AGENT_WS" -eq 1 ] && [ "$DRY_RUN" -eq 0 ] \
+    && command -v agent-ws >/dev/null 2>&1 && [ ! -e /etc/agent-ia-env.conf ]
+}
+
 case "$MODE" in
   minimal)
     INSTALL_OPTIONAL_DESKTOP="${OPT_DESKTOP_OVERRIDE:-0}"
     INSTALL_OPTIONAL_APPS="${OPT_APPS_OVERRIDE:-0}"
+    INSTALL_AGENT_WS="${OPT_AGENT_WS_OVERRIDE:-0}"
     DM_CHOICE="${DM_OVERRIDE:-none}"
     CONSOLE_KEYMAP="${KEYMAP_OVERRIDE:-}"
     validate_dm "$DM_CHOICE"
@@ -231,6 +258,7 @@ case "$MODE" in
   yes)
     INSTALL_OPTIONAL_DESKTOP="${OPT_DESKTOP_OVERRIDE:-1}"
     INSTALL_OPTIONAL_APPS="${OPT_APPS_OVERRIDE:-0}"
+    INSTALL_AGENT_WS="${OPT_AGENT_WS_OVERRIDE:-0}"
     DM_CHOICE="${DM_OVERRIDE:-greetd}"
     CONSOLE_KEYMAP="${KEYMAP_OVERRIDE:-}"
     validate_dm "$DM_CHOICE"
@@ -238,6 +266,7 @@ case "$MODE" in
   only)
     INSTALL_OPTIONAL_DESKTOP="${OPT_DESKTOP_OVERRIDE:-0}"
     INSTALL_OPTIONAL_APPS="${OPT_APPS_OVERRIDE:-0}"
+    INSTALL_AGENT_WS="${OPT_AGENT_WS_OVERRIDE:-0}"
     CONSOLE_KEYMAP="${KEYMAP_OVERRIDE:-}"
     if [ "$ONLY_STEP" = "dm" ]; then
       if [ -n "$DM_OVERRIDE" ]; then
@@ -258,7 +287,7 @@ case "$MODE" in
     ;;
 esac
 
-export DRY_RUN INSTALL_OPTIONAL_DESKTOP INSTALL_OPTIONAL_APPS SKIP_AUR DM_CHOICE CONSOLE_KEYMAP
+export DRY_RUN INSTALL_OPTIONAL_DESKTOP INSTALL_OPTIONAL_APPS INSTALL_AGENT_WS SKIP_AUR DM_CHOICE CONSOLE_KEYMAP
 
 STEPS_DIR="$REPO_DIR/install/steps"
 
@@ -280,6 +309,9 @@ if [ "$MODE" = "only" ]; then
       exit 2
       ;;
   esac
+  if agent_ws_needs_setup; then
+    log_info "Prochaine étape pour agent-ws : lancez 'agent-ws setup', puis 'hyprctl reload' dans la session."
+  fi
   exit 0
 fi
 
@@ -309,3 +341,6 @@ else
 fi
 printf '  3. (Optionnel) Personnalisez vos écrans dans %s/.config/hypr/profiles/local.lua\n' "$REPO_DIR"
 printf '     à partir du modèle %s/.config/hypr/profiles/local.lua.example.\n' "$REPO_DIR"
+if agent_ws_needs_setup; then
+  printf "  4. Lancez 'agent-ws setup' pour créer le compte et le conteneur de l'agent, puis 'hyprctl reload' dans la session.\n"
+fi
