@@ -53,7 +53,7 @@ Pas de Waybar, de SwayNC, de wlogout ni de rofi : la barre, les popups, le centr
 
 ### Applications intégrées
 
-Cinq outils écrits pour ce bureau, dans la même palette ([les voir sur le site](https://hdg-zero.github.io/hdg-hyprland/#applications)) :
+Cinq outils écrits pour ce bureau, dans la même palette ([les voir sur le site](https://hdg-zero.github.io/hdg-hyprland/#applications)), et agent-ws, facultatif :
 
 | Outil | Rôle | Accès |
 |:---|:---|:---|
@@ -62,6 +62,9 @@ Cinq outils écrits pour ce bureau, dans la même palette ([les voir sur le site
 | [hdg-bluetooth](https://github.com/hdg-zero/hdg-bluetooth) | Service et gestionnaire Bluetooth | <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>B</kbd>, clic droit sur la tuile Bluetooth |
 | [hdg-disk](https://github.com/hdg-zero/hdg-disk) | Espace disque, volumes, santé, montage automatique | <kbd>SUPER</kbd> + <kbd>D</kbd>, menu d'un dossier dans hdg-files |
 | [hdg-audio](https://github.com/hdg-zero/hdg-audio) | Mélangeur PipeWire | Clic droit sur le volume dans la barre, bouton de sa popup, touches de volume du clavier |
+| [agent-ws](https://github.com/hdg-zero/agent-ws) (facultatif) | Compte Linux et conteneur séparés pour les agents IA | <kbd>SUPER</kbd> + <kbd>A</kbd>, lanceur (« Agent IA ») |
+
+Si agent-ws est configuré, les fenêtres ouvertes par l'agent ont une bordure ambre de 3 px. Elle disparaît en plein écran : ne saisis pas de mot de passe dans une fenêtre plein écran que tu n'as pas ouverte. Détails dans [l'architecture](docs/architecture.md).
 
 ## Design
 
@@ -93,6 +96,7 @@ Une machine **Arch Linux** déjà installée (réseau actif et utilisateur stand
 - **hdg-audio :** obligatoire pour les touches de volume, installé depuis sa dernière version GitHub après vérification de la somme de contrôle.
 - **Optionnels (`install/packages/optional-*.txt`) :** `starship`, `btop`, `hyprsunset`, `jq`, `earlyoom`, `bitwarden`, `mullvad-vpn`, `imagemagick`, `ghostscript`.
 - **Autres outils hdg (`install/packages/hdg-tools.txt`) :** compilés depuis leurs dépôts avec les outils bureau optionnels, voir [Applications intégrées](#applications-intégrées).
+- **agent-ws (facultatif) :** jamais installé sans demande explicite, `--yes` compris. Réponds oui à la question de l'assistant ou passe `--with-agent-ws`, puis lance `agent-ws setup` et `hyprctl reload`. Sans lui, le bureau est identique, sans raccourci ni règle de fenêtre en plus.
 - **Montage automatique des clés USB et disques externes (facultatif) :** assuré par l'agent de [hdg-disk](https://github.com/hdg-zero/hdg-disk#montage-automatique) (0.6.0+), `hdg-disk-agent.service`, activé par `setup.sh` si hdg-disk est installé. Pour l'installer seul : `sudo pacman -U` avec le paquet de ses [versions publiées](https://github.com/hdg-zero/hdg-disk/releases), puis `systemctl --user enable --now hdg-disk-agent.service`. Sans hdg-disk, le reste du bureau fonctionne et les volumes se montent à la demande.
 
 Le script `check-dependencies.sh` vérifie automatiquement la présence des dépendances à la fin de l'installation.
@@ -112,7 +116,7 @@ cd hdg-hyprland
 ./setup.sh --only dotfiles
 ```
 
-Voir [install/README.md](install/README.md) pour les modes non interactifs (`--minimal`, `--yes`, `--dm`, `--keymap`, `--skip-aur`) et le détail des catalogues. Redémarre ensuite le PC pour ouvrir la session **Hyprland (uwsm-managed)** depuis `greetd`/`tuigreet` (ou ton gestionnaire de connexion).
+Voir [install/README.md](install/README.md) pour les modes non interactifs (`--minimal`, `--yes`, `--dm`, `--keymap`, `--skip-aur`, `--with-agent-ws`) et le détail des catalogues. Redémarre ensuite le PC pour ouvrir la session **Hyprland (uwsm-managed)** depuis `greetd`/`tuigreet` (ou ton gestionnaire de connexion).
 
 ## Raccourcis clavier
 
@@ -145,6 +149,7 @@ Les raccourcis des bureaux fonctionnent en **AZERTY (`fr`)** et en **QWERTY (`us
 | <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>C</kbd> | Mode Caféine (écran maintenu allumé) |
 | <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>Espace</kbd> | Changer de disposition clavier (`fr`/`us`) |
 | <kbd>SUPER</kbd> + <kbd>B</kbd> / <kbd>R</kbd> | Bitwarden / Mullvad |
+| <kbd>SUPER</kbd> + <kbd>A</kbd> | Terminal de l'agent IA, si agent-ws est installé |
 
 À la souris et au touchpad : <kbd>SUPER</kbd> + clic gauche (ou <kbd>CTRL</kbd> gauche) pour déplacer une fenêtre, <kbd>SUPER</kbd> + clic droit (ou <kbd>ALT</kbd> gauche) pour la redimensionner, <kbd>SUPER</kbd> + molette pour changer de bureau. Les touches multimédia (volume, luminosité, lecture) fonctionnent aussi écran verrouillé.
 
@@ -156,6 +161,7 @@ Au touchpad (`hl.gesture`) : 3 doigts gauche/droite pour changer de bureau (inst
 |:---|:---|
 | Les raccourcis | `.config/hypr/binds.lua` |
 | Le terminal, les gestionnaires (fichiers, réseau, Bluetooth, stockage), les programmes au démarrage | `.config/hypr/programs.lua` |
+| La bordure des fenêtres de l'agent IA | `.config/hypr/agent-ws.lua` |
 | Mon écran (résolution, fréquence, échelle) | `.config/hypr/profiles/local.lua` (copié depuis `local.lua.example`, prioritaire sur `default.lua`) |
 | Les couleurs, polices et rayons du shell | `.config/quickshell/theme/Theme.qml` |
 | Le fond d'écran de départ | `.config/hypr/hyprpaper.conf` |

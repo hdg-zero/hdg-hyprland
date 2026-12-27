@@ -28,6 +28,7 @@ REQUIRED_DEPS=(
 )
 
 OPTIONAL_DEPS=(
+  agent-ws
   bitwarden-desktop
   btop
   hdg-bluetooth

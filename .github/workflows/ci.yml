@@ -28,6 +28,9 @@ jobs:
       - name: Run JavaScript tests
         run: node --test tests/*.test.cjs
 
+      - name: Run Lua tests
+        run: lua5.4 tests/agent-ws.test.lua
+
       - name: Lint Lua
         run: luacheck .config/hypr/
 

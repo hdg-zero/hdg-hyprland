@@ -4,6 +4,7 @@
 local programs = require("programs")
 require("binds")(programs)
 require("monitors")
+require("agent-ws").mark_windows()
 
 
 hl.config({

@@ -30,6 +30,7 @@ graph TD
     subgraph HYPR["Hyprland 0.57+ & UWSM"]
         HL["hyprland.lua"] --> BINDS["binds.lua"]
         HL --> PROG["programs.lua"]
+        HL --> AGENT["agent-ws.lua (facultatif)"]
         HL --> MON["monitors.lua (profiles/local.lua > default.lua)"]
     end
 
@@ -89,6 +90,7 @@ graph TD
 │   ├── floating-popups-design.md        # Design des popups et toasts (variante A)
 │   └── *-proposal.html                  # Maquettes interactives (barre, popups, panneau)
 ├── tests/
+│   ├── agent-ws.test.lua              # Tests de l'intégration d'agent-ws (raccourci, bordure)
 │   ├── formatters.test.cjs             # Tests de formatage (uptime, durée batterie, média, calendrier)
 │   ├── idle-dim.test.cjs              # Tests de l'atténuation d'inactivité
 │   ├── icon-resolver.test.cjs          # Tests de résolution d'icônes (lanceur et tâches)
@@ -102,6 +104,7 @@ graph TD
     ├── hypr/
     │   ├── README.md                    # Documentation de la configuration Hyprland
     │   ├── hyprland.lua                 # Point d'entrée de configuration Hyprland (Lua)
+    │   ├── agent-ws.lua                 # Raccourci et bordure des fenêtres d'agent-ws (facultatif)
     │   ├── binds.lua                    # Raccourcis clavier/souris et gestes hl.gesture
     │   ├── monitors.lua                 # Configuration déclarative des écrans
     │   ├── programs.lua                 # Applications par défaut et autostart UWSM
@@ -228,6 +231,12 @@ graph TD
 5. **Zéro Chemin en Dur & Confidentialité :**
    - Utilisation exclusive des variables d'environnement `$HOME`, `$XDG_CONFIG_HOME`, `$XDG_STATE_HOME` et `os.getenv("HOME")`.
    - Exclusion absolue des fichiers secrets (`credentials`, `.env`) dans `.gitignore`.
+6. **Fenêtres de l'agent IA (`agent-ws.lua`, facultatif) :**
+   - Avec [agent-ws](https://github.com/hdg-zero/agent-ws), l'agent affiche ses fenêtres dans la session depuis un autre compte Linux. Une fenêtre pouvant imiter une demande de mot de passe, celles de l'agent ont une bordure de 3 px, `rgb(e2bd8f)`. Les autres fenêtres n'en ont pas (`border_size = 0`).
+   - À l'ouverture d'une fenêtre, l'UID du processus est lu dans `/proc/<pid>/status`, car Hyprland 0.57 n'a pas de règle sur le contexte de sécurité Wayland. Le titre et la classe sont choisis par l'application et ne prouvent rien.
+   - Est marquée toute fenêtre d'un compte autre que le compte principal et root. `AGENT_UID` seul ne suffit pas : root dans le conteneur a un UID subordonné sur l'hôte. Une fenêtre Wayland dont le processus est introuvable est aussi marquée, car un programme peut transmettre sa connexion à un autre processus puis se terminer.
+   - Le terminal ouvert par `agent-ws terminal` appartient au compte principal : il reçoit la même bordure par sa classe `agent-ws`.
+   - **Limites :** aucune bordure en plein écran, et l'agent peut demander le plein écran ; les fenêtres X11 déclarent elles-mêmes leur PID (l'agent n'a pas accès à X11) ; un PID libéré puis réattribué à un processus du compte principal tromperait la vérification. L'absence de bordure n'est donc pas une preuve.
 
 ---
 

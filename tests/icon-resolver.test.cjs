@@ -129,6 +129,18 @@ test('resolveWindowIcon priorise desktopEntry.icon puis gère reverse-DNS et ali
     assert.equal(resolver.resolveWindowIcon('', null, () => ''), '');
 });
 
+test("les fenêtres de l'agent prennent l'icône d'agent-ws, ou un glyphe de terminal sans lui", () => {
+    const entry = { id: 'agent-ws', name: 'Agent IA', icon: 'agent-ws' };
+    const withIcon = name => (name === 'agent-ws' ? '/icons/agent-ws.svg' : '');
+    for (const cls of ['agent-ws', 'agent-ia']) {
+        assert.equal(resolver.resolveWindowIcon(cls, null, withIcon), '/icons/agent-ws.svg');
+        assert.equal(resolver.resolveWindowIcon(cls, null, () => ''), '');
+        assert.equal(resolver.getWindowFallbackIcon(cls), '󰆍');
+    }
+    assert.equal(resolver.resolveAppIcon(entry, withIcon), '/icons/agent-ws.svg');
+    assert.equal(resolver.resolveAppIcon(entry, () => ''), '');
+});
+
 test('getWindowFallbackIcon associe les glyphes attendus pour la barre des tâches', () => {
     assert.equal(resolver.getWindowFallbackIcon(''), '󰣆');
     assert.equal(resolver.getWindowFallbackIcon('kitty'), '󰆍');

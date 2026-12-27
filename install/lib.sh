@@ -5,6 +5,7 @@
 DRY_RUN="${DRY_RUN:-0}"
 INSTALL_OPTIONAL_DESKTOP="${INSTALL_OPTIONAL_DESKTOP:-0}"
 INSTALL_OPTIONAL_APPS="${INSTALL_OPTIONAL_APPS:-0}"
+INSTALL_AGENT_WS="${INSTALL_AGENT_WS:-0}"
 SKIP_AUR="${SKIP_AUR:-0}"
 DM_CHOICE="${DM_CHOICE:-greetd}"
 CONSOLE_KEYMAP="${CONSOLE_KEYMAP:-}"
@@ -61,6 +62,40 @@ read_pkg_list() {
   fi
   # Supprime les commentaires (#...), les espaces superflus et les lignes vides.
   sed -e 's/#.*$//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$file"
+}
+
+# Installe le paquet publié dans la dernière version GitHub d'un outil hdg-zero, seulement si sa somme
+# de contrôle est bonne. Retourne 1 en cas d'échec : l'appelant décide de la suite.
+install_release_pkg() {
+  local name="$1" pkg_file="$2"
+  local base_url="https://github.com/hdg-zero/$name/releases/latest/download"
+
+  if command -v pacman >/dev/null 2>&1 && pacman -Q "$name" >/dev/null 2>&1; then
+    log_ok "$name est déjà installé."
+    return 0
+  fi
+  if [ "$DRY_RUN" -eq 1 ]; then
+    log_dry "curl $base_url/{$pkg_file,SHA256SUMS} -> sha256sum --check"
+    run_sudo pacman -U --needed --noconfirm "$pkg_file"
+    return 0
+  fi
+
+  log_info "Téléchargement de $name..."
+  local download_dir status=0
+  download_dir="$(mktemp -d)" || return 1
+  if ! curl -fsSL --retry 3 --output-dir "$download_dir" --remote-name-all \
+    "$base_url/$pkg_file" "$base_url/SHA256SUMS"; then
+    log_warn "Échec du téléchargement de $name."
+    status=1
+  # Seule la ligne du paquet compte : son absence de SHA256SUMS est aussi un échec.
+  elif ! (cd "$download_dir" && grep -E "^[0-9a-f]{64} [ *]${pkg_file//./\\.}\$" SHA256SUMS | sha256sum --check --status); then
+    log_warn "Somme de contrôle de $name incorrecte : paquet non installé."
+    status=1
+  elif ! run_sudo pacman -U --needed --noconfirm "$download_dir/$pkg_file"; then
+    status=1
+  fi
+  rm -rf "$download_dir"
+  return "$status"
 }
 
 ask_yes_no() {

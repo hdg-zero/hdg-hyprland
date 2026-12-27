@@ -1,3 +1,5 @@
+local agent_ws = require("agent-ws")
+
 local programs = {
     terminal = "kitty",
     file_manager = "hdg-files -w",
@@ -6,6 +8,8 @@ local programs = {
     storage_manager = "hdg-disk-gui",
     bitwarden = "command -v bitwarden-desktop >/dev/null 2>&1 && uwsm app -- bitwarden-desktop || notify-send -a Hyprland 'Dépendance manquante' 'bitwarden-desktop est introuvable'",
     mullvad = "command -v mullvad-vpn >/dev/null 2>&1 && uwsm app -- mullvad-vpn || notify-send -a Hyprland 'Dépendance manquante' 'mullvad-vpn est introuvable'",
+    -- Facultatif : nil sans agent-ws, et binds.lua ne crée alors pas le raccourci.
+    agent_terminal = agent_ws.terminal,
 }
 
 -- Les démons persistants sont lancés en services systemd utilisateur (`uwsm app -t service --`)
