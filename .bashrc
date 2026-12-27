@@ -5,12 +5,6 @@
 
 umask 0002
 
-# Désactivé : lancé d'ici, le portail GTK mourait avec le premier terminal fermé. Il est
-# normalement activé à la demande par D-Bus/systemd (xdg-desktop-portal-gtk.service).
-# if [ -n "${WAYLAND_DISPLAY:-}" ] && [ -x /usr/lib/xdg-desktop-portal-gtk ] && ! pgrep -u "$USER" -f "/usr/lib/xdg-desktop-portal-[g]tk" >/dev/null 2>&1; then
-#   /usr/lib/xdg-desktop-portal-gtk -r >/dev/null 2>&1 &
-# fi
-
 # If not running interactively, don't do anything
 [[ $- != *i* ]] && return
 
@@ -22,7 +16,9 @@ export HISTFILESIZE=100000
 
 export HISTCONTROL=ignoredups:erasedups # ignore les doublons
 shopt -s histappend			# ajoute au lieu d'ecraser
-export PROMPT_COMMAND="history -a; history -n${PROMPT_COMMAND:+; $PROMPT_COMMAND}" # partage temps reel sans relire tout le fichier
+# Partage en temps réel sans relire tout le fichier. Pas d'export : un bash enfant sans .bashrc
+# exécuterait les fonctions de Starship sans les connaître.
+PROMPT_COMMAND="history -a; history -n${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
 
 # Starship
 if command -v starship >/dev/null 2>&1; then
