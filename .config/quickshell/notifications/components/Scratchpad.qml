@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import "../../theme"
 import "../../components"
+import "../../services"
 import "../"
 
 ColumnLayout {
@@ -75,7 +75,7 @@ ColumnLayout {
             implicitHeight: 28
             glyph: "󰆏"
             description: "Copier les notes"
-            onClicked: Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" | wl-copy", "--", notesEdit.text])
+            onClicked: ClipboardService.copyText(notesEdit.text)
         }
         PopupIconButton {
             implicitWidth: 28
