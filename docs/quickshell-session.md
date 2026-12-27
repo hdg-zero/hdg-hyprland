@@ -24,14 +24,15 @@ Elles sont accessibles par le menu énergie de la barre et par l'IPC. Le centre 
 
 ## Inactivité
 
-`hypridle.conf` règle les délais, identiques sur batterie et sur secteur :
+`hypridle.conf` règle les délais :
 
 | Délai | Effet |
 |---:|:---|
 | 2 min 30 | Écran atténué à 10 % (`idle-dim.sh`), rétroéclairage du clavier éteint |
 | 5 min | Verrouillage |
 | 5 min 30 | Écran éteint |
-| 60 min | Suspension |
+| 15 min | Suspension, sur batterie |
+| 60 min | Suspension, sur secteur ou si le PC a été débranché après 15 min |
 
 `IdleService.qml` considère la session inactive à partir de 145 s, juste avant l'atténuation.
 
