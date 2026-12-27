@@ -60,7 +60,8 @@ function plainText(str) {
         .replace(/&#39;|&apos;/gi, "'")
         .replace(/&#(\d+);/g, function(_, code) {
             var num = parseInt(code, 10);
-            return (!isNaN(num) && num >= 32) ? String.fromCharCode(num) : " ";
+            // fromCodePoint : fromCharCode tronque à 16 bits et casse les émojis.
+            return num >= 32 && num <= 0x10FFFF ? String.fromCodePoint(num) : " ";
         })
         .replace(/[\u200B\u00A0\uFEFF]+/g, " ")
         .replace(/[ \t\r\n]+/g, " ")
