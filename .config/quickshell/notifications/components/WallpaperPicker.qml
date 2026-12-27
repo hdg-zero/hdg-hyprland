@@ -96,6 +96,7 @@ ColumnLayout {
                             anchors.bottom: parent.bottom
                             anchors.leftMargin: 6
                             anchors.bottomMargin: 4
+                            textFormat: Text.PlainText
                             text: thumb.modelData.name
                             font.family: Theme.fontFamily
                             font.pixelSize: 10

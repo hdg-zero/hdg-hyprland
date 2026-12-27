@@ -153,3 +153,42 @@ test('aucun module BarPillButton ne masque la propriété parentWindow héritée
         }
     }
 });
+
+/** Corps de chaque élément `Text { … }` d'un fichier. */
+function textElements(source) {
+    const bodies = [];
+    for (const match of source.matchAll(/\bText\s*\{/g)) {
+        const start = match.index + match[0].length;
+        let depth = 1;
+        let end = start;
+        while (depth > 0 && end < source.length) {
+            if (source[end] === '{') depth++;
+            if (source[end] === '}') depth--;
+            end++;
+        }
+        bodies.push(source.slice(start, end - 1));
+    }
+    return bodies;
+}
+
+// Par défaut, Text interprète le HTML : un titre de média ou de fenêtre contenant une balise <img>
+// ferait partir une requête réseau depuis le shell.
+test('tout texte calculé est affiché en PlainText', () => {
+    for (const file of qmlFiles) {
+        for (const body of textElements(readFileSync(file, 'utf8'))) {
+            const binding = body.match(/^\s*text:[ \t]*(.*)$/m);
+            if (!binding || /^"[^"]*"$/.test(binding[1].trim())) continue;
+            assert.match(
+                body, /\btextFormat:\s*Text\.PlainText\b/,
+                `${relative(qsRoot, file)} : « text: ${binding[1].trim()} » sans textFormat`
+            );
+        }
+    }
+});
+
+test('le lanceur et les raccourcis Hyprland ouvrent le même terminal', () => {
+    const qml = readFileSync(join(qsRoot, 'services/Programs.qml'), 'utf8').match(/string terminal: "([^"]+)"/);
+    const lua = readFileSync(join(qsRoot, '../hypr/programs.lua'), 'utf8').match(/^\s*terminal = "([^"]+)"/m);
+    assert.ok(qml && lua);
+    assert.equal(qml[1], lua[1]);
+});

@@ -76,6 +76,7 @@ Rectangle {
 
         Text {
             visible: root.icon !== ""
+            textFormat: Text.PlainText
             text: root.icon
             font.family: Theme.iconFontFamily
             font.pixelSize: root.iconPixelSize
@@ -90,6 +91,7 @@ Rectangle {
 
         Text {
             visible: root.text !== ""
+            textFormat: Text.PlainText
             text: root.text
             font.family: root.labelFontFamily
             font.pixelSize: root.labelPixelSize

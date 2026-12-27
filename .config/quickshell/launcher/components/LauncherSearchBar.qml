@@ -39,6 +39,7 @@ Rectangle {
             font.family: Theme.iconFontFamily
             font.pixelSize: Theme.fontSizeMedium
             color: Theme.accent
+            textFormat: Text.PlainText
             text: {
                 if (root.mode === "command") return "󰆍";
                 if (root.mode === "calc") return "󰃬";

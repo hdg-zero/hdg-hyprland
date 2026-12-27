@@ -6,7 +6,6 @@ require("binds")(programs)
 require("monitors")
 require("agent-ws").mark_windows()
 
-
 hl.config({
     general = {
         gaps_in = 0,

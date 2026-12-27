@@ -113,6 +113,7 @@ Item {
                         font.family: Theme.iconFontFamily
                         font.pixelSize: Theme.fontSizeMedium
                         color: winRow.isSelected ? Theme.accent : Theme.textSecondary
+                        textFormat: Text.PlainText
                         text: IconResolver.getWindowFallbackIcon(winRow.modelData.appClass)
                     }
                 }

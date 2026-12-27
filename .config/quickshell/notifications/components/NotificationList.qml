@@ -68,6 +68,7 @@ ColumnLayout {
                 font.pixelSize: Theme.fontSizeMicro
                 font.weight: Font.DemiBold
                 color: Theme.accentInk
+                textFormat: Text.PlainText
                 text: NotificationService.unreadCount.toString()
             }
         }
@@ -179,12 +180,14 @@ ColumnLayout {
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeMicro
                                     color: Theme.textSecondary
+                                    textFormat: Text.PlainText
                                     text: groupCard.modelData.notifications.length.toString()
                                 }
                                 Text {
                                     font.family: Theme.iconFontFamily
                                     font.pixelSize: Theme.fontSizeTiny
                                     color: Theme.textSecondary
+                                    textFormat: Text.PlainText
                                     text: groupCard.expanded ? "󰅃" : "󰅀"
                                 }
                             }
@@ -237,6 +240,7 @@ ColumnLayout {
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeMicro
                                     color: Theme.textSecondary
+                                    textFormat: Text.PlainText
                                     text: Groups.relativeTime(NotificationService.receivedAt[notificationItem.modelData.id], root.now)
                                 }
                                 PopupIconButton {

@@ -152,6 +152,7 @@ Item {
                         font.family: Theme.iconFontFamily
                         font.pixelSize: Theme.fontSizeHeader
                         color: taskItem.isFocused ? Theme.accent : Theme.textPrimary
+                        textFormat: Text.PlainText
                         text: IconResolver.getWindowFallbackIcon(taskItem.appClass)
                     }
 

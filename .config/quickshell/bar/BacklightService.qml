@@ -12,7 +12,6 @@ Singleton {
     property string deviceDir: ""
     property int maxBrightness: 100
     property int percent: 100
-    readonly property bool available: deviceDir !== ""
 
     Process {
         id: detectBacklight

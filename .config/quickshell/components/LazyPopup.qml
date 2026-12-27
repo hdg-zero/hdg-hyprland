@@ -1,38 +1,32 @@
 import QtQuick
-// LazyPopup : Loader à instanciation paresseuse pour les popups flottantes de la barre.
+// Popup de la barre créée à la demande.
 //
-// Rôle (optimisation mémoire) :
-//   1. La popup (PopupWindow + surface Wayland + contexts GPU) n'existe PAS au démarrage ;
-//      elle n'est instanciée qu'à la demande (survol 140 ms ou clic).
-//   2. À la fermeture, dès que l'animation de sortie est terminée (ModulePopup.fullyClosed),
-//      active=false détruit l'objet, sa surface Wayland et ses textures.
-//   3. Les délais anti-spam de survol (140 ms ouverture / 320 ms fermeture) sont préservés
-//      à l'identique — ils vivent ici, à l'extérieur de la popup, car le module de la barre
-//      doit déclencher l'instanciation AVANT que la popup n'existe.
+// Elle n'existe qu'à partir du survol (après 140 ms) ou du clic, et sa fermeture la détruit avec sa
+// surface Wayland, sauf avec keepAlive. Les délais sont ici et non dans la popup : c'est le module qui
+// demande sa création, avant qu'elle n'existe.
 //
-// Usage dans un module (remplace l'instanciation statique) :
+// Usage dans un module :
 //   LazyPopup {
+//       id: clockLazy
 //       targetWindow: root.parentWindow
-//       anchor: root                // l'item de la barre (doit exposer isHovered)
-//       popupComponent: CpuPopup {} // déclarée inline pour la liaison des propriétés
+//       anchor: root                // élément de la barre, avec une propriété isHovered
+//       popupComponent: Component { ClockPopup {} }
 //   }
-//   ... et dans les handlers du module :
-//       onClicked: cpuLazy.toggle()
-//       onRightClicked: cpuLazy.toggle()
+//   onClicked: clockLazy.toggle()
 Loader {
     id: loaderRoot
 
-    /** Composant popup à instancier (CpuPopup, MemoryPopup, ...). */
+    /** Composant popup à instancier (ClockPopup, VolumePopup...). */
     property Component popupComponent
     /** Fenêtre parente (PanelWindow de la barre) passée à la popup. */
     property var targetWindow: null
     /** Item d'ancrage du survol : le module de la barre (doit exposer isHovered). */
     property var anchor: null
-    /** Ouvrir au survol prolongé (défaut : oui, comme avant le lazy loading). */
+    /** Ouvrir au survol prolongé (défaut : oui). */
     property bool openOnHover: true
     /**
      * Garder la popup instanciée après sa première ouverture (fermeture = simple démappage,
-     * le contexte GPU reste). Pour les popups survolées souvent (audit perf §3).
+     * le contexte GPU reste). Pour les popups survolées souvent.
      */
     property bool keepAlive: false
     property bool loadedOnce: false
@@ -51,7 +45,7 @@ Loader {
     readonly property bool anchorHovered: anchor ? anchor.isHovered : false
 
     // Transitions de survol du module : déclenchent l'instanciation (140 ms) ou la
-    // temporisation de fermeture (320 ms), exactement comme les anciens timers de ModulePopup.
+    // temporisation de fermeture (320 ms).
     onAnchorHoveredChanged: {
         if (anchorHovered) {
             closeDelay.stop();
@@ -133,7 +127,7 @@ Loader {
         }
     }
 
-    // Délai anti-ouverture accidentelle (identique à l'ancien ModulePopup : 140 ms).
+    // Délai anti-ouverture accidentelle (140 ms).
     Timer {
         id: hoverDelay
         interval: 140
@@ -149,7 +143,7 @@ Loader {
         }
     }
 
-    // Délai de grâce pour atteindre la popup (identique à l'ancien ModulePopup : 320 ms).
+    // Délai de grâce pour atteindre la popup (320 ms).
     Timer {
         id: closeDelay
         interval: 320

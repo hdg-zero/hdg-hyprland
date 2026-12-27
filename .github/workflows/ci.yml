@@ -29,7 +29,10 @@ jobs:
         run: node --test tests/*.test.cjs
 
       - name: Run Lua tests
-        run: lua5.4 tests/agent-ws.test.lua
+        run: |
+          for f in tests/*.test.lua; do
+            lua5.4 "$f"
+          done
 
       - name: Lint Lua
         run: luacheck .config/hypr/

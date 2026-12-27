@@ -1,64 +1,47 @@
-# 🐚 Configuration Shell Bash (`.bashrc`)
+# Bash
 
-Documentation technique de la configuration du shell interactif **Bash** pour l'environnement **Hyprland 0.57+ / Wayland**.
+`.bashrc` règle le shell interactif. `setup.sh` le lie dans le dossier personnel ; un fichier existant est d'abord sauvegardé.
 
----
+## Historique
 
-## 🎯 1. Rôle & Périmètre
+- 50 000 commandes en mémoire, 100 000 dans le fichier, sans doublons.
+- Partagé entre les terminaux ouverts : à chaque invite, `history -a` écrit la dernière commande et `history -n` lit celles des autres.
+- `PROMPT_COMMAND` n'est volontairement pas exportée : un Bash enfant sans `.bashrc` appellerait des fonctions de Starship qu'il ne connaît pas.
 
-Le fichier `.bashrc` situé à la racine du dépôt centralise les réglages du shell utilisateur interactif :
-- **Portabilité & Zéro Chemin en Dur :** Utilisation stricte des variables d'environnement (`$HOME`, `$PATH`) garantissant un fonctionnement immédiat sur n'importe quel environnement.
-- **Historique Persistant & Incrémental :** Historique borné (`HISTSIZE=50000`, `HISTFILESIZE=100000`), élimination des doublons (`ignoredups:erasedups`), mode ajout (`histappend`) et partage temps réel léger entre terminaux via `PROMPT_COMMAND="history -a; history -n..."` (sans relire l'intégralité du fichier à chaque invite).
-- **Prompt Moderne & Ergonomique :** Initialisation sécurisée du prompt universel [Starship](../.config/starship.toml) aligné sur la palette **Verre noir**.
-- **Outillage CLI Moderne :** Raccourcis et remplacements sûrs pour les équivalents Rust/modernes (`eza`, `bat --paging=never`, rappels interactifs sur `grep()` → `rg` et `find()` → `fd` sans casser la syntaxe GNU collée), raccourcis d'affichage (`lumi`), réseau (`wifi-on`, `wifi-off`, `wifi-config`) et utilitaires (`compress-pdf`, `convert`).
-- **Résilience Matérielle (`fix-bt`) :** Réinitialisation du contrôleur Bluetooth par `hdg-bluetooth reset` en cas de plantage matériel ou de bug de sortie de veille.
-- **Binaire Utilisateur & Outils IA :** Enrichissement du `$PATH` pour inclure `$HOME/.local/bin` et `$HOME/.lmstudio/bin` (LM Studio CLI).
-- **Portail GTK :** Délégué à l'activation D-Bus/systemd (`xdg-desktop-portal-gtk.service`) ; le lancement manuel depuis `.bashrc` est désactivé pour éviter sa fermeture avec le premier terminal.
+## Commandes
 
----
+| Commande | Effet | Outil |
+|:---|:---|:---|
+| `ls`, `ll` | Liste avec icônes, liste détaillée | eza |
+| `tree 2` | Arborescence sur deux niveaux | eza |
+| `cat` | Affichage coloré, sans pagination | bat |
+| `grep`, `find` | Commandes GNU inchangées, avec un rappel de `rg` et `fd` sur la sortie d'erreur | |
+| `lumi 40%` | Luminosité | brightnessctl |
+| `wifi-on`, `wifi-off`, `wifi-config` | Wi-Fi | nmcli, hdg-nm |
+| `fix-bt` | Réinitialise un contrôleur Bluetooth figé | hdg-bluetooth |
+| `convert` | ImageMagick 7 | imagemagick (facultatif) |
+| `compress-pdf fichier.pdf` | Écrit `output.pdf`, allégé pour l'écran | ghostscript (facultatif) |
 
-## 🏛️ 2. Structure & Comportement
+L'invite est celle de [Starship](../.config/starship.toml) s'il est installé, sinon `[utilisateur@machine dossier]$`.
 
-- **`umask 0002`** et sortie immédiate si le shell n'est pas interactif (`[[ $- != *i* ]] && return`).
-- **Historique temps réel :** `history -a` écrit la commande exécutée ; `history -n` ne charge que les nouvelles lignes issues des autres sessions ouvertes.
-- **Fonctions de rappel `grep()` et `find()` :** affichent un discret rappel sur `stderr` uniquement en session interactive (`[ -t 2 ]`) tout en exécutant `command grep --color=auto "$@"` et `command find "$@"` pour préserver 100 % de la compatibilité POSIX/GNU.
-- **`cat` :** aliasé sur `bat --paging=never` pour conserver le flux direct sans bloquer sur un pager.
+## Réglages de la machine
 
----
-
-## 🔧 3. Focus Technique : Diagnostic & Résolution Bluetooth (`fix-bt`)
-
-Un contrôleur Bluetooth peut se figer, le plus souvent au réveil (`suspend/resume`) ou à cause de l'économie d'énergie USB (`autosuspend`). Redémarrer le service ne suffit alors pas : c'est la puce qui ne répond plus.
-
-Le démon [hdg-bluetooth](https://github.com/hdg-zero/hdg-bluetooth) détecte cette panne et réinitialise le contrôleur de lui-même. L'alias `fix-bt` (`hdg-bluetooth reset`) force la même opération, sans `sudo`. Il demande que `hdg-bluetooth.service` soit actif ; avec BlueZ, il affiche une erreur.
-
-Pour toute autre panne, `hdg-bluetooth doctor` indique la cause et la commande qui la corrige.
-
----
-
-## 🔗 4. Déploiement
-
-Utiliser le script idempotent à la racine du dépôt :
+`~/.bashrc.local` est lu à la fin de `.bashrc`, s'il existe. Il reçoit ce qui n'a de sens que sur un poste, comme le chemin d'un outil, et n'est pas dans le dépôt :
 
 ```bash
-./setup.sh --only dotfiles --dry-run   # simulation
-./setup.sh --only dotfiles             # déploiement des liens symboliques (~/.config/* et ~/.bashrc)
+export PATH="$PATH:$HOME/.cargo/bin"
 ```
 
-Pour appliquer immédiatement les modifications dans la session courante :
+Certains installateurs ajoutent leur ligne à `.bashrc` : la déplacer dans ce fichier.
+
+## Bluetooth figé
+
+Un contrôleur peut cesser de répondre, le plus souvent au réveil. Redémarrer le service n'y change rien : c'est la puce qui est bloquée. [hdg-bluetooth](https://github.com/hdg-zero/hdg-bluetooth) détecte cette panne et réinitialise le contrôleur seul. `fix-bt` force l'opération, sans `sudo`, si `hdg-bluetooth.service` est actif. Pour une autre panne, `hdg-bluetooth doctor` en donne la cause.
+
+## Appliquer et vérifier
 
 ```bash
-source "$HOME/.bashrc"
+./setup.sh --only dotfiles   # lier le fichier, avec --dry-run pour simuler
+source ~/.bashrc             # l'appliquer au terminal courant
+shellcheck .bashrc
 ```
-
----
-
-## 🧪 5. Validation & Conformité
-
-Conformément à la charte qualité du projet :
-- **Linter Shell POSIX / Bash :** Le fichier respecte la directive `# shellcheck shell=bash` et est validé par `shellcheck` sans avertissement :
-  ```bash
-  shellcheck .bashrc
-  bash -n .bashrc
-  ```
-- **Zéro Chemin en Dur :** Toutes les références vers les répertoires personnels utilisent strictement la variable dynamique `$HOME`.

@@ -25,6 +25,7 @@ Rectangle {
             font.family: Theme.iconFontFamily
             font.pixelSize: Theme.fontSizeSmall
             color: Theme.accent
+            textFormat: Text.PlainText
             text: root.glyph
         }
 
@@ -33,6 +34,7 @@ Rectangle {
             font.pixelSize: Theme.fontSizeTiny
             font.bold: true
             color: Theme.textPrimary
+            textFormat: Text.PlainText
             text: root.text
         }
     }

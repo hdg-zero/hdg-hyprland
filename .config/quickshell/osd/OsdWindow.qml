@@ -63,6 +63,7 @@ PanelWindow {
             spacing: Theme.spacingMd
 
             Text {
+                textFormat: Text.PlainText
                 text: OsdService.glyph
                 font.family: Theme.iconFontFamily
                 font.pixelSize: Theme.fontSizeLarge

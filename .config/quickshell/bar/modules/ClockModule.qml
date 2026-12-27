@@ -15,7 +15,6 @@ BarPillButton {
         precision: SystemClock.Minutes
     }
 
-    // Popup paresseuse : voir CpuModule pour le détail du mécanisme LazyPopup.
     LazyPopup {
         id: clockLazy
         targetWindow: root.parentWindow

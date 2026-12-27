@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import Quickshell
 import "../../theme"
+import "../../services"
 import ".."
 import "../components"
 import "../../components"
@@ -55,6 +55,6 @@ BarPillButton {
     }
 
     onRightClicked: {
-        Quickshell.execDetached(["uwsm", "app", "--", "hdg-nm", "ui", "--toggle"]);
+        Programs.open("hdg-nm", ["ui", "--toggle"]);
     }
 }

@@ -101,6 +101,7 @@ Rectangle {
 
                 Text {
                     anchors.centerIn: parent
+                    textFormat: Text.PlainText
                     text: wsButton.wsId.toString()
                     font.family: Theme.fontFamily
                     font.pixelSize: 11

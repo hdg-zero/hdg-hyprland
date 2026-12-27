@@ -56,6 +56,7 @@ Rectangle {
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeTiny
                     color: Theme.textSecondary
+                    textFormat: Text.PlainText
                     text: root.expression !== "" ? root.expression : "Ex. 256 * 1,2 · sqrt(144) · 2^10 · pi * 4"
                     elide: Text.ElideRight
                     Layout.fillWidth: true

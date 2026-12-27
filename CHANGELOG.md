@@ -1,309 +1,159 @@
 # Changelog
 
-Toutes les modifications notables apportées à ce projet seront consignées dans ce fichier.
+Changements visibles de chaque version. Le détail technique est dans l'historique Git.
 
-Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/),
-et ce projet adhère au versionnage sémantique.
+Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et les versions le [versionnage sémantique](https://semver.org/lang/fr/).
 
-## [Unreleased]
+## [v0.3.1] - 2026-12-27
+
+Correctifs, documentation réécrite et intégration facultative d'agent-ws.
+
+**Mise à jour depuis v0.3.0** : `git pull`, puis redémarrer la session. LM Studio demande une ligne en plus, voir ci-dessous.
 
 ### Ajouté
-- **Intégration facultative d'[agent-ws](https://github.com/hdg-zero/agent-ws)** (compte Linux et conteneur séparés pour les agents IA). Sans lui, le bureau est inchangé.
-  - **Installation** (`setup.sh`, `install/lib.sh`, `02-packages.sh`, `check-dependencies.sh`) : question dédiée, « non » par défaut, et options `--with-agent-ws` / `--no-agent-ws`. Aucun mode ne l'installe sans demande. Le téléchargement vérifié de hdg-audio devient une fonction commune, sans changement pour hdg-audio.
-  - **Raccourci** (`programs.lua`, `binds.lua`) : <kbd>SUPER</kbd> + <kbd>A</kbd> ouvre le terminal de l'agent, créé seulement si agent-ws est installé.
-  - **Bordure** (`agent-ws.lua`, `tests/agent-ws.test.lua`) : les fenêtres de l'agent, reconnues au compte qui possède leur processus, sont entourées de 3 px `rgb(e2bd8f)`. Pas de bordure en plein écran, voir [l'architecture](docs/architecture.md).
-  - **Icônes** (`IconResolver.js`) : `agent-ia` et `agent-ws` utilisent l'icône d'agent-ws, sinon un glyphe de terminal. `agent-ia` visait l'icône de Distrobox, absente de l'hôte.
-  - **Site** (`site/index.html`) : agent-ws présenté à part, sous les applications du bureau.
+- **[agent-ws](https://github.com/hdg-zero/agent-ws), facultatif** : compte Linux et conteneur séparés pour les agents IA. <kbd>SUPER</kbd> + <kbd>A</kbd> ouvre leur terminal, et leurs fenêtres ont une bordure ambre. Installé seulement avec `--with-agent-ws` ou une réponse « oui » à l'assistant ; sans lui, le bureau est inchangé.
+- **`measure-session.sh`** : rapport sur l'allumage, la mémoire et la réactivité de la session ([mode d'emploi](docs/diagnostic-lags.md)).
+- **`~/.bashrc.local`** : réglages Bash propres à la machine, hors du dépôt.
+
+### Modifié
+- **Veille après 15 min sur batterie**, toujours 60 min sur secteur.
+- **LM Studio** n'est plus dans le `PATH` de `.bashrc` : ajouter `export PATH="$PATH:$HOME/.lmstudio/bin"` à `~/.bashrc.local` si nécessaire.
+- **Documentation** réécrite et vérifiée face au code. Les maquettes et les documents de conception d'une palette abandonnée sont retirés.
+- **Changelog** condensé.
+
+### Corrigé
+- **Programme absent** : le raccourci ou le clic l'indique par une notification, au lieu de ne rien faire. L'avertissement n'apparaît plus à tort quand le programme se ferme avec une erreur.
+- **Émojis** écrits en entités HTML dans les notifications.
+- **Kitty** : style des onglets, ignoré à cause d'un nom d'option erroné.
+- **Bash** : `PROMPT_COMMAND` n'est plus exportée, ce qui provoquait des erreurs dans un Bash enfant sans `.bashrc`.
+
+### Sécurité
+- **Textes venus d'autres programmes** (titres de médias et de fenêtres, noms de réseaux) affichés sans interpréter le HTML. Une balise d'image pouvait déclencher une requête réseau.
+- **Presse-papiers et bloc-notes** : le contenu copié ne passe plus par les arguments d'une commande, lisibles par les autres comptes de la machine.
+
+### Supprimé
+- `scripts/caffeine.sh` et le fichier d'état associé, que plus rien n'utilisait.
+- `jq` des outils optionnels : rien dans le dépôt ne l'appelle.
 
 ## [v0.3.0] - 2026-12-26
 
+Design Verre noir, applications hdg et installateur.
+
+**Mise à jour d'une installation existante :**
+
+```bash
+./setup.sh --only dotfiles
+
+# Services supervisés par systemd : sans eux, ni verrouillage automatique ni fond d'écran
+systemctl --user enable hypridle.service hyprpaper.service
+
+# hdg-files : ouverture des dossiers et sélecteur de fichiers (hors partage d'écran)
+hdg-files --set-default
+systemctl --user restart xdg-desktop-portal.service
+
+# hdg-bluetooth à la place de BlueZ
+sudo systemctl disable --now bluetooth && sudo systemctl enable --now hdg-bluetooth
+systemctl --user enable --now hdg-bluetooth-agent
+
+# hdg-disk à la place d'udiskie
+pkill -x udiskie
+systemctl --user enable --now hdg-disk-agent.service
+```
+
 ### Ajouté
-- **[Site GitHub Pages](https://hdg-zero.github.io/hdg-hyprland/)** (`site/`, `.github/workflows/site.yml`, `.github/scripts/check-site.sh`) : présentation du bureau et des applications hdg, avec un lien vers le site de chacune. HTML, CSS et JavaScript sans compilation ni ressource externe ; la CI vérifie les liens et l'accord de la liste d'applications avec le README. Pour ajouter une application : un article dans `site/index.html`, une icône et une capture dans `site/img/`.
-- **Outils hdg intégrés au bureau** (`programs.lua`, `binds.lua`, `hyprland.lua`, `NetworkModule.qml`, `NetworkPopup.qml`, `QuickSettings.qml`, `PopupIconButton.qml`) : [hdg-files](https://github.com/hdg-zero/hdg-files), [hdg-nm](https://github.com/hdg-zero/hdg-nm), [hdg-bluetooth](https://github.com/hdg-zero/hdg-bluetooth) et [hdg-disk](https://github.com/hdg-zero/hdg-disk). Raccourcis <kbd>SUPER</kbd> + <kbd>N</kbd> (réseau), <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>B</kbd> (Bluetooth) et <kbd>SUPER</kbd> + <kbd>D</kbd> (stockage) ; clic droit sur les tuiles Wi-Fi et Bluetooth du centre de contrôle.
-- **Installation des outils hdg** (`install/packages/hdg-tools.txt`, `02-packages.sh`, `03-services.sh`, `check-dependencies.sh`) : construction depuis leurs dépôts, activation du service et de l'agent Bluetooth, hdg-files défini par défaut.
-- **Installation de [hdg-audio](https://github.com/hdg-zero/hdg-audio)** (`02-packages.sh`, `check-dependencies.sh`) : dépendance obligatoire, installée dans tous les modes depuis sa dernière version GitHub, après vérification de la somme de contrôle.
-- **Sélecteur de fichiers [hdg-files](https://github.com/hdg-zero/hdg-files#sélecteur-de-fichiers) (0.2.0+)** (`xdg-desktop-portal/hyprland-portals.conf`, `hyprland.lua`, `05-dotfiles.sh`, `IconResolver.js`) : fenêtres « Ouvrir » et « Enregistrer sous » des autres applications, flottantes et centrées, avec GTK en repli. La capture et le partage d'écran restent à Hyprland. Une fois le dossier lié, `hdg-files --set-portal` et `--unset-portal` modifient le fichier du dépôt. **Mise à jour d'une installation existante**, hors partage d'écran :
-  ```bash
-  ./setup.sh --only dotfiles
-  systemctl --user restart xdg-desktop-portal.service
-  ```
-- **Contrôle qmllint du shell dans la CI** (`.qmllint.ini`, `.github/scripts/qmllint.sh`, `.github/workflows/ci.yml`) : analyse statique de tous les fichiers QML dans un conteneur Arch Linux, avec les modules de Quickshell installés. Les avertissements existants sont corrigés.
-- **Services partagés** (`services/AudioService.qml`, `services/BatteryService.qml`, `services/ClipboardService.qml`) et **curseur commun** (`components/GlassSlider.qml`) : une seule implémentation pour la barre, le centre de contrôle, l'OSD et le lanceur.
-- **Récupération sans écran actif** (`session/MonitorRecovery.qml`) : la configuration est rechargée quand le dernier écran disparaît, par exemple en débranchant l'externe avec le profil *Externe seul*.
-- **Tests** du lanceur (accents, arguments de `min`/`max`, priorité du signe), de l'atténuation d'inactivité et des crans de molette.
-- **Installateur modulaire et interactif pour Arch Linux** (`setup.sh`, `install/lib.sh`, `install/packages/*.txt`, `install/steps/*.sh`, `install/README.md`, `tests/setup-installer.test.cjs`, `.github/workflows/ci.yml`) : automatisation post-installation en 5 étapes idempotentes (`01-yay.sh` avec bootstrap `yay-bin`, `02-packages.sh` à partir des catalogues vérifiés `official-core`/`optional-desktop`/`optional-apps`/`aur`, `03-services.sh`, `04-display-manager.sh` supportant `greetd` + `tuigreet` pré-configuré UWSM, `ly`, `sddm` ou inchangé, et `05-dotfiles.sh`), assistant interactif au démarrage, options CLI (`--dry-run`, `--minimal`, `--yes`, `--only`, `--dm`, `--keymap`, `--skip-aur`) et validation automatisée (`shellcheck -x` et `node --test`).
-- **OSD flottant paresseux et sélecteur rapide d'écrans** (`osd/OsdService.qml`, `osd/OsdWindow.qml`, `notifications/components/DisplayProfilePicker.qml`, `shell.qml`, `hyprland.lua`) : pastille OSD Verre noir à la demande pour volume, muet, micro et luminosité (calque `qs-osd` flouté, délai d'armement 800 ms anti-flash au démarrage, masquée quand le centre de contrôle est ouvert), et sélecteur d'écrans dans le centre de contrôle (*Étendu*, *Interne seul*, *Externe seul*, *Miroir*) basé sur `hyprctl monitors all -j` et `hl.monitor(...)`.
-- **Popups audio, batterie et utilitaires purs** (`VolumePopup.qml`, `BatteryPopup.qml`, `Formatters.js`, `tests/formatters.test.cjs`, `tests/qml-sanity.test.cjs`) : basculement des sorties PipeWire (`preferredDefaultAudioSink`) + curseur 0–150 % au clic gauche sur `VolumeModule`, détail UPower (autonomie, watts) et lecture sysfs du gouverneur CPU (`scaling_governor`, compatible `auto-cpufreq`) dans `BatteryPopup`, et suite de tests unitaires/sanité QML (`Formatters.js`, délimiteurs QML, `qmldir`, zéro chemin absolu).
-- **Modes lanceur calculatrice (`=`), saut de fenêtres (`@`) et recherche presse-papiers (`:`)** (`LauncherLogic.js`, `LauncherService.qml`, `LauncherWindow.qml`, `launcher/components/Launcher{CalcCard,WindowList,ClipboardList}.qml`) : parseur arithmétique récursif sûr (sans `eval`), bascule instantanée vers toute fenêtre ouverte et recherche/suppression clavier dans `cliphist list` (cache purgé à la fermeture).
-- **Script d'installation idempotent, singleton luminosité et règles Hyprland de confidentialité/confort** (`install.sh`, `BacklightService.qml`, `hyprland.lua`, `.github/workflows/ci.yml`) : script `./install.sh` (avec `--dry-run` et sauvegarde `.bak.<timestamp>`), singleton partagé `BacklightService` lisant `/sys/class/backlight/*/brightness` via `FileView`, et règles `no-screenshare-passwords`, `picture-in-picture` et `idle-inhibit-fullscreen`.
-- **Environnement UWSM versionné, outillage Lua et nouveaux raccourcis Hyprland** (`.config/uwsm/env`, `.config/uwsm/env-hyprland`, `.luacheckrc`, `.github/workflows/ci.yml`, `binds.lua`, `hyprland.lua`) : déclaration des variables de session Wayland/Hyprland (`XCURSOR_SIZE`, `HYPRCURSOR_SIZE`, `QT_QPA_PLATFORM`, `ELECTRON_OZONE_PLATFORM_HINT`), configuration `luacheck` avec validation CI (`luacheck` + `shellcheck .bashrc`), règle flottante `float-system-utilities` et raccourcis plein écran (<kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>F</kbd>), split dwindle (<kbd>SUPER</kbd> + <kbd>J</kbd> / <kbd>SHIFT</kbd> + <kbd>J</kbd>) et focus multi-écrans (<kbd>SUPER</kbd> + <kbd>CTRL</kbd> + <kbd>←</kbd>/<kbd>→</kbd>).
-- **Harnais de tests du lanceur et pipeline CI** (`LauncherLogic.js`, `tests/launcher-logic.test.cjs`, `.github/workflows/ci.yml`) : extraction de la logique pure du lanceur (indexation, tri MRU, top 5 commandes, résolution d'icônes) couverte par des tests de caractérisation `node --test`, et validation automatique Shell/Bash/JS/Lua sur GitHub Actions.
-- **Historique du presse-papier dans la barre** (`ClipboardModule.qml`, `ClipboardPopup.qml`) : popup listant les 40 dernières entrées cliphist ; clic pour recopier une entrée, clic milieu pour la supprimer, effacement complet possible.
-- **Tray regroupé en une seule pastille** (`SystemTrayModule.qml`, `TrayPopup.qml`) : les applications en arrière-plan s'affichent dans une popup au survol ou au clic. `LazyPopup` gagne l'option `keepAlive` pour conserver cette popup après sa première ouverture.
-- **Alerte native de batterie Quickshell** (`BatteryAlert.qml`, `shell.qml`) : notification réactive des seuils faible (20 %) et critique (10 %) basée sur UPower, instanciée au niveau racine du shell.
-- **Prise en charge des écrans externes explicites dans le profil matériel** (`monitors.lua`, `profiles/default.lua`) : support d'une liste `external_monitors` avec configuration pour écran Xiaomi 3440x1440@60 en 8 bits, repli 8 bits pour la stabilité du lien MST sur dock USB-C, et ajustement de l'échelle interne à 1.33.
+- **Applications hdg** : [hdg-files](https://github.com/hdg-zero/hdg-files), [hdg-nm](https://github.com/hdg-zero/hdg-nm), [hdg-bluetooth](https://github.com/hdg-zero/hdg-bluetooth), [hdg-disk](https://github.com/hdg-zero/hdg-disk) et [hdg-audio](https://github.com/hdg-zero/hdg-audio), avec leurs raccourcis et leur installation.
+- **Installateur `setup.sh`** pour Arch Linux : assistant interactif, modes non interactifs, simulation et étapes séparées.
+- **Lanceur** : calculatrice (`=`), fenêtres ouvertes (`@`) et presse-papiers (`:`).
+- **Barre** : historique du presse-papiers, tray regroupé dans une pastille, sorties audio et détails de la batterie.
+- **Centre de contrôle** : fonds d'écran, profils d'écran et thème Noir mat.
+- **OSD** pour le volume, le micro et la luminosité.
+- **Alertes de batterie** à 20 % et 10 %.
+- **Raccourcis** : plein écran, orientation du split, changement d'écran ; bureaux en AZERTY et en QWERTY.
+- **Écrans** : profil générique et profil local ignoré par Git ; configuration rechargée quand plus aucun écran n'est actif.
+- **[Site du projet](https://hdg-zero.github.io/hdg-hyprland/)**, tests automatiques et contrôle de QML dans la CI.
 
 ### Modifié
-- **Remplacements** : <kbd>SUPER</kbd> + <kbd>E</kbd> ouvre hdg-files au lieu de Nautilus ; la barre et l'alias `wifi-config` ouvrent hdg-nm au lieu de `nmtui` et `nm-connection-editor` ; `fix-bt` appelle `hdg-bluetooth reset` au lieu de recharger `btusb`. **Mise à jour d'une installation existante :**
-  ```bash
-  hdg-files --set-default
-  sudo systemctl disable --now bluetooth && sudo systemctl enable --now hdg-bluetooth
-  systemctl --user enable --now hdg-bluetooth-agent
-  ```
-- **hdg-audio remplace pavucontrol** (`AudioService.qml`, `VolumeModule.qml`, `VolumePopup.qml`, `hyprland.lua`) : clic droit sur le volume et bouton de la popup, fenêtre flottante et centrée.
-- **Touches de volume et de silence** (`binds.lua`) : `hdg-audio` au lieu de `wpctl`, qui effaçait la balance. Limite de 150 % conservée, hausse progressive.
-- **Montage automatique par [hdg-disk](https://github.com/hdg-zero/hdg-disk#montage-automatique) (0.6.0+) au lieu d'udiskie** (`programs.lua`, `03-services.sh`, `check-dependencies.sh`, `setup.sh`, `optional-desktop.txt`) : udiskie n'est plus installé ni lancé, l'installateur active `hdg-disk-agent.service` si hdg-disk est présent. Facultatif. **Mise à jour d'une installation existante**, pour éviter que les deux se concurrencent :
-  ```bash
-  pkill -x udiskie
-  systemctl --user enable --now hdg-disk-agent.service
-  ```
-- **`hypridle` et `hyprpaper` supervisés par systemd** (`programs.lua`, `03-services.sh`, `check-dependencies.sh`) : leurs unités remplacent le lancement par `programs.lua`. **Mise à jour d'une installation existante :** `systemctl --user enable hypridle.service hyprpaper.service`, sinon la session ne se verrouille plus automatiquement et le fond d'écran n'est plus affiché.
-- **Raccourcis du shell sans processus** (`binds.lua`, `LauncherService.qml`, `NotificationService.qml`, `CaffeineService.qml`) : `GlobalShortcut` et `hl.dsp.global(...)` remplacent `quickshell ipc call`. L'IPC reste disponible pour les scripts.
-- **Métriques lues par une seule minuterie** (`SystemMetricsService.qml`, `IdleService.qml`) : 3 s, ou 1,5 s avec la popup réseau ouverte, et suspendue pendant l'inactivité.
-- **Listes mises à jour sans tout recréer** (`TaskbarModule.qml`, `Workspaces.qml`, `NotificationList.qml`, `NotificationToastWindow.qml`, `ClipboardPopup.qml`) : `ScriptModel` et modèles natifs à la place de tableaux JavaScript.
-- **Jauge des toasts allégée** (`NotificationService.qml`, `ToastLifetime.qml`) : une minuterie commune de 200 ms remplace une animation par toast.
-- **Historique des notifications limité à 100 entrées** (`NotificationService.qml`), conservé au rechargement du shell.
-- **Découpage du lanceur** (`LauncherWindow.qml`, `launcher/components/`) : barre de recherche, grille et carte de commande dans leurs propres composants, sans changement visuel.
-- **Un seul nom par valeur dans `Theme.qml`** : alias historiques et constantes inutilisées retirés ; `PanelIconButton` fusionné dans `PopupIconButton`.
+- **Design Verre noir** pour tout le shell, Kitty et Starship, avec la police Inter et sept fonds d'écran 4K.
 - **Versions minimales** : Hyprland 0.57 et Quickshell 0.3.2.
-- **Profil d'écrans générique multi-PC et surcharge locale** (`monitors.lua`, `profiles/default.lua`, `profiles/local.lua.example`, `.gitignore`) : `profiles/default.lua` devient générique (`preferred`, `auto`, 8 bits) pour fonctionner sur n'importe quel ordinateur ; `monitors.lua` charge en priorité `profiles/local.lua` (ignoré par Git, créé à partir de `local.lua.example`).
-- **Ergonomie des popups, persistance DND et suppression du splash Hyprland/hyprpaper** (`TrayPopup.qml`, `ClockPopup.qml`, `MprisPopup.qml`, `PowerPopup.qml`, `ClipboardPopup.qml`, `Scratchpad.qml`, `NotificationService.qml`, `hyprland.lua`, `hyprpaper.conf`) : menus contextuels SNI natifs via `QsMenuAnchor` et fermeture après activation dans `TrayPopup`, navigation mensuelle + retour aujourd'hui et formatage d'uptime propre dans `ClockPopup`, sélecteur multi-lecteur et barre de progression seekable dans `MprisPopup`, confirmation en 2 clics étendue à *Déconnexion*/*Redémarrer*/*Éteindre* (`PowerPopup`), à *Tout effacer* (`ClipboardPopup`) et à l'effacement du bloc-notes (`Scratchpad` avec suivi automatique du curseur via `ensureVisible`), persistance de `dnd` dans `notifications.json`, et désactivation de la citation du fond d'écran via `disable_splash_rendering = true` (`hyprland.lua`) et `splash = false` (`hyprpaper.conf`).
-- **Refonte vectorielle procédurale 4K des fonds d'écran** (`.config/hypr/picture/vn-{ardoise,isometrie,prisme,orbite,eclipse,aube}.jpg`) : régénération en `3840×2160` sur fond `#000000` AMOLED via champs de bruit multi-octaves et géométries vectorielles fines avec dithering anti-banding (`Ardoise` strates de schiste argentées, `Isométrie` relief architectural fBm continu, `Prisme` grandes facettes vitreuses 3D translucides réfractant un champ lumineux, `Orbite` astrolabe céleste de précision avec graduations, orbites elliptiques et nœuds lumineux, `Éclipse` contours coronaux topographiques, `Aube` canyon asymétrique et 92 strates à contre-jour) ; `vn-ondes.jpg` et `noir-pur.png` conservés à l'identique.
-- **Alignement Verre noir, Bluetooth/Wi-Fi natifs, fonds géométriques et Bash** (`kitty.conf`, `starship.toml`, `QuickSettings.qml`, `WallpaperService.qml`, `WallpaperPicker.qml`, `hyprpaper.conf`, `.bashrc`, `docs/*`) : palette **Verre noir** (`#000000`, `#9fb6c6`, `#eef1f4`) sur Kitty et Starship (glyphes Nerd Font, modules inutilisés retirés), bascule Bluetooth native via `Quickshell.Bluetooth` et suppression du doublon `rfkill` Wi-Fi, réduction à 8 fonds géométriques/Noir pur (`vn-ardoise.jpg` par défaut, −84 % de poids), historique Bash borné et incrémental (`history -a; history -n`), `cat` sur `bat --paging=never` et fonction de rappel `grep()` respectant les options GNU.
-- **Optimisations Hyprland OLED/GPU, `hyprlock` natif et services UWSM** (`profiles/default.lua`, `hyprland.lua`, `hyprlock.conf`, `programs.lua`, `binds.lua`, `SessionService.qml`, `hypridle.conf`, `check-dependencies.sh`, modules/popups Quickshell) : passage de l'échelle interne à `1.333333` (`2160×1350` logique exact), `vrr = 2` (plein écran uniquement), scission des règles de calques Quickshell (`qs-bar` sans flou avec `blur_popups = true`, `qs-(launcher|panel|toast)` floutés, `no_anim = true`), suppression de la double animation de calques (`layers.enabled = false`), `hyprlock` avec `path = screenshot`, horloge native `$TIME` sans fork et indicateur `$LAYOUT`, lancement des démons persistants via `uwsm app -t service --` (`quickshell --no-duplicate`), uniformisation `uwsm app --` sur les 7 lancements applicatifs de Quickshell, suppression du double `loginctl lock-session`/`brightnessctl -r` à la mise en veille, et alignement des dépendances (`pidof`, `systemd-inhibit`, `rfkill`, `udiskie` optionnel).
-- **Désactivation de l'animation de transition entre bureaux** (`hyprland.lua`) : passage à `enabled = false` sur `workspaces`, `workspacesIn` et `workspacesOut`.
-- **Mutualisation des métriques et allègement des surfaces** (`SystemMetricsService.qml`, `SystemMetrics.js`, `CpuModule.qml`, `MemoryModule.qml`, `NetworkModule.qml`, `NetworkPopup.qml`, `ClipboardPopup.qml`, `hyprlock.conf`, `NotificationService.qml`, `Scratchpad.qml`, `tests/system-metrics.test.cjs`) : singleton unique pour `/proc/stat`, `/proc/meminfo`, `/proc/net/dev` et l'état réseau ; passage de `scratchpadFile` en lecture asynchrone (`preload: true`, `blockLoading: false`), virtualisation `ListView` du presse-papier et réduction à 10 s de l'intervalle de mise à jour de l'horloge `hyprlock`.
-- **Harmonisation `IconImage` et documentation alignée** (`AppPopup.qml`, `NotificationList.qml`, `README.md`, `.config/hypr/README.md`, `docs/quickshell-verre-noir.md`, `docs/architecture.md`, `.gitignore`) : utilisation systématique d'`IconImage`, ajout de `.worktrees/` au `.gitignore` et mise à jour de la documentation (Verre noir, `Inter`, `monitors.lua` déclaratif, `hl.gesture`, `inhibit_sleep = 3`).
-- **Découpage du lanceur et partage de la résolution d'icônes** (`LauncherService.qml`, `LauncherWindow.qml`, `LauncherLogic.js`, `IconResolver.js`, `TaskbarModule.qml`, `tests/icon-resolver.test.cjs`) : migration de l'index des applications, du cache d'icônes, des historiques asynchrones (`preload: true`, `blockLoading: false`, `cmdHistory` borné à 100 entrées) et du découpage sûr `parseExecString` vers `LauncherService.qml` ; partage de `IconResolver.js` avec la barre des tâches.
-- **Gestes touchpad natifs Hyprland** (`binds.lua`, `check-dependencies.sh`) : déclaration via `hl.gesture(...)` pour la bascule instantanée de bureaux (`left`/`right` à 3 doigts sans slide), l'activation/sortie du plein écran (`up`/`down` à 3 doigts), l'ouverture du terminal (`up` à 4 doigts) et la fermeture de fenêtre (`down` à 4 doigts).
-- **Refonte du README en page de présentation** (`README.md`, `docs/architecture.md`) : accroche, badges, fonctionnalités, palette, installation, raccourcis vérifiés dans `binds.lua` et tableau de personnalisation. La partie technique (architecture, arborescence, données, sécurité, performances) est déplacée dans `docs/architecture.md` et mise à jour.
-- **Documentation alignée sur le code** (`docs/quickshell-session.md`, `docs/quickshell-bar.md`) : module de session décrit sans le menu plein écran supprimé, avec l'alerte batterie et l'IPC ; barre complétée du presse-papier et du tray regroupé, nombre de popups et hauteurs corrigés.
-- **Dispatches Hyprland au format Lua** (`Workspaces.qml`, `TaskbarModule.qml`, `AppPopup.qml`, `CaffeineService.qml`) : les appels `Hyprland.dispatch` utilisent les expressions `hl.dsp.*`, seule syntaxe acceptée par `hyprctl dispatch` depuis Hyprland 0.56.
-- **Optimisation de l'environnement Bash interactif** (`.bashrc`) : désactivation du lancement en arrière-plan du portail GTK délégué à D-Bus/systemd, et remplacement de l'alias `find=fd` par une fonction interactive prévenant les ruptures de syntaxe.
-- **Ajustements des raccourcis et verrouillage Hyprland** (`binds.lua`, `hypridle.conf`, `hyprland.lua`, `hyprlock.conf`, `programs.lua`) : suppression de la répétition sur les touches muet audio/micro, verrouillage de session via `loginctl lock-session`, atténuation d'inactivité fixée à 10%, désactivation du logo Hyprland et autostart de `blueman-applet`.
-- **Validation des dépendances d'outillage moderne** (`check-dependencies.sh`) : ajout des commandes cli (`bat`, `eza`, `fd`, `rg`), inclusion des outils facultatifs récents et vérification du service utilisateur `hyprpolkitagent`.
-- **Retrait de la popup Caféine** : suppression du chargement au survol et au clic droit ; activation/désactivation directe et état dans la barre conservés.
-- **Simplification des indicateurs de topbar** : retrait des popups CPU, RAM, luminosité, batterie et audio ; indicateurs, molettes et raccourcis existants conservés.
-- **Recherche et affichage optimisés** : champs du lanceur normalisés une fois par changement de métadonnées plutôt qu’à chaque frappe, ordre MRU et pertinence conservés ; réutilisation des cartes de groupes de notifications, chargement asynchrone des icônes à taille bornée et rafraîchissement initial unique du panneau.
-- **Réduction des coûts Quickshell et diagnostic des lags** : lectures de métriques CPU/RAM/réseau/température/uptime asynchrones, sans attente sur le thread UI ; compte à rebours des toasts à 10 Hz avec temps restant et pause conservés ; modèle de toasts inchangé lors de la suppression d’un identifiant absent. Chargement asynchrone des pochettes MPRIS à taille bornée. Ajout d’un guide de mesure CPU/mémoire/disque/GPU et retrait des promesses de consommation non mesurées du README.
-- **Topbar au fond ardoise uni** : remplacement du dégradé par une surface uniforme légèrement translucide, avec bordure discrète et dimensions conservées. Suppression des infobulles natives jaunes sur la barre, les popups et le panneau de notifications ; noms accessibles et interactions conservés.
-- **Topbar Quickshell assortie aux popups ardoise** : fond sombre dégradé, bordure neutre, texte sans-serif et états actifs bleu grisé. Hauteur et zone exclusive inchangées ; icône Arch du lanceur, icônes natives des applications, ordre et interactions conservés. Budgets CPU/RAM/réseau rééquilibrés avec la musique sur petit écran, titre actif borné à l’espace libre avec infobulle complète, et fenêtres accessibles par défilement horizontal avec révélation automatique de la fenêtre active. Palette locale `BarStyle.qml`, sans modification du thème global.
-- **Lisibilité des popups** : cases du calendrier de largeur identique, icônes de batterie et profils agrandies à 24 px, jauges et pistes de curseurs épaissies à 8 px. Réseau simplifié avec adresse locale directement visible et débits accompagnés de flèches ↑/↓ ; lecture de l’adresse à l’ouverture puis toutes les 15 secondes tant que la popup est ouverte.
-- **Format horizontal commun aux popups CPU, RAM, réseau, luminosité, batterie et volume** : cadre unique `MetricPopup.qml` de 300 × 150 px (ratio 2:1), avec détails et commandes dans la même surface. Le dépliage conserve la taille de la carte ; le contenu défile en cas de dépassement. Sur un petit écran, largeur et hauteur diminuent ensemble pour préserver le ratio ; le placement déplace le cadre sans le redimensionner séparément.
-- **Variante A ardoise pour les onze popups de topbar et les toasts Quickshell** : palette partagée, typographie sans-serif, coins de 18 px, largeurs bornées et défilement sur les petits écrans. Contrôles natifs, infobulles, détails CPU/Swap dépliables et profils d’énergie réactifs. Clic pour maintenir une popup ouverte, fermeture par Échap ou clic extérieur et exclusivité entre popups, avec chargement et destruction à la demande préservés. Débits réseau limités à l’interface affichée, uptime rafraîchi à la minute et commandes de luminosité regroupées sur 40 ms.
-- **Temps restant des toasts conservé** : animation unique indépendante des cartes, pause/reprise au survol, remplacement sans doublon, quatre cartes au maximum et respect des actions résidentes. Cartes critiques signalées discrètement sans expiration automatique ; placement adapté à une popup de topbar au même endroit.
-- **Refonte du centre de notifications Quickshell** : commandes par icônes avec infobulles, palette locale bleu ardoise grisé (`#8297a6`), curseurs fins et typographie sans-serif. Notifications groupées par application, triées par réception, avec dépliage et suppression individuelle ou par groupe. Le bloc-notes conserve sa hauteur de 40 % de l’écran, sa persistance et son focus immédiat ; la carte défile si nécessaire. Ajout de tests du regroupement et mise à jour de la documentation.
-- **Dimensionnement relatif en pourcentage de la zone de texte du bloc-notes** (`Theme.qml`, `Scratchpad.qml`, `docs/quickshell-notifications.md`, `README.md`) : remplacement de la hauteur fixe en pixels par un ratio adaptatif basé sur la hauteur de l'écran (40% via le token `scratchpadHeightRatio: 0.40`), garantissant une surface de saisie quadruple, ergonomique et proportionnelle sur toutes les résolutions d'écran (1080p, 1440p, 4K).
-- **Élargissement du module réseau dans la barre supérieure** (`Theme.qml`, `NetworkModule.qml`, `docs/quickshell-bar.md`) : passage de la largeur relative de 3.8% à 6.8% de l'écran (+3% de largeur d'écran, token `moduleWidthPercentNetwork`), offrant l'espace nécessaire pour afficher confortablement les débits réseau et le statut sans troncature.
-- **Épuration et allègement de la popup Caféine** (`CaffeinePopup.qml`) : suppression du sous-titre redondant « Anti-sommeil actif » et du paragraphe descriptif d'inhibition Hypridle, recentrant la popup sur son en-tête épuré et son bouton d'activation/désactivation immédiat.
-- **Optimisation des sous-processus et timers périodiques** (`NetworkPopup.qml`, `BacklightModule.qml`) : espacement de la requête d'IP locale dans la popup réseau à 15s (au lieu de 1,5s), et allègement du timer d'arrière-plan de luminosité à 30s (au lieu de 10s), éliminant les réveils CPU et forks de processus superflus.
+- **Raccourcis du shell** transmis par Hyprland, sans lancer de processus.
+- **Touches de volume** : hdg-audio à la place de `wpctl`, qui effaçait la balance.
+- **Gestes du touchpad** gérés par Hyprland, sans script externe.
+- **Performances** : une seule minuterie de métriques, suspendue pendant l'inactivité ; lectures asynchrones ; listes mises à jour sans être recréées ; historique des notifications limité à 100 entrées.
+- **Confirmation en deux clics** pour déconnecter, redémarrer, éteindre, vider le presse-papiers et effacer le bloc-notes.
 
 ### Supprimé
-- **`pavucontrol`** du catalogue optionnel, et `wpctl` des dépendances vérifiées : plus rien ne l'appelle.
-- **`nautilus`, `nm-connection-editor`, `blueman` et `bluez-utils`** des catalogues d'installation, et démarrage automatique de `blueman-applet`, remplacé par l'agent de hdg-bluetooth. `bluez` reste installé comme solution de repli.
-- **Suppression du script monolithique `install.sh`** : remplacé par `setup.sh` et l'étape modulaire `install/steps/05-dotfiles.sh` (`./setup.sh --only dotfiles`).
-- **Suppression des trois singletons d'alias historiques** (`BarStyle.qml`, `PopupStyle.qml`, `NotificationStyle.qml`) : migration intégrale vers l'unique source de vérité `Theme.qml`.
-- **Suppression des photos raster lourdes et de la vignette Nébuleuse** (`.config/hypr/picture/`) : retrait des 8 photos `w1.jpg`, `w2.jpg`, `wd_*.jpg` et de `vn-nebuleuse.jpg` au profit de la grille 2×4 de fonds géométriques et `Noir pur`.
-- **Nettoyage des résidus de configuration et références obsolètes** (`hyprlock.conf`, `hyprland.lua`, `programs.lua`, `docs/quickshell-verre-noir.md`) : suppression des blocs commentés de `hyprlock.conf` (incluant un prénom en clair), retrait des options mortes de `hyprland.lua` (`master`, `shadow.*` inutilisés, courbe `easeInOutCubic`, animation `border`), suppression du `rfkill unblock bluetooth` forcé à la connexion et retrait de la référence orpheline à `bench-blur.sh`.
-- **Retrait de dépendances optionnelles obsolètes** (`check-dependencies.sh`, `README.md`) : suppression de `gnome-system-monitor`, `powerprofilesctl` et `power-profiles-daemon`.
-- **Suppression de cinq composants QML inutilisés** (`GlassCard.qml`, `IconLabel.qml`, `PopupDisclosure.qml`, `PopupMeter.qml`, `PopupSlider.qml`, `components/qmldir`) : retrait du code mort sans référence dans le shell.
-- **Retrait du script externe de gestes touchpad** (`scripts/gesture.sh`, `libinput-gestures` dans `check-dependencies.sh`) : remplacé par les gestes natifs `hl.gesture` dans `binds.lua`.
-- **Suppression du script shell de surveillance batterie** (`scripts/battery-level.sh`, `hypr/README.md`) : élimination du script redondant au profit du composant réactif `BatteryAlert.qml`.
-- **Suppression du menu de session plein écran et de son raccourci** (`binds.lua`, `shell.qml`, `PowerButton.qml`, `QuickSettings.qml`) : retrait du raccourci <kbd>SUPER</kbd> + <kbd>M</kbd>, suppression du Loader d'overlay `SessionWindow` dans `shell.qml`, réassignation du clic droit sur le bouton Power vers la popup rapide compacte, et remplacement du raccourci « Session » par un bouton direct « Éteindre » dans le centre de contrôle.
-- **Élimination du code mort de la fenêtre de session** (`SessionWindow.qml`, `SessionService.qml`, `session/qmldir`) : suppression définitive du composant `SessionWindow.qml`, mise à jour du `qmldir` pour n'exposer que `SessionService`, et nettoyage des méthodes d'interface de session obsolètes au profit exclusif des actions système réelles (`lock`, `suspend`, `shutdown`, etc.).
+- Menu de session plein écran et son raccourci <kbd>SUPER</kbd> + <kbd>M</kbd>.
+- Popups du processeur, de la mémoire, de la luminosité et de Caféine.
+- Nautilus, nm-connection-editor, blueman, pavucontrol et udiskie du catalogue d'installation.
 
 ### Corrigé
-- **Recherche et calculatrice du lanceur** (`LauncherLogic.js`, `LauncherService.qml`) : recherche insensible aux accents, applications `Terminal=true` ouvertes dans Kitty, arguments de `min`/`max`, priorité du signe devant une puissance, commandes neuves conservées dans l'historique.
-- **Actions des notifications** (`NotificationService.qml`) : le serveur annonce la prise en charge des actions et de la persistance.
-- **Écran des fenêtres du shell** (`ScreenService.qml`, `shell.qml`) : le lanceur, le centre de contrôle, les toasts et l'OSD restent sur l'écran où ils se sont ouverts, sans suivre le pointeur.
-- **Luminosité rétablie à une ancienne valeur** (`scripts/idle-dim.sh`, `hypridle.conf`, `CaffeineService.qml`) : le rétablissement n'a lieu que si une atténuation est en cours, et l'atténuation n'éclaircit jamais un écran déjà sombre.
-- **Inhibition de veille en plein écran** (`hyprland.lua`) : limitée aux fenêtres prévues au lieu de s'appliquer à toutes.
-- **Réseau affiché** (`SystemMetricsService.qml`) : la connexion filaire est prioritaire sur le Wi-Fi quand les deux sont actifs.
-- **Défilement au touchpad sur la barre** (`WheelSteps.js`, `PillButton.qml`) : les petits déplacements sont cumulés en crans entiers, au lieu d'un pas par événement.
-- **OSD affiché à tort** (`OsdService.qml`) lors d'un changement de sortie audio.
-- **Uniformisation `Text.PlainText` des notifications et masquage de `parentWindow`** (`ToastCard.qml`, `NotificationList.qml`, `NotificationGroups.js`, `NotificationService.qml`, `ClipboardModule.qml`, `CaffeineModule.qml`, `RightSection.qml`) : assainissement systématique via `Groups.plainText(...)` et `bodyMarkupSupported: false`, suppression du redécoupage `parentWindow` sur `BarPillButton` et passage de `parentWindow` à `NotificationButton`.
-- **Alertes critiques visibles en mode Ne Pas Déranger et garde `BatteryAlert`** (`NotificationService.qml`, `BatteryAlert.qml`) : les notifications d'urgence `Critical` (ex. batterie critique à 10 %) affichent leur toast même lorsque DND est actif.
-- **Raccourcis clavier compatibles `fr`/`us` et notifications de boot** (`binds.lua`, `programs.lua`, `NetworkPopup.qml`) : double liaison des workspaces `1..10` en AZERTY (`&`…`à`) et QWERTY (`1`…`0`), bascule de layout déplacée sur <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>Espace</kbd> (sans collision avec `SUPER + Q`), journalisation `logger` et notification différée des dépendances manquantes au démarrage, et repli `notify-send` si `mullvad-vpn` est absent dans `NetworkPopup.qml`.
-- **Nom du binaire Mullvad** (`binds.lua`, `NetworkPopup.qml`, `check-dependencies.sh`) : remplacement de `mullvad-gui` par `mullvad-vpn`.
-- **Éviction par récence et protection des nouvelles commandes dans `cmdHistory`** (`LauncherLogic.js`, `LauncherService.qml`, `SystemMetrics.js`) : stockage `{ count, last }` rétrocompatible avec protection de la commande fraîchement exécutée face aux entrées existantes, et exclusion des interfaces virtuelles/tunnels (`lo`, `tun*`, `wg*`, `docker*`, etc.) du calcul du débit total.
-- **Protection du bloc-notes contre l'écrasement asynchrone** (`NotificationService.qml`, `Scratchpad.qml`) : lecture seule et blocage de toute écriture (`flushNotes`/`updateNotes`) tant que `scratchpadLoaded` n'est pas vrai.
-- **Chargement asynchrone des icônes `IconImage`** (`AppPopup.qml`, `NotificationList.qml`, `TaskbarModule.qml`, `TrayPopup.qml`, `ToastCard.qml`, `LauncherWindow.qml`) : activation explicite de `asynchronous: true`.
-- **Isolation UWSM, touches AZERTY et gardes de lancement** (`binds.lua`, `programs.lua`) : exécution des applications et de `hyprshot` via `uwsm app --`, vérification préalable de `bitwarden-desktop` et `cliphist`, correction des descriptions inversées molette et de l'inversion des touches de bureaux 6/7 (`minus`/`egrave`).
-- **Persistance du thème Noir mat après `hyprctl reload`** (`WallpaperService.qml`) : écoute de l'événement `configreloaded` via `Hyprland.rawEvent` pour ré-appliquer la désactivation du flou.
-- **Déduplication des dispatches et harmonisation de Caféine** (`Workspaces.qml`, `TaskbarModule.qml`, `CaffeineService.qml`, `caffeine.sh`) : suppression des doubles activations/fermetures redondantes, double inhibition `systemd-inhibit` + `IdleInhibitor` (tenue en plein écran) avec reprise transparente au démarrage de Quickshell, et remplacement de `killall -STOP hypridle` par `systemd-inhibit` suivi par PID.
-- **Vérification de la police `Inter` dans le validateur** (`check-dependencies.sh`) : remplacement de `Manrope` (obsolète) par `Inter` dans les dépendances obligatoires.
-- **Confirmation en deux clics sur l'action Éteindre** (`NotificationCenter.qml`, `PowerPopup.qml`) : armement visuel pendant 3 secondes avant exécution de `SessionService.shutdown()` pour éviter toute extinction accidentelle.
-- **Typage de `inhibit_sleep` dans `hypridle.conf`** : passage de `true` à `3` (`lock notify`) pour garantir le verrouillage effectif avant suspension.
-- **Déblocage clavier du lanceur sur recherche vide** (`LauncherWindow.qml`) : `isLaunching` n'est armé dans `launchSelected()` que lorsqu'une commande ou application cible existe, et réinitialisé à la saisie.
-- **Sérialisation du toggle Bluetooth** (`QuickSettings.qml`) : exécution de `bluetoothctl power` via un `Process` dédié chaînant `refresh()` dans `onExited`, éliminant la race condition d'affichage.
-- **Flash blanc au passage en plein écran sur l'écran interne** (`hyprland.lua`) : `render.cm_auto_hdr = 0`. Depuis Hyprland 0.57, une application plein écran qui demande du HDR (Chromium/Helium, mpv) fait basculer l'écran en HDR, et le modeset provoque un flash. À revérifier à chaque mise à jour de Hyprland ([discussion #16756](https://github.com/hyprwm/Hyprland/discussions/16756)).
-- **Indicateurs CPU/RAM/réseau figés à zéro** : réactivation de `FileView.preload` pour permettre à `reload()` de démarrer les lectures asynchrones. Le traitement des données reste dans `onLoaded`, sans lecture bloquante. Même correction sur calendrier et popup réseau.
-- **Élimination définitive des notifications vides et des toasts orphelins** (`NotificationService.qml`, `NotificationToastWindow.qml`, `NotificationList.qml`) :
-  - *Filtrage sémantique strict* (`isValidNotification`) : assainissement des résumés et corps de messages via suppression des balises HTML (<p>, <span>), des entités (&nbsp;) et des séparateurs invisibles Unicode, avec rejet immédiat (`notif.dismiss()`, `notif.tracked = false`) de toute notification sans contenu textuel réel dès la réception D-Bus.
-  - *Suppression des toasts fantômes* : écoute réactive du signal natif Quickshell `notif.closed` détruisant instantanément le toast associé (`dismissToast`) lors de la fermeture distante par le client D-Bus, évitant l'affichage persistant de cartes orphelines vidées de leurs données C++.
-  - *Conditionnement visuel des surfaces* : masquage des cartes (`visible: false`, `implicitHeight: 0`) et de la fenêtre toast si aucun contenu textuel valide n'est présent, et synchronisation du compteur `unreadCount` et du modèle `NotificationList`.
-- **Correction de la détection Wi-Fi dans la barre supérieure et réactivité du toggle Wi-Fi dans le centre de contrôle** (`NetworkModule.qml`, `NetworkPopup.qml`, `QuickSettings.qml`) :
-  - *Module barre et popup* : remplacement de l'énumération inexistante `DeviceType.Ethernet` par `DeviceType.Wired` (conforme doc officielle Quickshell v0.3.1), sélection intelligente de l'interface active priorisant le Wi-Fi connecté face aux interfaces virtuelles/VPN, et résolution robuste du SSID et du signal via l'itération de `activeDevice.networks.values` (`net.connected`, `net.name`, `net.signalStrength`) éliminant le repli systématique sur l'icône et le libellé « Filaire » causé par l'accès à la propriété inexistante `activeDevice.network`.
-  - *Centre de contrôle* : remplacement du sous-processus `nmcli radio wifi` (inopérant en l'absence de `nmcli`) par le singleton natif réactif `Quickshell.Networking.Networking.wifiEnabled` en lecture et écriture directe sur le commutateur logiciel rfkill, complété d'un repli défensif système `rfkill`.
-- **Focus automatique et saisie directe dans le bloc-notes à l'ouverture du centre de contrôle** (`NotificationCenter.qml`, `Scratchpad.qml`) : attribution du focus clavier exclusif (`WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive`) sur l'écran actif (`isCurrentMonitor` via `Quickshell.Hyprland`) dès l'ouverture du panneau par raccourci (<kbd>SUPER</kbd> + <kbd>F</kbd>), et activation automatique différée du focus (`Qt.callLater(scratchpad.focusEditor)`) avec curseur placé en fin de texte (`notesEdit.cursorPosition = notesEdit.text.length`), permettant la saisie immédiate sans nécessiter de clic souris préalable.
+- **Flash blanc en plein écran** : bascule HDR automatique de Hyprland désactivée ([discussion 16756](https://github.com/hyprwm/Hyprland/discussions/16756)).
+- **Verrouillage avant la veille** garanti par `inhibit_sleep = 3`.
+- **Luminosité** rétablie à une ancienne valeur après l'inactivité.
+- **Veille empêchée** par n'importe quelle fenêtre en plein écran.
+- **Bloc-notes** effacé s'il était modifié avant la fin de son chargement.
+- **Notifications** vides, toasts orphelins, et alertes critiques masquées par Ne pas déranger.
+- **Fenêtres du shell** qui changeaient d'écran avec le pointeur.
+- **Molette au touchpad** : un pas par cran, et non par événement.
+- **Recherche du lanceur** insensible aux accents ; applications en terminal ouvertes dans Kitty.
 
 ### Sécurité
-- **Purge de l'historique du presse-papiers** (`hypridle.conf`, `programs.lua`) à chaque verrouillage et à chaque ouverture de session : il peut contenir des mots de passe.
-- **Isolation par UID du répertoire de repli Caféine** (`caffeine.sh`) : utilisation de `/tmp/caffeine-$(id -u)` avec `umask 077` lorsque `XDG_RUNTIME_DIR` n'est pas défini.
+- Historique du presse-papiers effacé à chaque verrouillage et à chaque ouverture de session.
+- Gestionnaires de mots de passe exclus du partage d'écran.
 
 ## [v0.2.3] - 2026-09-05
 
 ### Ajouté
-- **Intégration et versionnement de la configuration utilisateur Bash** (`.bashrc`, `docs/bash.md`, `README.md`) : ajout de la configuration complète du shell Bash interactif incluant l'historique temps réel (`HISTCONTROL`, `histappend`), le prompt Starship, la suite d'alias d'outillage moderne (`eza`, `bat`, `fd`, `rg`, etc.), l'alias de réinitialisation matérielle Bluetooth (`fix-bt`), l'enrichissement portable du `$PATH` (`$HOME/.local/bin`, `$HOME/.lmstudio/bin`), le démarrage conditionnel non bloquant du portail Wayland GTK (`xdg-desktop-portal-gtk`), la documentation technique dédiée et la procédure de déploiement par lien symbolique.
-- **Mode Caféine complet et réactif (anti-sommeil / maintien de l'écran allumé)** :
-  - **Inhibition Wayland native (`Quickshell.Wayland.IdleInhibitor`)** : couplage direct avec le compositeur Hyprland via le protocole standard `idle-inhibit-unstable-v1` sur la surface permanente `BarWindow.qml`, empêchant la mise en veille, l'atténuation du rétroéclairage, l'extinction d'écran (DPMS) et le verrouillage automatique de session lors de présentations, lectures ou visionnages.
-  - **Service centralisé Quickshell (`CaffeineService.qml` & `qmldir`)** : singleton réactif avec contrôle IPC dédié (`quickshell ipc call caffeine toggle/enable/disable/status`), synchronisation de l'état runtime (`caffeine.state`) et notifications système élégantes via toast OSD.
-  - **Module dans la barre d'état (`CaffeineModule.qml` & `CaffeinePopup.qml`)** : bouton capsule `PillButton` avec icônes dynamiques `󰅶` (actif) / `󰾪` (inactif), retour visuel Glacier Blue `Theme.accent` et badge `ON`, bascule instantanée au clic gauche et popup flottante d'information détaillée au survol / clic droit.
-  - **Bouton de réglage rapide (`QuickSettings.qml`)** : carte toggle carrée (64 px) dédiée intégrée au Centre de Contrôle Quickshell.
-  - **Raccourci clavier dédié Hyprland (`binds.lua`, `programs.lua`)** : assignation de <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>C</kbd> pour basculer le mode caféine à la volée.
-  - **Script Shell autonome (`caffeine.sh`)** : script POSIX/Bash strict et idempotent sous `.config/hypr/scripts/` avec repli de sécurité automatique (`killall -STOP/CONT hypridle`) garantissant le maintien de l'écran même hors environnement graphique Quickshell.
-- **Mode commande terminal et historique Top 5 dans le lanceur** (`LauncherWindow.qml`) : saisie du préfixe `>` dans la barre de recherche activant dynamiquement le mode exécution Shell. L'interface affiche une carte interactive avec prévisualisation du prompt `$ <commande>`, affichage du Top 5 des commandes les plus fréquentes (avec persistance native `cmd_history.json` via `FileView`, filtrage en direct et navigation clavier <kbd>↑</kbd>/<kbd>↓</kbd>), icône terminal Glacier Blue `󰆍` et exécution immédiate dans une fenêtre Kitty sous UWSM préservant le shell interactif.
-- **Lazy loading intégral des fenêtres secondaires** (`shell.qml`) : `LauncherWindow`, `SessionWindow`, `NotificationCenter` et `NotificationToastWindow` ne sont plus instanciées au démarrage — chaque fenêtre (surface Wayland + contexts GPU) n'est créée que lorsque son service l'exige (`LauncherService.launcherVisible`, `SessionService.sessionVisible`, `NotificationService.panelVisible`, toasts actifs) puis détruite. La barre d'état reste permanente. L'animation d'ouverture du lanceur (`Easing.OutBack`) est préservée via une initialisation à 0 et un binding différé (`Component.onCompleted`), et un keepalive de 300 ms laisse jouer l'animation de fermeture avant destruction.
-- **Destroy-on-close des popups de la barre** : nouveau composant `LazyPopup.qml` (Loader paresseux) adopté par les 10 popups (`CpuPopup`, `MemoryPopup`, `NetworkPopup`, `MprisPopup`, `BacklightPopup`, `VolumePopup`, `BatteryPopup`, `ClockPopup`, `PowerPopup`, `AppPopup`). La popup, sa surface Wayland et ses buffers GPU sont détruits dès l'animation de fermeture terminée (signal `ModulePopup.fullyClosed()`, gardé anti-réémission `hasBeenOpened`). Les délais anti-spam de survol (140 ms ouverture / 320 ms fermeture) sont préservés à l'identique — ils résident désormais dans `LazyPopup`, l'instanciation devant précéder l'existence de la popup. `TaskbarModule` allège chaque icône de fenêtre : l'`AppPopup` n'est plus instanciée par tâche en continu mais à l'entrée du curseur.
-- **Flou matériel Wayland et Glassmorphism natif** : attribution des namespaces `qs-bar`, `qs-panel`, `qs-launcher`, `qs-session`, `qs-popup` sur toutes les surfaces Quickshell et enregistrement de `hl.layer_rule` avec `blur = true` et `ignorezero = true` dans `hyprland.lua`.
-
-### Modifié
-- **Configuration d'inhibition Hypridle** (`hypridle.conf`) : explicitation des paramètres `ignore_wayland_inhibit = false`, `ignore_systemd_inhibit = false` et `ignore_dbus_inhibit = false` dans la section `general` afin de garantir le respect strict des verrous d'inhibition Wayland émis par le mode caféine.
-- **Épuration des popups d'applications de la barre** (`AppPopup.qml`) : suppression du bouton redondant « Se déplacer / Basculer » au profit du seul bouton « Fermer », le focus et le transport sur l'espace de travail étant assurés directement par le clic sur l'icône de la barre des tâches.
-- **Centrage horizontal et proportions du panneau de notifications** (`Theme.qml`, `NotificationCenter.qml`, composants) : positionnement en haut au milieu (centré axe X, début axe Y sous la barre) avec fond assombri dismissible au clic (`backdrop`), largeur portée à 480 px, toggles rapides plus hauts et carrés (64 px) avec icônes agrandies, curseurs à 42 px, actions à 40 px et bloc-notes à 150 px.
+- **Mode Caféine** dans la barre, le centre de contrôle et par <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>C</kbd>.
+- **Configuration Bash** versionnée.
 
 ### Corrigé
-- **Focus automatique et saisie directe dans le bloc-notes à l'ouverture du centre de contrôle** (`NotificationCenter.qml`, `Scratchpad.qml`) : attribution du focus clavier exclusif (`WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive`) sur l'écran actif (`isCurrentMonitor` via `Quickshell.Hyprland`) dès l'ouverture du panneau par raccourci (<kbd>SUPER</kbd> + <kbd>F</kbd>), et activation automatique différée du focus (`Qt.callLater(scratchpad.focusEditor)`) avec curseur placé en fin de texte (`notesEdit.cursorPosition = notesEdit.text.length`), permettant la saisie immédiate sans nécessiter de clic souris préalable.
-- **Défilement molette sur les espaces de travail de la barre supérieure** (`Workspaces.qml`) : fiabilisation du changement d'espace à la molette via le calcul dynamique du numéro de workspace cible (`focusedWorkspace.id +/- 1`), l'activation native directe de l'objet workspace Quickshell et un dispatch Hyprland résilient.
-- **Déplacement et focus d'application au clic dans la barre des tâches** (`TaskbarModule.qml`, `AppPopup.qml`) : basculement explicite vers l'espace de travail cible (`workspace.activate()`, `dispatch workspace`) et activation combinée de la surface Wayland et de l'adresse de fenêtre Hyprland, garantissant que le clic transporte immédiatement l'utilisateur sur l'application et la place au premier plan.
-- **Persistance et rétention des notes du bloc-notes** (`Scratchpad.qml`, `NotificationService.qml`, `NotificationCenter.qml`) : centralisation de la gestion du fichier `scratchpad.txt` dans le singleton persistant `NotificationService`. Résolution du blocage où l'absence de fichier initial laissait `notesLoaded: false` et empêchait toute sauvegarde, et élimination de la perte de données lors de la fermeture rapide du panneau par destruction prématurée du `saveNotesTimer` local dans le `Loader`.
-- **Élimination du double dispatch Hyprland dans la barre d'état** (`Workspaces.qml`, `TaskbarModule.qml`) : suppression des invocations externes concurrentes `Quickshell.execDetached(["hyprctl", "dispatch", ...])` au profit du socket IPC direct natif `Hyprland.dispatch()` et des activations Wayland, éliminant les doublons d'événements, saccades et surcoûts de processus.
-- **Suppression intégrale du polling shell dans le centre de contrôle** (`NotificationCenter.qml`, `QuickSettings.qml`, `VolumeBrightnessSliders.qml`) : raccordement direct des toggles audio/micro et du curseur de volume au service réactif `Quickshell.Services.Pipewire` (`PwObjectTracker`), suppression des processus périodiques `wpctl` et élimination du timer de polling 3000ms de `NotificationCenter`.
-- **Debouncing du curseur de luminosité** (`VolumeBrightnessSliders.qml`) : temporisation de 40 ms sur l'exécution de `brightnessctl set` pendant le glissement de la souris, évitant l'inondation de sous-processus tout en préservant une animation fluide à 60fps.
-- **Synchronisation dynamique du rétroéclairage** (`BacklightModule.qml`) : actualisation immédiate de la jauge au survol et vérification d'arrière-plan permettant de capter instantanément les ajustements matériels via les touches de raccourci <kbd>Fn</kbd>.
-- **Simplification et factorisation de la navigation clavier du lanceur** (`LauncherWindow.qml`) : centralisation de la logique de navigation dans des fonctions unifiées (`navigateHorizontal`, `navigateVertical`), élimination des gestionnaires de touches doublons entre `dialogCard` et `searchInput`, et allègement net de plus de 60 lignes de code redondant.
-- **Complétude des dépendances système** (`check-dependencies.sh`) : ajout de `powerprofilesctl`, `nm-connection-editor` et `bitwarden-desktop` dans la liste des dépendances optionnelles contrôlées.
-- **Alignement documentaire** (`docs/quickshell-bar.md`, `README.md`) : mise en conformité des descriptions des popups CPU et Mémoire avec leur implémentation réelle.
-- **Changement de workspace au clic et à la molette dans la barre** (`Workspaces.qml`) : encapsulation du module dans un conteneur interactif avec capture d'événements globale sur toute la zone, prise en charge de la molette (`e-1` / `e+1`) et fiabilisation du changement de bureau par socket IPC et appel direct.
-- **Double exécution des commandes et applications dans le lanceur** (`LauncherWindow.qml`) : ajout d'un verrou d'état `isLaunching` réinitialisé à l'ouverture, suppression des gestionnaires <kbd>Entrée</kbd> redondants sur la carte conteneur et consommation explicite des événements clavier sur `TextInput` éliminant tout doublon de lancement.
-- **Réouverture des popups flottantes de la barre** (`LazyPopup.qml`, `ModulePopup.qml`, modules de barre) : préservation du binding QML déclaratif sur `active` (suppression des assignations impératives destructrices de binding), passage direct de `parentWindow` et `anchorItem` dans les déclarations de composants et fiabilisation du signal `fullyClosed` éliminant tout blocage lors de la réouverture au survol ou au clic.
-- **Synchronisation I/O des lectures `/proc`** (`CpuModule.qml`, `MemoryModule.qml`, `NetworkModule.qml`, `CpuPopup.qml`, `MemoryPopup.qml`, `NetworkPopup.qml`, `ClockPopup.qml`, `SessionWindow.qml`) : ajout de `blockAllReads: true` sur tous les `FileView` `/proc` pour garantir une lecture synchrone immédiate et éliminer le tick de retard et la valeur nulle au démarrage ; standardisation des appels directs `file.text()`.
-- **Zone exclusive de la barre** (`BarWindow.qml`) : utilisation de la propriété native `exclusiveZone: implicitHeight` sur `PanelWindow` et suppression de la propriété attachée invalide `WlrLayershell.exclusiveZone`.
-- **Affichage des icônes d'applications dans les toasts** (`NotificationToastWindow.qml`) : intégration de `IconImage` lisant `Quickshell.iconPath(notif.appIcon, true) || notif.image` avec fallback élégant sur le glyphe de cloche.
-- **Élimination des spawns de processus périodiques** : suppression du polling toutes les 3s de `brightnessctl` dans `BacklightModule.qml` et remplacement du scan shell périodique des capteurs thermiques dans `CpuPopup.qml` par une résolution statique et lecture via `FileView`.
-- **Contrôle volume PipeWire natif** (`VolumeModule.qml`, `VolumePopup.qml`) : manipulation directe des propriétés `sink.audio.volume` et `sink.audio.muted` au lieu des commandes `wpctl`.
-- **Performance du lanceur d'applications** (`LauncherWindow.qml`) : mémoïsation des icônes résolues dans un cache JS `iconCache` et priorité systématique à `uwsm app --` pour respecter l'isolation cgroups Systemd.
-- **Migration IPC Hyprland et session** : utilisation du socket direct `Hyprland.dispatch()` dans `Workspaces.qml` et `AppPopup.qml`, et unification du verrouillage de session via `loginctl lock-session` dans `SessionService.qml`.
-- **Ciblage mono-écran des fenêtres secondaires** (`shell.qml`) : restriction de l'instanciation des overlays au moniteur focalisé (`isFocusedScreen`), évitant les doublons d'overlays et de focus sur configurations multi-écrans.
-- **Nettoyage des raccourcis et code mort** : dédoublonnage des raccourcis minuscules dans `SessionWindow.qml` et retrait du `Keys.onEscapePressed` orphelin sur `Rectangle` dans `NotificationCenter.qml`.
-- **Crash de Quickshell à l'ouverture du lanceur** (`LauncherWindow.qml`) : la boucle d'expansion des alias d'icônes poussait dans `candidates` pendant son propre parcours ; toute clé auto-référentielle de la table (« vscodium » → « vscodium », « distrobox » → « distrobox ») déclenchait une boucle infinie (croissance mémoire non bornée) qui figeait la thread QML et terminait par l'arrêt de Quickshell quelques secondes après l'ouverture. Remplacée par une expansion en une passe bornée avec déduplication (`Set`) ; vérifiée par exécution de la fonction réelle (terminaison immédiate, résolution correcte).
-- **Wallpaper hyprpaper inopérant depuis la migration** (`hyprpaper.conf`) : le commit de migration avait remplacé le bloc `wallpaper { monitor / path / fit_mode }` par la vieille syntaxe plate `preload`/`wallpaper =`, que le wiki Hypr officiel (section hyprpaper, Configuration — mise à jour août 2026) qualifie précisément d'« older » ; la syntaxe documentée actuelle est la catégorie spéciale `wallpaper {}` avec `monitor` vide pour un fallback tous écrans. Retour au format documenté ; vérification sur machine réelle via `hyprctl hyprpaper listactive`.
-- Enregistrement des fonctions IPC du lanceur (`LauncherService.qml`) avec types de retour explicites (`: void`) : la documentation Quickshell (`Quickshell.Io/IpcHandler` v0.3.x) exige un typage explicite des arguments et du retour, faute de quoi les fonctions ne sont pas enregistrées et `qs ipc call launcher toggle` (raccourci SUPER+Espace) échoue silencieusement.
-- Indicateur « workspace occupé » (`Workspaces.qml`) : lecture des fenêtres via `HyprlandWorkspace.toplevels` (ObjectModel → `.values`), la propriété `windows` n'existant pas dans l'API documentée.
-- Widget de débit batterie (`BatteryPopup.qml`) : utilisation de la propriété documentée `changeRate` (W, +charge / −décharge) au lieu de `energyRate` (inexistante sur `UPowerDevice`), avec valeur signée et seuil anti-scintillement.
-- Force du signal Wi-Fi (`NetworkModule.qml`, `NetworkPopup.qml`) : conversion de `signalStrength` (réel 0.0–1.0 selon la documentation `WifiNetwork`) vers une échelle 0–100 avant seuillage des icônes et affichage en pourcentage.
-- Fermeture des popups de la barre (`ModulePopup.qml`) : visibilité désormais déclarative (`isOpen || card.opacity > 0`) garantissant l'absence de popup fantôme même si `open()`/`close()` sont appelés dans la même frame ; suppression de l'assignation impérative de `visible` et du hook `onRunningChanged` fragile.
-- Persistance native de l'historique du lanceur (`launcher_history.json`) et du bloc-notes (`scratchpad.txt`) : migration des processus `sh -c` vers `FileView` + `Quickshell.statePath()` avec écriture atomique `setText()` (documentée), chargement réactif (`onLoaded`, `onFileChanged`) et plus aucun processus externe.
-- Normalisation `pragma Singleton` en tête de `LauncherService.qml` (convention du guide QML Quickshell).
-- Retrait du `GlobalShortcut` orphelin de `NotificationService.qml` (aucun `bind …, global, …` correspondant côté Hyprland) ; le centre de contrôle reste piloté par l'IPC `qs ipc call notifications toggle`.
+- Bloc-notes : saisie dès l'ouverture du centre de contrôle, et notes conservées.
+- Changement de bureau à la molette et au clic dans la barre.
+
+## [v0.2.2] - 2026-09-03
+
+### Modifié
+- Volume suivi par les événements de PipeWire, sans interrogation périodique.
+
+### Corrigé
+- Navigation entre les bureaux et les fenêtres depuis la barre.
+- Stabilité du lanceur et des popups.
+
+## [v0.2.1] - 2026-08-31
 
 ### Ajouté
-- Documentation des corrections API dans le code (références aux pages de la documentation officielle Quickshell v0.3.x).
-- Module de Lanceur d'applications natif Quickshell (`.config/quickshell/launcher/` avec `LauncherService.qml`, `LauncherWindow.qml`, `qmldir`) : calque overlay centré occupant 33% de la largeur d'écran, esthétique Obsidian Glass & Glacier Blue reproduisant fidèlement le design Rofi, grille d'applications 5 colonnes avec grandes icônes 52px centrées et hauteur aérée (135px), tri intelligent par fréquence d'utilisation (MRU persistant dans `launcher_history.json`), centrage horizontal dynamique quand la sélection comporte moins de 5 éléments, animation fluide d'ouverture/fermeture avec rebond subtil façon Apple Spotlight (`Easing.OutBack`), recherche instantanée et navigation clavier complète (<kbd>Flèches</kbd>, <kbd>Entrée</kbd>, <kbd>Échap</kbd>, <kbd>Tab</kbd>).
-- Décomposition modulaire du Centre de Contrôle sous `.config/quickshell/notifications/components/` avec 4 sous-composants à responsabilité unique : `QuickSettings.qml` (toggles et actions système), `VolumeBrightnessSliders.qml` (curseurs en capsule), `NotificationList.qml` (historique et actions) et `Scratchpad.qml` (bloc-notes persistant).
-- Module de Menu de Session plein écran natif Quickshell (`.config/quickshell/session/` avec `SessionService.qml`, `SessionWindow.qml`, `qmldir`) : calque overlay en verre dépoli Obsidian Glass, 6 cartes d'actions centrées avec raccourcis clavier directs (<kbd>L</kbd> Verrouiller, <kbd>U</kbd> Veille, <kbd>E</kbd> Déconnexion, <kbd>H</kbd> Hiberner, <kbd>R</kbd> Redémarrer, <kbd>S</kbd> Éteindre, <kbd>Échap</kbd> Annuler), et gestionnaire IPC dédié (`quickshell ipc call session toggle`).
-- Initialisation de la structure de configuration Quickshell v0.3.1 (`.config/quickshell/`) avec `shell.qml`, singleton `Theme.qml` (tokens Obsidian Glass & Glacier Blue) et composants UI réutilisables (`GlassCard`, `PillButton`, `IconLabel`, `ModulePopup`).
-- Barre d'état Quickshell complète multi-écrans (`BarWindow`, `BarContent`) intégrant tous les modules : Workspaces, CPU, Mémoire, Réseau, MPRIS, ActiveWindow, Taskbar, SystemTray, Luminosité, Volume, Batterie, Notifications, Horloge et Power.
-- Fenêtres flottantes et popups interactives riches (`bar/popups/`) avec ancrage dynamique sous chaque module :
-  - `CpuPopup` : Charge CPU, fréquence, température, load average et top 5 des processus CPU.
-  - `MemoryPopup` : Utilisation détaillée RAM et Swap, buffers/cache et top 5 des processus mémoire.
-  - `NetworkPopup` : Interface active, SSID/signal WiFi, adresses IP/passerelle, débits UP/DOWN en direct et totaux transférés.
-  - `MprisPopup` : Pochette d'album haute résolution, titre, artiste, album et contrôles multimédia complets.
-  - `VolumePopup` : Curseur de volume interactif (0-150%), détection Bluetooth, presets rapides et raccourci pavucontrol.
-  - `BacklightPopup` : Slider interactif de luminosité et presets rapides.
-  - `BatteryPopup` : État de charge, estimation d'autonomie, puissance en Watts et sélecteur de profils énergétiques UPower.
-  - `ClockPopup` : Horloge détaillée avec secondes, date en français, calendrier du mois dynamique avec jour actif surligné et uptime.
-  - `PowerPopup` : Menu rapide de session (Verrouiller, Veille, Redémarrer, Éteindre, Déconnexion).
-  - `AppPopup` : Fenêtre flottante interactive d'aperçu d'application au survol des icônes de la barre de tâches (nom de l'app, titre complet de la fenêtre, badge de workspace, état flottant/plein écran, boutons de focus et de fermeture rapide).
-- Documentation technique exhaustive de la barre d'état et des popups Quickshell v0.3.1 dans `docs/quickshell-bar.md`.
-- Fichier `.gitignore` pour exclure les artefacts de travail, configurations d'éditeurs, règles d'agents, journaux et secrets (`credentials`).
+- Mode commande du lanceur (`>`), avec les commandes les plus fréquentes.
+- Fenêtres et popups créées à l'ouverture et détruites à la fermeture.
 
 ### Modifié
-- Remplacement de Rofi par le lanceur d'applications natif Quickshell dans `programs.lua` (`menu`), `binds.lua` (`SUPER + SPACE`) et le bouton de lancement de la barre (`LauncherButton.qml`).
-- Simplification de la configuration des écrans dans `monitors.lua` : conservation exclusive des réglages de l'écran principal depuis `profiles/default.lua` (sans machine à états dynamique ni gestion de capot).
-- Sécurisation et fiabilisation de l'autostart dans `programs.lua` avec structure conditionnelle `if/then/else` Shell POSIX et suppression des scripts obsolètes commentés.
-- Extraction des constantes DRY pour les captures d'écran (`SCREENSHOT_DIR`) dans `binds.lua`.
-- Ajout de `jq` dans `check-dependencies.sh` et redirection de la sortie d'erreur vers `stderr`.
-- Sécurisation du parsing du niveau de batterie dans `battery-level.sh` et suppression du code mort.
-- Fusion des branches de plein écran dans `gesture.sh`.
-- Ajout de boutons d'actions rapides en verre dépoli dans la popup réseau (`NetworkPopup.qml`) : bouton **Connexions** (`nm-connection-editor`), bouton **Terminal nmtui** (`kitty -e nmtui`) et bouton **VPN** (`mullvad-gui`).
+- Centre de contrôle placé en haut au centre.
+
+## [v0.2.0] - 2026-08-30
+
+Le shell passe à Quickshell.
+
+### Ajouté
+- Barre, popups, lanceur, notifications, centre de contrôle et menu de session dans une seule application Quickshell.
 
 ### Supprimé
-- Suppression définitive du composant et de la configuration Rofi (`.config/rofi/`) et retrait de sa dépendance obligatoire dans `check-dependencies.sh`.
-- Suppression définitive du script shell obsolète `monitor.sh`.
-
-### Corrigé
-- Élimination des avertissements de dépréciation `Setting height is deprecated. Set implicitHeight instead` en définissant exclusivement `implicitHeight` sur `BarWindow.qml` et son contenu `BarContent.qml`.
-- Définition explicite de la hauteur de fenêtre et de la zone exclusive Wayland dans `BarWindow.qml`, sécurisation des propriétés d'écran et simplification de l'instanciation des fenêtres dans les blocs `Variants` de `shell.qml`.
-- Adoption du type natif `Singleton` (`import Quickshell`) pour tous les singletons du projet (`Theme.qml`, `NotificationService.qml`, `SessionService.qml`), garantissant le bon chargement des tokens de couleur, styles et services.
-- Correction de la syntaxe de liaison QML de la propriété `player` dans `MprisPopup.qml` éliminant l'erreur de chargement de configuration.
-- Centralisation de la fonction utilitaire de calcul et formatage des débits réseau dans `Theme.qml` (`formatSpeed`), éliminant les duplications dans `NetworkModule.qml` et `NetworkPopup.qml`.
-- Élimination de la consommation CPU résiduelle de `ClockPopup.qml` au repos via l'activation conditionnelle du timer (`running: root.visible`) et fiabilisation des dispatchers de workspaces et fenêtres via `hyprctl dispatch` (`Workspaces.qml`, `TaskbarModule.qml`, `AppPopup.qml`) pour assurer la pleine compatibilité avec Hyprland 0.56+ sous configuration Lua.
-- Normalisation du pourcentage de batterie (`BatteryPopup.qml`) et synchronisation du lecteur multimédia actif MPRIS entre module et popup avec l'API non dépréciée `trackArtist` (`MprisModule.qml`, `MprisPopup.qml`).
-- Unification des actions de session et extinction dans `PowerPopup.qml` et `QuickSettings.qml` via `SessionService`, assurant la conformité UWSM (`uwsm stop`, `uwsm app -- hyprlock`).
-- Résolution des conflits de focus exclusif LayerShell en environnement multi-écrans sur `LauncherWindow.qml` et `SessionWindow.qml` en restreignant `WlrKeyboardFocus.Exclusive` au moniteur actif (`Hyprland.focusedMonitor`).
-- Suppression du chemin absolu en dur `/home/agent/...` dans la table d'alias d'icônes du lanceur (`LauncherWindow.qml`) et sécurisation du lancement d'applications via la liste typée `app.command` sous `uwsm app --`.
-- Ajout du fichier de déclaration de module et singleton `.config/quickshell/notifications/qmldir` garantissant l'instanciation unique et typée du serveur D-Bus `NotificationService` et des fenêtres de notifications.
-- Correction de l'instanciation des fenêtres et de la barre d'état sur les écrans connectés à chaud et au démarrage : adoption de blocs `Variants` directs par fenêtre dans `shell.qml` au lieu d'un `Scope` imbriqué, garantissant la création immédiate et fiable de la topbar sur chaque écran (`Quickshell.screens`).
-- Correction de la syntaxe de `hyprpaper.conf` avec format plat et directive `preload` obligatoire.
-- Élimination des processus Shell périodiques (`date`, `uptime -p`) en boucle chaque seconde dans `SessionWindow.qml` au profit de l'API Date JS et de la lecture native `/proc/uptime` via `FileView`.
-- Remplacement du timer 50ms par une `NumberAnimation` fluide pour la jauge de progression dans `NotificationToastWindow.qml`.
-- Élimination du polling `wpctl` permanent dans `VolumeModule.qml` grâce au suivi événementiel réactif de `Pipewire.defaultAudioSink.audio`.
-- Suppression des notifications vides (sans résumé ni corps) provoquées par les mises à jour DBus `StatusNotifierItem:IconName` de certains processus d'arrière-plan : rejet immédiat dans `NotificationService.qml` et filtrage au niveau du modèle d'affichage dans `NotificationCenter.qml`.
-- Élimination des avertissements `Cannot open: qrc:/qt/qml/Quickshell/Widgets/...` sur les icônes d'applications en sécurisant la résolution des chemins via `Quickshell.iconPath` avec support étendu des alias, des noms sans reverse-DNS et un repli propre sur chaîne vide garantissant l'absence de requêtes QRC invalides.
-- Élimination des avertissements DBus et requêtes d'icônes manquantes du SystemTray (`nm-no-connection-secure` / `StatusNotifierItem:IconName`) en filtrant les éléments réseaux redondants (`nm-applet`) directement au niveau du modèle dans `SystemTrayModule.qml`.
-- Élimination définitive des avertissements QML `Unable to assign a function to a property of any type other than var` dans `NotificationToastWindow.qml` et `NotificationCenter.qml` via la fonction d'aide dédiée `getNotificationActions(notif)` garantissant un type tableau strict pour le modèle de boutons d'actions.
-- Correction des plantages et crashes récurrents de Quickshell (SIGSEGV / Pure virtual call `__cxa_pure_virtual` dans `QPlatformPixmap::fromFile` sous Qt 6.11 / Wayland) lors de l'ouverture d'applications ou de notifications : adoption exclusive du composant natif et thread-safe `IconImage` (`Quickshell.Widgets`) dans la barre des tâches (`TaskbarModule.qml`) et les popups d'applications (`AppPopup.qml`), et suppression des chargements asynchrones non thread-safe (`asynchronous: true`).
-- Élimination des avertissements QML `Unable to assign a function to a property of any type other than var` dans `NotificationToastWindow.qml` et `NotificationCenter.qml` en passant directement la liste `actions` au modèle du `Repeater` au lieu de `actions.values` (qui résolvait la méthode `Array.prototype.values`).
-- Suppression de l'utilisation dépréciée de `height` au profit exclusif de `implicitHeight` sur `PanelWindow` (`BarWindow.qml`) et typage entier strict des marges d'ancrage dans `ModulePopup.qml` éliminant les avertissements QML du runtime.
-- Correction de l'analyse `/proc/meminfo` dans `MemoryPopup.qml` via lecture directe `FileView` et expressions régulières, résolvant le problème d'affichage `0/0 Go`.
-- Définition explicite de la hauteur de fenêtre `height` et de la zone exclusive Wayland `WlrLayershell.exclusiveZone: height + margins.top + margins.bottom` dans `BarWindow.qml`, garantissant que Hyprland réserve immédiatement l'espace d'affichage nécessaire pour les fenêtres carrelées.
-- Élimination du crash `QEventLoop: Cannot be used without QCoreApplication` par suppression du `WheelHandler` Qt redondant au profit de la gestion native `MouseArea.onWheel` et sécurisation des lectures `FileView`.
-- Correction des actions de molette de souris sur la barre (workspaces, volume, luminosité, musique) via l'ajout systématique de `import Quickshell` dans tous les modules et normalisation des deltas d'angle.
-- Conditionnement du chargement réseau de la pochette d'album (`trackArtUrl`) à la visibilité active de la popup dans `MprisPopup.qml`, éliminant le warning Qt `QIODevice::read (QSslSocket): device not open`.
-- Sécurisation des liaisons booléennes `isFloating` et `isFullscreen` dans `AppPopup.qml` pour éliminer l'avertissement QML `Unable to assign [undefined] to bool`.
-- Utilisation d'un gestionnaire de pointeur `HoverHandler` non-bloquant sur les fenêtres flottantes `ModulePopup`, empêchant la fermeture prématurée de la fenêtre lors du survol de boutons ou sliders internes.
-- Suppression des déclarations redondantes de `parentWindow` dans les modules dérivés de `PillButton`, résolvant l'erreur de chargement QML `Property value set multiple times`.
-- Utilisation de la méthode native Quickshell `togglePlaying()` sur `MprisPlayer` au lieu de `playPause()`, éliminant le `TypeError` lors du clic de bascule lecture/pause.
-- Définition de la propriété de couleur `accentSecondary` dans `Theme.qml`, éliminant les avertissements QML `Unable to assign [undefined] to QColor` dans `ClockPopup`, `PowerPopup` et `MemoryPopup`.
+- Waybar, SwayNC, wlogout et Rofi.
 
 ## [v0.1.1] - 2026-07-22
 
 ### Modifié
-- Ajustement du sens de défilement de la molette pour le changement de workspace dans `binds.lua` et dans le module Waybar `workspace.jsonc`.
-- Désactivation de l'autostart automatique de `monitor.sh` dans `programs.lua`.
+- Sens de la molette pour changer de bureau.
+- `monitor.sh` n'est plus lancé à l'ouverture de la session.
 
 ## [v0.1.0] - 2026-07-22
 
-### Ajouté
-- Machine à états déterministe pour la gestion dynamique des écrans dans `monitors.lua` avec support de l'API Hyprland 0.56 (`hl.get_monitors({ all = true })`).
-- Support du profil d'affichage matériel dans `profiles/default.lua`.
-- Désactivation automatique de l'écran interne `eDP-1` et bascule exclusive sur l'écran externe lorsque branché (`EXTERNAL_ONLY`).
-- Verrouillage de sécurité `SAFETY_FALLBACK` empêchant la perte d'affichage lorsque le capot est fermé sans écran externe.
-- Activation native des gestes touchpad (`workspace_swipe = true`) dans `hyprland.lua`.
-- Correction de l'erreur Lua `hl.window.resize: 'x' and 'y' are required` dans `binds.lua` en passant les clés `x` et `y` explicites pour le redimensionnement.
-- Restauration et enrichissement des raccourcis de redimensionnement et déplacement (`SUPER + ALT_L` / `SUPER + Control_L` au touchpad ainsi que `SUPER + ALT + Flèches` au clavier).
-- Option `inhibit_sleep = true` dans `hypridle.conf` pour s'assurer que le verrou `hyprlock` est acquis avant la mise en veille.
-- Fichier `CHANGELOG.md` pour le suivi des versions et évolutions du projet.
+Première version : configuration Hyprland en Lua, profils d'écran, gestes du touchpad, verrouillage avant la veille et vérification des dépendances.
 
-### Modifié
-- Sécurisation de l'action `suspend` dans Wlogout (`wlogout/layout`) avec `loginctl lock-session && systemctl suspend` pour éliminer la condition de course avec `hyprlock`.
-- Refonte de `check-dependencies.sh` avec suivi des dépendances obligatoires/optionnelles et code de sortie non-nul (`exit 1`) en cas de manque.
-- Nettoyage de `binds.lua` : dossier XDG des captures d'écran (`~/Pictures/Screenshots`), limitation du volume audio à 150%, suppression des drapeaux `locked` non sécurisés.
-- Suppression du périphérique `amdgpu_bl1` codé en dur dans SwayNC (`swaync/config.json`) et conversion des commandes `sh -c` en syntaxe POSIX.
-- Corrections dans Waybar (`battery.jsonc`, `memory.jsonc`, `network.jsonc`) : suppression d'attributs non standards et corrections typographiques.
-- Mise à jour du `README.md` racine et interne pour refléter la compatibilité Hyprland >= 0.56.0.
-
-### Supprimé
-- Suppression du script Shell concurrent `monitor.sh`.
-- Suppression du script obsolète `gesture.sh`.
+[v0.3.1]: https://github.com/hdg-zero/hdg-hyprland/compare/v0.3.0...v0.3.1
+[v0.3.0]: https://github.com/hdg-zero/hdg-hyprland/compare/v0.2.3...v0.3.0
+[v0.2.3]: https://github.com/hdg-zero/hdg-hyprland/compare/v0.2.2...v0.2.3
+[v0.2.2]: https://github.com/hdg-zero/hdg-hyprland/compare/v0.2.1...v0.2.2
+[v0.2.1]: https://github.com/hdg-zero/hdg-hyprland/compare/v0.2.0...v0.2.1
+[v0.2.0]: https://github.com/hdg-zero/hdg-hyprland/compare/v0.1.1...v0.2.0
+[v0.1.1]: https://github.com/hdg-zero/hdg-hyprland/compare/v0.1.0...v0.1.1
+[v0.1.0]: https://github.com/hdg-zero/hdg-hyprland/releases/tag/v0.1.0

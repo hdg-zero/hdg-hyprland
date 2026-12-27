@@ -34,7 +34,7 @@ BarPillButton {
     customPaddingV: 1
 
     // keepAlive : la popup est survolée souvent, on garde sa fenêtre après la première ouverture
-    // au lieu de recréer surface Wayland + contexte GPU à chaque survol (audit §3).
+    // au lieu de recréer surface Wayland + contexte GPU à chaque survol.
     LazyPopup {
         id: trayLazy
         targetWindow: root.parentWindow

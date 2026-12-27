@@ -40,46 +40,10 @@ Singleton {
     function setActive(val: bool): void {
         if (root.active === val) return;
         root.active = val;
-        syncState();
+        notifyChange();
     }
 
-    Process {
-        id: syncInitialState
-        command: ["sh", "-c",
-            "d=\"${XDG_RUNTIME_DIR:-/tmp}\"; mkdir -p \"$d\"; "
-            + "state=$(cat \"$d/caffeine.state\" 2>/dev/null || true); "
-            + "pid=$(cat \"$d/caffeine.pid\" 2>/dev/null || true); "
-            + "if [ \"$state\" = \"enabled\" ] && [ -n \"$pid\" ] && kill -0 \"$pid\" 2>/dev/null; then "
-            + "kill \"$pid\" 2>/dev/null || true; rm -f \"$d/caffeine.pid\"; echo takeover; "
-            + "else rm -f \"$d/caffeine.pid\"; printf '%s' disabled > \"$d/caffeine.state\"; echo disabled; fi"]
-        stdout: StdioCollector { id: initialStateOut }
-        onExited: {
-            if (initialStateOut.text.trim() === "takeover") {
-                root.active = true;
-            }
-        }
-    }
-
-    Component.onCompleted: if (!root.active) syncInitialState.running = true
-
-    function writeStateFile(): void {
-        var stateStr = root.active ? "enabled" : "disabled";
-        if (root.active) {
-            Quickshell.execDetached(["sh", "-c",
-                "d=\"${XDG_RUNTIME_DIR:-/tmp}\"; mkdir -p \"$d\" && printf '%s' \"$1\" > \"$d/caffeine.state\"",
-                "--", stateStr]);
-        } else {
-            Quickshell.execDetached(["sh", "-c",
-                "d=\"${XDG_RUNTIME_DIR:-/tmp}\"; mkdir -p \"$d\" && printf '%s' \"$1\" > \"$d/caffeine.state\"; "
-                + "if [ -f \"$d/caffeine.pid\" ]; then p=$(cat \"$d/caffeine.pid\" 2>/dev/null || true); "
-                + "[ -n \"$p\" ] && kill \"$p\" 2>/dev/null || true; rm -f \"$d/caffeine.pid\"; fi",
-                "--", stateStr]);
-        }
-    }
-
-    function syncState(): void {
-        writeStateFile();
-
+    function notifyChange(): void {
         if (root.active) {
             // Rallume l'écran s'il était éteint ; la luminosité n'est rétablie que si hypridle
             // l'avait atténuée.

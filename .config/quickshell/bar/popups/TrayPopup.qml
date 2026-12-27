@@ -26,7 +26,7 @@ ModulePopup {
         spacing: 2
 
         // ObjectModel Quickshell passé directement (insertions/suppressions fines), filtrage
-        // dans le délégué : pas de tableau recréé à chaque changement (audit §2).
+        // dans le délégué : pas de tableau recréé à chaque changement.
         Repeater {
             model: SystemTray.items
 

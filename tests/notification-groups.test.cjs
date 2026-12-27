@@ -70,4 +70,6 @@ test('plainText décode le HTML basique et normalise les espaces', () => {
     assert.equal(groups.plainText(null), '');
     assert.equal(groups.plainText('<b>Alerte</b><br/>R&amp;D &lt;test&gt;&nbsp;\u200B'), 'Alerte R&D <test>');
     assert.equal(groups.plainText('Texte &quot;brut&quot; &#39;ok&#39;'), 'Texte "brut" \'ok\'');
+    assert.equal(groups.plainText('Fête &#127881; &#233;'), 'Fête 🎉 é');
+    assert.equal(groups.plainText('Hors plage &#9999999999;fin'), 'Hors plage fin');
 });
