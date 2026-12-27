@@ -134,6 +134,7 @@ Item {
                                 font.family: Theme.iconFontFamily
                                 font.pixelSize: Math.round(Theme.fontSizeTitle * 1.6)
                                 color: delegateRoot.isSelected ? Theme.accent : Theme.textSecondary
+                                textFormat: Text.PlainText
                                 text: LauncherService.getFallbackIcon(delegateRoot.modelData)
                             }
                         }
@@ -150,6 +151,7 @@ Item {
                         font.pixelSize: Theme.fontSizeSmall
                         font.bold: true
                         color: Theme.textPrimary
+                        textFormat: Text.PlainText
                         text: delegateRoot.modelData.name || "App"
                         elide: Text.ElideRight
                         maximumLineCount: 1

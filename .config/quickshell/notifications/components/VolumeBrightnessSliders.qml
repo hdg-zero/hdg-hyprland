@@ -38,6 +38,7 @@ Rectangle {
                 font.family: Theme.iconFontFamily
                 font.pixelSize: Theme.fontSizeLarge
                 color: AudioService.muted ? Theme.danger : Theme.textSecondary
+                textFormat: Text.PlainText
                 text: AudioService.muted ? "󰝟" : "󰕾"
             }
             PanelSlider {
@@ -52,6 +53,7 @@ Rectangle {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeMicro
                 color: Theme.textSecondary
+                textFormat: Text.PlainText
                 text: AudioService.volumePercent + " %"
             }
         }
@@ -78,6 +80,7 @@ Rectangle {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeMicro
                 color: Theme.textSecondary
+                textFormat: Text.PlainText
                 text: BacklightService.percent + " %"
             }
         }

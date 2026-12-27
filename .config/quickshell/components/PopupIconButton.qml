@@ -28,6 +28,7 @@ Button {
     Accessible.name: description
 
     contentItem: Text {
+        textFormat: Text.PlainText
         text: root.glyph
         font.family: Theme.iconFontFamily
         font.pixelSize: root.glyphSize

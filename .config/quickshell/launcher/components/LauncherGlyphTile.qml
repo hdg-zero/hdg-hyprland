@@ -19,6 +19,7 @@ Rectangle {
         font.family: Theme.iconFontFamily
         font.pixelSize: Theme.fontSizeLarge
         color: Theme.accent
+        textFormat: Text.PlainText
         text: root.glyph
     }
 }

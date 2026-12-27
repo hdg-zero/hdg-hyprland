@@ -223,6 +223,7 @@ PanelWindow {
                         spacing: Theme.spacingSm + 2
 
                         Text {
+                            textFormat: Text.PlainText
                             text: NotificationService.dnd ? "󰂛" : "󰂚"
                             font.family: Theme.iconFontFamily
                             font.pixelSize: 16

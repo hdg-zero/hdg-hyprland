@@ -86,6 +86,7 @@ Rectangle {
                     font.family: Theme.monoFontFamily
                     font.pixelSize: Theme.fontSizeMedium
                     color: root.command !== "" ? Theme.textPrimary : Theme.textDisabled
+                    textFormat: Text.PlainText
                     text: root.command !== "" ? root.command : "echo \"Bonjour monde\""
                     elide: Text.ElideMiddle
                 }
@@ -169,6 +170,7 @@ Rectangle {
                             font.family: Theme.monoFontFamily
                             font.pixelSize: Theme.fontSizeSmall
                             color: (root.selectedIndex === historyItem.index || itemMouse.containsMouse) ? Theme.textPrimary : Theme.textSecondary
+                            textFormat: Text.PlainText
                             text: historyItem.modelData.command
                             elide: Text.ElideRight
                         }
@@ -185,6 +187,7 @@ Rectangle {
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeTiny
                                 color: Theme.textDisabled
+                                textFormat: Text.PlainText
                                 text: historyItem.modelData.count + "x"
                             }
                         }

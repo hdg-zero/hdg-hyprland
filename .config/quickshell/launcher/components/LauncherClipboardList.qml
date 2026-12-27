@@ -49,6 +49,7 @@ Item {
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
             color: Theme.textDisabled
+            textFormat: Text.PlainText
             text: root.loading ? "Chargement de l'historique…" : "Aucune entrée dans le presse-papiers"
         }
     }
@@ -107,6 +108,7 @@ Item {
                     font.family: Theme.iconFontFamily
                     font.pixelSize: Theme.fontSizeSmall
                     color: clipRow.isSelected ? Theme.accent : Theme.textDisabled
+                    textFormat: Text.PlainText
                     text: clipRow.modelData.isImage ? "󰋩" : "󰅍"
                 }
 
