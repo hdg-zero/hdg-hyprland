@@ -17,7 +17,7 @@ echo 'LintStub 1.0 LintStub.qml' >>"$overlay/Quickshell/Hyprland/qmldir"
 printf 'import QtQml\nQtObject {}\n' >"$overlay/Quickshell/Hyprland/LintStub.qml"
 
 # Le module des raccourcis hérite d'un type de Quickshell sans déclarer cette dépendance.
-cp -r "$QML_DIR/Quickshell/Hyprland/_GlobalShortcuts" "$overlay/Quickshell/Hyprland/"
+cp -R "$QML_DIR/Quickshell/Hyprland/_GlobalShortcuts" "$overlay/Quickshell/Hyprland/"
 echo 'depends Quickshell' >>"$overlay/Quickshell/Hyprland/_GlobalShortcuts/qmldir"
 
 # --bare : la copie corrigée passe avant les modules du système. Chemins absolus : avec un chemin relatif, qmllint ne relie pas les singletons à leur qmldir.
