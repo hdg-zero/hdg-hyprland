@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Networking
 import ".."
@@ -23,7 +22,7 @@ ColumnLayout {
     readonly property bool btEnabled: !!(btAdapter && btAdapter.enabled)
 
     function openManager(program) {
-        Quickshell.execDetached(["uwsm", "app", "--", program, "ui"]);
+        Programs.open(program, ["ui"]);
         NotificationService.panelVisible = false;
     }
 

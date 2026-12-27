@@ -1,6 +1,6 @@
 import QtQuick
-import Quickshell
 import "../../theme"
+import "../../services"
 import ".."
 import "../components"
 
@@ -18,6 +18,6 @@ BarPillButton {
     customWidth: Theme.metricWidth(screenWidth)
 
     onRightClicked: {
-        Quickshell.execDetached(["uwsm", "app", "--", "kitty", "--title", "btop", "-e", "btop"]);
+        Programs.openInTerminal("btop");
     }
 }

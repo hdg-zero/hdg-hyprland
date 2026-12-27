@@ -185,3 +185,10 @@ test('tout texte calculé est affiché en PlainText', () => {
         }
     }
 });
+
+test('le lanceur et les raccourcis Hyprland ouvrent le même terminal', () => {
+    const qml = readFileSync(join(qsRoot, 'services/Programs.qml'), 'utf8').match(/string terminal: "([^"]+)"/);
+    const lua = readFileSync(join(qsRoot, '../hypr/programs.lua'), 'utf8').match(/^\s*terminal = "([^"]+)"/m);
+    assert.ok(qml && lua);
+    assert.equal(qml[1], lua[1]);
+});

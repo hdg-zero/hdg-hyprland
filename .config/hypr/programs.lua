@@ -1,13 +1,22 @@
 local agent_ws = require("agent-ws")
 
+-- Ces programmes peuvent manquer (installation `--minimal`) : le raccourci le dit alors, au lieu de ne
+-- rien faire.
+local function launch(program, args)
+    return "if command -v " .. program .. " >/dev/null 2>&1; then uwsm app -- " .. program
+        .. (args and " " .. args or "")
+        .. "; else notify-send -a Hyprland 'Dépendance manquante' '" .. program .. " est introuvable'; fi"
+end
+
 local programs = {
+    -- À garder identique à `terminal` dans .config/quickshell/services/Programs.qml.
     terminal = "kitty",
-    file_manager = "hdg-files -w",
-    network_manager = "hdg-nm ui --toggle",
-    bluetooth_manager = "hdg-bluetooth ui --toggle",
-    storage_manager = "hdg-disk-gui",
-    bitwarden = "command -v bitwarden-desktop >/dev/null 2>&1 && uwsm app -- bitwarden-desktop || notify-send -a Hyprland 'Dépendance manquante' 'bitwarden-desktop est introuvable'",
-    mullvad = "command -v mullvad-vpn >/dev/null 2>&1 && uwsm app -- mullvad-vpn || notify-send -a Hyprland 'Dépendance manquante' 'mullvad-vpn est introuvable'",
+    file_manager = launch("hdg-files", "-w"),
+    network_manager = launch("hdg-nm", "ui --toggle"),
+    bluetooth_manager = launch("hdg-bluetooth", "ui --toggle"),
+    storage_manager = launch("hdg-disk-gui"),
+    bitwarden = launch("bitwarden-desktop"),
+    mullvad = launch("mullvad-vpn"),
     -- Facultatif : nil sans agent-ws, et binds.lua ne crée alors pas le raccourci.
     agent_terminal = agent_ws.terminal,
 }

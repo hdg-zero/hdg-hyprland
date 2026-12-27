@@ -51,7 +51,7 @@ Singleton {
     }
 
     function openMixer(): void {
-        Quickshell.execDetached(["uwsm", "app", "--", "hdg-audio", "ui"]);
+        Programs.open("hdg-audio", ["ui"]);
     }
 
     function volumeGlyph(percent: int, isMuted: bool): string {

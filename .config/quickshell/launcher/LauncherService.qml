@@ -13,7 +13,6 @@ Singleton {
 
     property bool launcherVisible: false
     property string screenName: ""
-    readonly property string terminal: "kitty"
     property var appHistory: ({})
     property var cmdHistory: ({})
     property var iconCache: ({})
@@ -125,7 +124,7 @@ Singleton {
 
         root.close();
 
-        var command = LauncherLogic.buildLaunchCommand(app, root.terminal);
+        var command = LauncherLogic.buildLaunchCommand(app, Programs.terminal);
         if (command.length > 0) {
             Quickshell.execDetached({ command: command, workingDirectory: app.workingDirectory || "" });
         }
@@ -136,9 +135,9 @@ Singleton {
         var targetCmd = (cmd !== undefined && cmd !== null) ? cmd.toString().trim() : "";
 
         if (targetCmd.length > 0) {
-            Quickshell.execDetached(["uwsm", "app", "--", root.terminal, "sh", "-c", targetCmd + "; exec ${SHELL:-bash}"]);
+            Quickshell.execDetached(["uwsm", "app", "--", Programs.terminal, "sh", "-c", targetCmd + "; exec ${SHELL:-bash}"]);
         } else {
-            Quickshell.execDetached(["uwsm", "app", "--", root.terminal]);
+            Quickshell.execDetached(["uwsm", "app", "--", Programs.terminal]);
         }
 
         if (targetCmd.length > 0) {
