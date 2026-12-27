@@ -143,23 +143,22 @@ cpu_idle() {
   done
 }
 
-# Temps ajouté par UWSM à chaque lancement d'application, avec un programme qui ne fait rien.
+# Temps ajouté à chaque lancement d'application, avec un programme qui ne fait rien.
 launch_time() {
-  local daemon=wayland-wm-app-daemon.service launcher begin was_active=0
-  systemctl --user is-active --quiet "$daemon" 2>/dev/null && was_active=1
-  for launcher in "uwsm app" "uwsm-app"; do
-    command -v "${launcher%% *}" >/dev/null 2>&1 || { echo "$launcher : absent"; continue; }
-    # Premier appel hors mesure : uwsm-app démarre son démon.
-    $launcher -- true >/dev/null 2>&1 || { echo "$launcher : échec"; continue; }
-    printf '%-9s' "$launcher"
+  local launcher begin
+  for launcher in "$(dirname "${BASH_SOURCE[0]}")/launch-app.sh" "uwsm app --"; do
+    # Le chemin du dépôt peut contenir des espaces : seul `uwsm app --` est découpé.
+    local command=("$launcher")
+    [ "$launcher" = "uwsm app --" ] && command=(uwsm app --)
+    "${command[@]}" true >/dev/null 2>&1 || { echo "${launcher##*/} : échec"; continue; }
+    printf '%-14s' "${launcher##*/}"
     for _ in 1 2 3 4 5; do
       begin="${EPOCHREALTIME/[.,]/}"
-      $launcher -- true >/dev/null 2>&1 || true
+      "${command[@]}" true >/dev/null 2>&1 || true
       printf ' %5d ms' "$(((${EPOCHREALTIME/[.,]/} - begin) / 1000))"
     done
     printf '\n'
   done
-  [ "$was_active" -eq 1 ] || systemctl --user stop "$daemon" >/dev/null 2>&1 || true
 }
 
 case "${1:-}" in

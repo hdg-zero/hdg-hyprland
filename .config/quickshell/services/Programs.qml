@@ -1,8 +1,8 @@
 pragma Singleton
 import Quickshell
 
-// Lancement des programmes externes du bureau. Les outils facultatifs peuvent manquer (`--minimal`) :
-// une notification le dit, au lieu d'un clic sans effet.
+// Lancement des programmes externes du bureau, chacun dans sa propre unité systemd. Un programme absent
+// (installation `--minimal`) est signalé par une notification.
 Singleton {
     id: root
 
@@ -10,17 +10,17 @@ Singleton {
     readonly property string terminal: "kitty"
 
     function open(program: string, args: var): void {
-        root.launch(program, [program].concat(args || []));
+        root.launch([program].concat(args || []));
     }
 
     function openInTerminal(program: string): void {
-        root.launch(program, [root.terminal, "--title", program, "-e", program]);
+        root.launch(["--need", program, root.terminal, "--title", program, "-e", program]);
     }
 
-    function launch(required: string, command: var): void {
-        Quickshell.execDetached(["sh", "-c",
-            "p=$1; shift; if command -v \"$p\" >/dev/null 2>&1; then exec uwsm app -- \"$@\"; fi; "
-            + "exec notify-send -a Hyprland 'Dépendance manquante' \"$p est introuvable\"",
-            "--", required].concat(command));
+    function launch(command: var, workingDirectory: var): void {
+        Quickshell.execDetached({
+            command: [Quickshell.env("HOME") + "/.config/hypr/scripts/launch-app.sh"].concat(command),
+            workingDirectory: workingDirectory || ""
+        });
     }
 }

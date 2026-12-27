@@ -55,7 +55,7 @@ function filterAndSortApps(index, searchQuery, history) {
 }
 
 /**
- * Construit la commande de lancement d'une application, sous UWSM.
+ * Construit la commande d'une application.
  * `DesktopEntry.command` n'ouvre pas de terminal quand l'entrée porte `Terminal=true` :
  * on la confie alors à `terminal`.
  * @param {*} app
@@ -67,7 +67,7 @@ function buildLaunchCommand(app, terminal) {
         ? Array.prototype.slice.call(app.command)
         : parseExecString(app.execString);
     if (argv.length === 0) return [];
-    return ["uwsm", "app", "--"].concat(app.runInTerminal ? [terminal] : [], argv);
+    return (app.runInTerminal ? [terminal] : []).concat(argv);
 }
 
 function readCmdEntry(raw) {

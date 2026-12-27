@@ -114,10 +114,10 @@ L'historique du presse-papiers appartient à cliphist (`$XDG_CACHE_HOME/cliphist
 
 ## Processus et session
 
-- Les applications sont lancées par `uwsm app --`, donc dans leur propre unité systemd.
+- Les applications sont lancées par `scripts/launch-app.sh`, chacune dans sa propre unité systemd. Il appelle `systemd-run` avec les réglages de `uwsm app`, sans le démarrage de Python qui ajoute environ 100 ms.
 - `programs.lua` démarre Quickshell, hyprsunset (s'il est installé) et la surveillance du presse-papiers comme services utilisateur. `hypridle`, `hyprpaper`, `hyprpolkitagent` et les agents de hdg-bluetooth et hdg-disk ont leur propre unité, activée par l'installateur.
 - Les raccourcis du shell passent par le protocole `hyprland_global_shortcuts_v1` : aucun processus n'est lancé. L'IPC (`quickshell ipc call`) reste disponible pour les scripts.
-- Un programme facultatif absent est signalé par une notification au moment de l'appel (`programs.lua` et `services/Programs.qml`).
+- Un programme facultatif absent est signalé par une notification au moment de l'appel, par le même script.
 
 ## Sécurité
 

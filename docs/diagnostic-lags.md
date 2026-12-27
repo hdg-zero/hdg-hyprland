@@ -20,7 +20,7 @@ Le lancer deux minutes après un démarrage, puis après quelques heures d'usage
 | Mémoire | PSS par programme |
 | Shell et compositeur | Détail de Quickshell, Hyprland, hyprpaper et hypridle, mémoire graphique comprise |
 | Processeur au repos | Consommation pendant 20 s sans toucher à rien |
-| Temps de lancement | Temps ajouté par `uwsm app` et par `uwsm-app` à chaque application |
+| Temps de lancement | Temps ajouté à chaque application par `launch-app.sh`, et par `uwsm app` pour comparer |
 
 Pour bien le lire :
 

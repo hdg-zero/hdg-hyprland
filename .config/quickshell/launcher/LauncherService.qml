@@ -126,7 +126,7 @@ Singleton {
 
         var command = LauncherLogic.buildLaunchCommand(app, Programs.terminal);
         if (command.length > 0) {
-            Quickshell.execDetached({ command: command, workingDirectory: app.workingDirectory || "" });
+            Programs.launch(command, app.workingDirectory);
         }
     }
 
@@ -135,9 +135,9 @@ Singleton {
         var targetCmd = (cmd !== undefined && cmd !== null) ? cmd.toString().trim() : "";
 
         if (targetCmd.length > 0) {
-            Quickshell.execDetached(["uwsm", "app", "--", Programs.terminal, "sh", "-c", targetCmd + "; exec ${SHELL:-bash}"]);
+            Programs.launch([Programs.terminal, "sh", "-c", targetCmd + "; exec ${SHELL:-bash}"]);
         } else {
-            Quickshell.execDetached(["uwsm", "app", "--", Programs.terminal]);
+            Programs.launch([Programs.terminal]);
         }
 
         if (targetCmd.length > 0) {
