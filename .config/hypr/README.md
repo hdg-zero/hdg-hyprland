@@ -20,6 +20,7 @@ Ce dossier `~/.config/hypr` contient la configuration principale de la session H
 | `profiles/local.lua.example` | Modèle de profil matériel local à copier vers `profiles/local.lua` (ignoré par Git). |
 | `programs.lua` | Applications par défaut et autostart UWSM en services utilisateur (`uwsm app -t service --`). `hypridle`, `hyprpaper` et `hyprpolkitagent` utilisent leur propre unité systemd (`systemctl --user enable hypridle.service hyprpaper.service`). |
 | `binds.lua` | Raccourcis clavier/souris (`hl.bind`, `hl.dsp.*`), double liaison bureaux `fr`/`us`, plein écran/split/multi-écrans, raccourcis du shell par le protocole Hyprland (`hl.dsp.global("quickshell:…")`, sans processus) et gestes touchpad natifs (`hl.gesture`). |
+| `agent-ws.lua` | Intégration facultative d'[agent-ws](https://github.com/hdg-zero/agent-ws) : commande de <kbd>SUPER</kbd> + <kbd>A</kbd> si `agent-ws` est installé, bordure des fenêtres de l'agent si `/etc/agent-ia-env.conf` est lisible. Sans agent-ws, ne déclare rien. |
 | `hypridle.conf` | Gestionnaire d'inactivité avec `inhibit_sleep = 3` (`lock notify`) pour garantir le verrouillage avant suspension ; purge l'historique `cliphist` au verrouillage. |
 | `hyprlock.conf` | Écran de verrouillage (`path = screenshot`, horloge native `$TIME`, indicateur `$LAYOUT`). |
 | `hyprpaper.conf` | Fond d'écran par défaut (`vn-ardoise.jpg`, `splash = false`, syntaxe bloc `wallpaper { ... }`). |

@@ -7,6 +7,13 @@ et ce projet adhère au versionnage sémantique.
 
 ## [Unreleased]
 
+### Ajouté
+- **Intégration facultative d'[agent-ws](https://github.com/hdg-zero/agent-ws)** (compte Linux et conteneur séparés pour les agents IA). Sans lui, le bureau est inchangé.
+  - **Installation** (`setup.sh`, `install/lib.sh`, `02-packages.sh`, `check-dependencies.sh`) : question dédiée, « non » par défaut, et options `--with-agent-ws` / `--no-agent-ws`. Aucun mode ne l'installe sans demande. Le téléchargement vérifié de hdg-audio devient une fonction commune, sans changement pour hdg-audio.
+  - **Raccourci** (`programs.lua`, `binds.lua`) : <kbd>SUPER</kbd> + <kbd>A</kbd> ouvre le terminal de l'agent, créé seulement si agent-ws est installé.
+  - **Bordure** (`agent-ws.lua`, `tests/agent-ws.test.lua`) : les fenêtres de l'agent, reconnues au compte qui possède leur processus, sont entourées de 3 px `rgb(e2bd8f)`. Pas de bordure en plein écran, voir [l'architecture](docs/architecture.md).
+  - **Icônes** (`IconResolver.js`) : `agent-ia` et `agent-ws` utilisent l'icône d'agent-ws, sinon un glyphe de terminal. `agent-ia` visait l'icône de Distrobox, absente de l'hôte.
+
 ## [v0.3.0] - 2026-12-26
 
 ### Ajouté

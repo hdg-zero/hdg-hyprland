@@ -21,7 +21,7 @@ install/
 │   └── aur.txt                   # Paquets AUR supplémentaires installés via yay
 └── steps/
     ├── 01-yay.sh                 # Pré-contrôles Arch + base-devel/git + bootstrap idempotent de yay
-    ├── 02-packages.sh            # Installation pacman, hdg-audio (GitHub) et yay selon la sélection
+    ├── 02-packages.sh            # Installation pacman, hdg-audio et agent-ws (GitHub) et yay selon la sélection
     ├── 03-services.sh            # Services système & utilisateur, fc-cache, dossiers XDG
     ├── 04-display-manager.sh     # Installation & config du display manager (greetd/tuigreet, ly, sddm)
     └── 05-dotfiles.sh            # Liens symboliques idempotents vers ~/.config et ~/.bashrc (backups .bak.*)
@@ -33,7 +33,7 @@ install/
 
 ### 1. Assistant interactif (recommandé)
 
-Toutes les questions sont posées au démarrage (outils bureau optionnels, applications optionnelles, display manager, clavier console AZERTY si absent), suivies d'un récapitulatif et d'une confirmation avant toute exécution :
+Toutes les questions sont posées au démarrage (outils bureau optionnels, applications optionnelles, agent-ws, display manager, clavier console AZERTY si absent), suivies d'un récapitulatif et d'une confirmation avant toute exécution :
 
 ```bash
 ./setup.sh --dry-run   # simulation sans modification système
@@ -52,11 +52,13 @@ Toutes les questions sont posées au démarrage (outils bureau optionnels, appli
 # Variantes avec surcharges explicites
 ./setup.sh --yes --with-optional-apps --dm greetd --keymap fr-latin9
 ./setup.sh --yes --no-optional-desktop --dm ly --skip-aur
+./setup.sh --yes --with-agent-ws
 
 # Exécuter une seule étape
 ./setup.sh --only dotfiles
 ./setup.sh --only dotfiles --dry-run
 ./setup.sh --only packages
+./setup.sh --only packages --with-agent-ws   # ajouter agent-ws à un bureau déjà installé
 ./setup.sh --only services
 ./setup.sh --only dm --dm greetd
 ./setup.sh --only yay
@@ -75,6 +77,13 @@ Toutes les questions sont posées au démarrage (outils bureau optionnels, appli
 | `packages/aur.txt` | AUR (`yay`) | Si non vide et sans `--skip-aur` | Vide par défaut (`quickshell` et `mullvad-vpn` étant désormais dans `extra`). Ajoutez un paquet par ligne pour étendre l'installation. |
 
 `hdg-audio` n'est dans aucun catalogue : hors des dépôts Arch mais obligatoire (les touches de volume l'appellent), il est installé dans tous les modes par `02-packages.sh` avec `pacman -U`, depuis sa [dernière version GitHub](https://github.com/hdg-zero/hdg-audio/releases/latest) et seulement si `SHA256SUMS` correspond. S'il est déjà installé, il est ignoré ; un échec est signalé sans interrompre la suite.
+
+[agent-ws](https://github.com/hdg-zero/agent-ws) (compte Linux et conteneur séparés pour les agents IA) suit le même chemin, mais reste facultatif : aucun mode ne l'installe sans `--with-agent-ws` ou une réponse « oui » à sa question, dont la réponse par défaut est « non ». Son paquet n'apporte que les commandes. Pour créer le compte et le conteneur, puis activer la bordure des fenêtres de l'agent :
+
+```bash
+agent-ws setup      # interactif, demande sudo
+hyprctl reload      # dans la session Hyprland
+```
 
 ---
 
