@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import "../wallpaper"
 
-// Verre noir : jeu de tokens unique du shell (design system « Verre noir », 2026-11-04).
+// Verre noir : jeu de tokens unique du shell.
 // Deux thèmes : Verre (translucide, flou Hyprland) et Noir mat (opaque, sans flou).
 // Toutes les couleurs, dimensions et fonctions de mise en page du shell passent par ce fichier.
 Singleton {
@@ -14,7 +14,7 @@ Singleton {
 
     // --- Fonds et matière ----------------------------------------------------------------
     readonly property color ground: "#000000"                                   // pixels éteints
-    // Barre toujours noire, opaque, dans les deux thèmes (demande du 2026-11-04).
+    // Barre toujours noire, opaque, dans les deux thèmes.
     readonly property color bar: "#000000"
     // Verre : 64 % d'opacité, assez pour rester lisible sur un fond chargé.
     readonly property color glass: matte ? "#000000" : Qt.rgba(10 / 255, 12 / 255, 16 / 255, 0.64)
@@ -48,8 +48,7 @@ Singleton {
     function withAlpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a); }
 
     // --- Typographie ---------------------------------------------------------------------
-    // Inter pour l'interface (essai du 2026-11-04, Manrope avant), la Nerd Font pour les
-    // glyphes et les chemins.
+    // Inter pour l'interface, la Nerd Font pour les glyphes et les chemins.
     readonly property string fontFamily: "Inter"
     readonly property string iconFontFamily: "JetBrainsMono Nerd Font"
     readonly property string monoFontFamily: "JetBrainsMono Nerd Font"

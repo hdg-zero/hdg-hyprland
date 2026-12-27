@@ -9,7 +9,6 @@ BarPillButton {
     id: root
     description: "Menu de session"
 
-    // Popup paresseuse : voir CpuModule pour le détail du mécanisme LazyPopup.
     LazyPopup {
         id: pwrLazy
         targetWindow: root.parentWindow
