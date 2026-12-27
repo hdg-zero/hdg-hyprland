@@ -8,7 +8,8 @@ var DEFAULT_ALIAS_MAP = {
     "codium": "vscodium",
     "code": "visual-studio-code",
     "cursor": "co.anysphere.cursor",
-    "agent-ia": "distrobox",
+    "agent-ia": "agent-ws",
+    "agent-ws": "agent-ws",
     "distrobox": "distrobox",
     "portal": "applications-system-symbolic",
     "xdg-desktop-portal-gtk": "applications-system-symbolic",
@@ -164,7 +165,7 @@ function resolveWindowIcon(appClass, desktopEntry, iconPathResolver, aliasMap) {
 function getWindowFallbackIcon(appClass) {
     if (!appClass) return "󰣆";
     var cls = appClass.toLowerCase();
-    if (cls.indexOf("kitty") !== -1 || cls.indexOf("terminal") !== -1) return "󰆍";
+    if (cls.indexOf("kitty") !== -1 || cls.indexOf("terminal") !== -1 || cls === "agent-ws" || cls === "agent-ia") return "󰆍";
     if (cls.indexOf("zen") !== -1 || cls.indexOf("firefox") !== -1 || cls.indexOf("chrome") !== -1 || cls.indexOf("browser") !== -1) return "󰖟";
     if (cls.indexOf("code") !== -1 || cls.indexOf("codium") !== -1 || cls.indexOf("cursor") !== -1 || cls.indexOf("vsc") !== -1) return "󰨞";
     if (cls.indexOf("nautilus") !== -1 || cls.indexOf("thunar") !== -1 || cls.indexOf("file") !== -1) return "󰉋";
