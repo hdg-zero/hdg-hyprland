@@ -16,40 +16,34 @@
 
 </div>
 
-Pas de Waybar, de SwayNC, de wlogout ni de rofi : la barre, les popups, le centre de contrôle, les notifications et le lanceur forment **une seule application Quickshell**, avec la même palette, les mêmes coins et la même typographie partout. Les fenêtres secondaires ne sont créées qu'à l'ouverture, et toutes les dimensions suivent la taille de l'écran, du 720p au 4K.
+![Le bureau, avec la barre et ses applications](site/img/apercu.png)
+
+Pas de Waybar, de SwayNC, de wlogout ni de rofi : la barre, les popups, le centre de contrôle, les notifications et le lanceur forment **une seule application Quickshell**, avec la même palette, les mêmes coins et la même typographie partout. Les fenêtres secondaires ne sont créées qu'à l'ouverture, et les dimensions suivent la taille de l'écran, du 720p au 4K.
 
 ## Fonctionnalités
 
 ### Barre d'état
-- Bureaux occupés et actifs, changement au clic ou à la molette.
-- CPU, RAM et débit réseau en direct, lus en asynchrone.
-- Lecteur de musique MPRIS avec pochette, progression interactive et sélecteur de source.
-- Fenêtres ouvertes défilantes, titre de la fenêtre active centré dans l'espace libre.
-- Tray regroupé dans une seule pastille avec menus contextuels natifs, historique du presse-papier (cliphist), mode Caféine.
-- Luminosité et volume à la molette, basculement rapide des sorties audio au clic gauche, batterie (autonomie, watts et gouverneur CPU), horloge avec calendrier navigable, menu énergie sécurisé.
-- OSD flottant paresseux pour volume, micro et luminosité (pratique en plein écran).
-- Une barre par écran, sur toutes les sorties connectées.
+- Une barre par écran : bureaux, fenêtres ouvertes et titre de la fenêtre active.
+- Processeur, mémoire, réseau, luminosité, volume et batterie, réglables ou détaillés sur place.
+- Lecteur de musique avec pochette et progression, choix de la sortie audio, calendrier.
+- Historique du presse-papiers, applications en arrière-plan, mode Caféine et menu énergie.
 
 ### Centre de contrôle et notifications
-- Serveur de notifications D-Bus natif, sans démon tiers.
-- Cinq réglages rapides natifs : Wi-Fi, Bluetooth, Caféine, micro et audio.
-- Sélecteur rapide de profils d'écrans à la volée (*Étendu*, *Interne seul*, *Externe seul*, *Miroir*) et sélecteur de fonds d'écran.
-- Curseurs de volume et de luminosité, mode Ne pas déranger persistant (les alertes critiques restent visibles).
-- Notifications groupées par application, avec dépliage et suppression par groupe.
-- Bloc-notes persistant avec suivi du curseur, prêt à la saisie dès l'ouverture (<kbd>SUPER</kbd> + <kbd>F</kbd>).
-- Toasts qui se mettent en pause au survol, quatre au maximum, sans doublons.
-- Alerte de batterie faible (20 %) et critique (10 %).
+- Serveur de notifications intégré : groupes par application, toasts en pause au survol, mode Ne pas déranger.
+- Réglages rapides : Wi-Fi, Bluetooth, Caféine, micro et audio, volume et luminosité.
+- Profils d'écran (*Étendu*, *Interne seul*, *Externe seul*, *Miroir*), fonds d'écran et thème.
+- Bloc-notes prêt à la saisie dès l'ouverture.
+- Alertes de batterie à 20 % et 10 %, et pastille à l'écran pour le volume, le micro et la luminosité.
 
 ### Lanceur
-- Grille de 5 colonnes, triée selon tes applications les plus lancées.
-- Modes intégrés par préfixe : `>` commande dans Kitty (avec top 5 historique), `=` calculatrice en direct, `@` saut rapide vers une fenêtre ouverte, `:` recherche dans l'historique du presse-papiers.
-- Navigation entièrement au clavier, animation d'ouverture légère.
+- Applications triées selon l'usage, recherche insensible aux accents, navigation au clavier.
+- Un préfixe change de mode : `>` commande, `=` calculatrice, `@` fenêtre ouverte, `:` presse-papiers.
 
 ### Hyprland et session
-- Configuration Hyprland 100 % Lua : raccourcis, gestes touchpad (`hl.gesture`), programmes, règles et écrans.
-- Profils matériels Lua (`profiles/default.lua` générique, surcharge locale `profiles/local.lua` ignorée par Git) : écran interne, écrans externes connus et repli automatique.
-- Session UWSM : chaque application tourne dans sa propre unité systemd.
-- Veille et verrouillage avec hypridle et hyprlock, verrouillage garanti avant la suspension (`inhibit_sleep = 3`).
+- Configuration entièrement en Lua, avec un profil d'écran propre à chaque machine.
+- Session UWSM : chaque application a sa propre unité systemd.
+- Verrouillage garanti avant la veille.
+- Un raccourci vers un programme absent le signale, au lieu de ne rien faire.
 
 ### Applications intégrées
 
@@ -68,7 +62,7 @@ Si agent-ws est configuré, les fenêtres ouvertes par l'agent ont une bordure a
 
 ## Design
 
-Le shell suit le système de design **Verre noir** (voir [quickshell-verre-noir.md](docs/quickshell-verre-noir.md)) : fond noir pur (`#000000`) pensé pour les écrans AMOLED (également appliqué à Kitty et Starship), plaques de verre translucides (ou thème **Noir mat** opaque sans flou), typographie **Inter** + **JetBrainsMono Nerd Font**, 8 fonds géométriques légers (et Noir pur), et couleur d'accent adaptée au fond d'écran actif.
+Le shell suit le design [Verre noir](docs/quickshell-verre-noir.md) : du noir pur pour les écrans AMOLED, des plaques de verre translucides ou un thème **Noir mat** opaque, les polices **Inter** et **JetBrainsMono Nerd Font**, sept fonds d'écran géométriques et Noir pur, et un accent qui peut suivre le fond.
 
 | | Couleur | Usage |
 |:---:|:---|:---|
@@ -84,43 +78,34 @@ Quelques principes :
 - **Des proportions, pas des pixels** : la barre mesure 2,4 % de la hauteur de l'écran (24 px en 720p, 26 px en 1080p, 35 px en 1440p) et les modules prennent un pourcentage de la largeur.
 - **Rien d'inutile à l'écran** : les icônes remplacent les libellés évidents, les noms complets restent accessibles.
 
-Les maquettes interactives des choix de design sont dans `docs/` : [barre](docs/topbar-proposal.html), [popups](docs/floating-popups-proposal.html) et [centre de notifications](docs/notification-panel-proposal.html).
-
 ## Installation
 
-### Prérequis
-
-Une machine **Arch Linux** déjà installée (réseau actif et utilisateur standard avec `sudo`). Le script `setup.sh` installe automatiquement les paquets officiels, `yay`, les services systemd, le gestionnaire de connexion (`greetd` + `tuigreet` recommandé, `ly`, `sddm` ou inchangé) et les liens symboliques dans `~/.config` et `~/.bashrc` :
-
-- **Socle obligatoire (`install/packages/official-core.txt`) :** `hyprland` (0.57+), `quickshell` (0.3.2+), `uwsm`, `kitty`, `hypridle`, `hyprlock`, `hyprpaper`, `hyprpolkitagent`, `hyprshot`, portails Wayland, PipeWire/WirePlumber, UPower, NetworkManager, BlueZ, `brightnessctl`, `playerctl`, `wl-clipboard`, `cliphist`, `libnotify`, polices `Inter` (`inter-font`) et `JetBrainsMono Nerd Font`, `bat`, `eza`, `fd` et `ripgrep`.
-- **hdg-audio :** obligatoire pour les touches de volume, installé depuis sa dernière version GitHub après vérification de la somme de contrôle.
-- **Optionnels (`install/packages/optional-*.txt`) :** `starship`, `btop`, `hyprsunset`, `jq`, `earlyoom`, `bitwarden`, `mullvad-vpn`, `imagemagick`, `ghostscript`.
-- **Autres outils hdg (`install/packages/hdg-tools.txt`) :** compilés depuis leurs dépôts avec les outils bureau optionnels, voir [Applications intégrées](#applications-intégrées).
-- **agent-ws (facultatif) :** jamais installé sans demande explicite, `--yes` compris. Réponds oui à la question de l'assistant ou passe `--with-agent-ws`, puis lance `agent-ws setup` et `hyprctl reload`. Sans lui, le bureau est identique, sans raccourci ni règle de fenêtre en plus.
-- **Montage automatique des clés USB et disques externes (facultatif) :** assuré par l'agent de [hdg-disk](https://github.com/hdg-zero/hdg-disk#montage-automatique) (0.6.0+), `hdg-disk-agent.service`, activé par `setup.sh` si hdg-disk est installé. Pour l'installer seul : `sudo pacman -U` avec le paquet de ses [versions publiées](https://github.com/hdg-zero/hdg-disk/releases), puis `systemctl --user enable --now hdg-disk-agent.service`. Sans hdg-disk, le reste du bureau fonctionne et les volumes se montent à la demande.
-
-Le script `check-dependencies.sh` vérifie automatiquement la présence des dépendances à la fin de l'installation.
-
-### Mise en place
+Il faut une machine **Arch Linux** installée, connectée au réseau, avec un utilisateur disposant de `sudo`.
 
 ```bash
-# 1. Cloner le dépôt
 git clone https://github.com/hdg-zero/hdg-hyprland.git
 cd hdg-hyprland
-
-# 2. Simuler puis lancer l'assistant interactif (paquets, yay, services, display manager, dotfiles)
-./setup.sh --dry-run
-./setup.sh
-
-# Ou déployer uniquement les liens symboliques (sauvegarde auto .bak.<timestamp>)
-./setup.sh --only dotfiles
+./setup.sh --dry-run   # simuler, sans rien modifier
+./setup.sh             # installer
 ```
 
-Voir [install/README.md](install/README.md) pour les modes non interactifs (`--minimal`, `--yes`, `--dm`, `--keymap`, `--skip-aur`, `--with-agent-ws`) et le détail des catalogues. Redémarre ensuite le PC pour ouvrir la session **Hyprland (uwsm-managed)** depuis `greetd`/`tuigreet` (ou ton gestionnaire de connexion).
+L'assistant installe les paquets, active les services, propose un gestionnaire de connexion et lie la configuration dans `~/.config`. Un fichier existant est sauvegardé en `.bak.<date>`. Redémarre ensuite et choisis la session **Hyprland (uwsm-managed)**.
+
+| Composant | Installation |
+|:---|:---|
+| Socle : Hyprland, Quickshell, UWSM, Kitty, PipeWire, portails, polices | Toujours |
+| hdg-audio, dont dépendent les touches de volume | Toujours, depuis sa dernière version GitHub, somme de contrôle vérifiée |
+| hdg-files, hdg-nm, hdg-bluetooth, hdg-disk, Starship, btop, hyprsunset | Proposés, inclus avec `--yes` |
+| Bitwarden, Mullvad, ImageMagick, Ghostscript | Proposés |
+| agent-ws | Seulement sur demande, `--yes` compris : `--with-agent-ws`, puis `agent-ws setup` et `hyprctl reload` |
+
+Le bureau fonctionne sans les composants facultatifs. Sans hdg-disk, les volumes amovibles ne sont pas montés automatiquement.
+
+Les options, le contenu des catalogues et les services activés sont décrits dans le [guide d'installation](install/README.md).
 
 ## Raccourcis clavier
 
-Les raccourcis des bureaux fonctionnent en **AZERTY (`fr`)** et en **QWERTY (`us`)** (double liaison `&`…`à` et `1`…`0`).
+Les raccourcis des bureaux fonctionnent en AZERTY (`&`…`à`) et en QWERTY (`1`…`0`).
 
 | Raccourci | Action |
 |:---|:---|
@@ -153,14 +138,15 @@ Les raccourcis des bureaux fonctionnent en **AZERTY (`fr`)** et en **QWERTY (`us
 
 À la souris et au touchpad : <kbd>SUPER</kbd> + clic gauche (ou <kbd>CTRL</kbd> gauche) pour déplacer une fenêtre, <kbd>SUPER</kbd> + clic droit (ou <kbd>ALT</kbd> gauche) pour la redimensionner, <kbd>SUPER</kbd> + molette pour changer de bureau. Les touches multimédia (volume, luminosité, lecture) fonctionnent aussi écran verrouillé.
 
-Au touchpad (`hl.gesture`) : 3 doigts gauche/droite pour changer de bureau (instantané, sans slide), 3 doigts haut/bas pour activer/quitter le plein écran, 4 doigts haut pour ouvrir Kitty, 4 doigts bas pour fermer la fenêtre active.
+Au touchpad (`hl.gesture`) : 3 doigts gauche/droite pour changer de bureau (sans animation), 3 doigts haut/bas pour activer/quitter le plein écran, 4 doigts haut pour ouvrir Kitty, 4 doigts bas pour fermer la fenêtre active.
 
 ## Personnalisation
 
 | Je veux changer… | Fichier |
 |:---|:---|
 | Les raccourcis | `.config/hypr/binds.lua` |
-| Le terminal, les gestionnaires (fichiers, réseau, Bluetooth, stockage), les programmes au démarrage | `.config/hypr/programs.lua` |
+| Les applications des raccourcis et les programmes au démarrage | `.config/hypr/programs.lua` |
+| Le terminal | `.config/hypr/programs.lua` et `.config/quickshell/services/Programs.qml` |
 | La bordure des fenêtres de l'agent IA | `.config/hypr/agent-ws.lua` |
 | Mon écran (résolution, fréquence, échelle) | `.config/hypr/profiles/local.lua` (copié depuis `local.lua.example`, prioritaire sur `default.lua`) |
 | Les couleurs, polices et rayons du shell | `.config/quickshell/theme/Theme.qml` |
@@ -175,27 +161,17 @@ Au touchpad (`hl.gesture`) : 3 doigts gauche/droite pour changer de bureau (inst
 
 | Document | Contenu |
 |:---|:---|
-| [Installation Arch Linux](install/README.md) | Assistant `setup.sh`, catalogues de paquets, `yay`, `greetd`/`tuigreet`, profils écrans |
-| [Architecture](docs/architecture.md) | Fonctionnement d'ensemble, arborescence, données, sécurité, performances |
-| [Design Verre noir](docs/quickshell-verre-noir.md) | Tokens de thème, flou Hyprland, thème Noir mat et fonds d'écran |
-| [Barre d'état](docs/quickshell-bar.md) | Modules, popups et chargement à la demande |
-| [Centre de contrôle et notifications](docs/quickshell-notifications.md) | Serveur D-Bus, panneau, toasts |
-| [Lanceur](docs/quickshell-launcher.md) | Recherche, historique, mode commande |
-| [Session](docs/quickshell-session.md) | Actions système, IPC, alerte batterie |
-| [Configuration Hyprland](.config/hypr/README.md) | Fichiers Lua et gestion des écrans |
-| [Bash](docs/bash.md) | `.bashrc`, alias et correctif Bluetooth |
-| [Diagnostic des ralentissements](docs/diagnostic-lags.md) | Mesurer CPU, mémoire, disque et GPU |
+| [Installation](install/README.md) | Options de `setup.sh`, paquets, services, gestionnaire de connexion |
+| [Architecture](docs/architecture.md) | Organisation du code, données, sécurité, performances |
+| [Hyprland](.config/hypr/README.md) | Fichiers Lua, écrans et scripts |
+| [Barre d'état](docs/quickshell-bar.md) | Modules, actions à la souris et popups |
+| [Lanceur](docs/quickshell-launcher.md) | Modes, clavier et fonctionnement |
+| [Notifications et centre de contrôle](docs/quickshell-notifications.md) | Notifications, toasts et panneau |
+| [Session](docs/quickshell-session.md) | Actions, inactivité, Caféine et batterie |
+| [Design Verre noir](docs/quickshell-verre-noir.md) | Règles visuelles, flou et fonds d'écran |
+| [Bash](docs/bash.md) | Historique, commandes et invite |
+| [Mesurer la session](docs/diagnostic-lags.md) | Allumage, mémoire, et cause d'un ralentissement |
 | [Changelog](CHANGELOG.md) | Historique des versions |
-
-## Feuille de route
-
-- [x] Barre d'état multi-écrans et popups chargées à la demande
-- [x] Serveur de notifications et centre de contrôle
-- [x] Lanceur natif avec mode commande
-- [x] Historique du presse-papier et alerte batterie
-- [x] Sélecteur de fonds d'écran intégré à Quickshell
-- [x] Gestion des profils d'écran à la volée depuis le centre de contrôle
-- [x] OSD flottant et basculement des sorties audio / détails batterie
 
 ## Licence
 

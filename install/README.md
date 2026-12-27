@@ -1,10 +1,8 @@
 # Installation automatisée sur Arch Linux
 
-Ce dossier contient les scripts et catalogues de paquets orchestrés par [`setup.sh`](../setup.sh) pour déployer **hdg-hyprland** sur une machine Arch Linux vierge (post-installation : réseau actif et utilisateur standard disposant de `sudo`).
+[`setup.sh`](../setup.sh) déploie hdg-hyprland sur une machine Arch Linux installée, connectée au réseau, avec un utilisateur disposant de `sudo`. L'installation d'Arch elle-même est hors périmètre.
 
-> Le provisionnement depuis l'ISO (`archinstall`) est volontairement hors périmètre.
-
----
+Chaque étape peut être relancée : ce qui est déjà en place est ignoré.
 
 ## Arborescence
 
@@ -27,11 +25,9 @@ install/
     └── 05-dotfiles.sh            # Liens symboliques idempotents vers ~/.config et ~/.bashrc (backups .bak.*)
 ```
 
----
-
 ## Utilisation
 
-### 1. Assistant interactif (recommandé)
+### Assistant
 
 Toutes les questions sont posées au démarrage (outils bureau optionnels, applications optionnelles, agent-ws, display manager, clavier console AZERTY si absent), suivies d'un récapitulatif et d'une confirmation avant toute exécution :
 
@@ -40,7 +36,7 @@ Toutes les questions sont posées au démarrage (outils bureau optionnels, appli
 ./setup.sh             # installation complète interactive
 ```
 
-### 2. Modes non interactifs et ciblés
+### Sans questions, ou une seule étape
 
 ```bash
 # Installation minimale (socle obligatoire + yay + services + dotfiles, display manager inchangé)
@@ -64,19 +60,19 @@ Toutes les questions sont posées au démarrage (outils bureau optionnels, appli
 ./setup.sh --only yay
 ```
 
----
-
 ## Catalogues de paquets
 
 | Fichier | Dépôt | Inclus par défaut | Contenu |
 | :--- | :--- | :--- | :--- |
 | `packages/official-core.txt` | `core` / `extra` | Toujours | Hyprland, UWSM, Quickshell, hypridle/lock/paper/polkitagent/shot, portails Wayland, PipeWire/WirePlumber, UPower, NetworkManager, BlueZ, Kitty, `wl-clipboard`, `cliphist`, `brightnessctl`, `playerctl`, polices `Inter` / `JetBrainsMono Nerd Font` / `noto-fonts-emoji`, icônes `adwaita-icon-theme`, `bat`, `eza`, `fd`, `ripgrep`. |
-| `packages/optional-desktop.txt` | `extra` | Oui en mode `--yes` / question au démarrage | `starship`, `btop`, `hyprsunset`, `jq`, `earlyoom`. |
+| `packages/optional-desktop.txt` | `extra` | Oui en mode `--yes` / question au démarrage | `starship`, `btop`, `hyprsunset`, `earlyoom`. |
 | `packages/hdg-tools.txt` | GitHub (`hdg-zero`) | Avec les outils bureau optionnels | `hdg-files`, `hdg-disk`, `hdg-nm`, `hdg-bluetooth` : construits par `makepkg` avec le `PKGBUILD` de chaque dépôt. Un outil déjà installé est ignoré ; un échec est signalé sans interrompre la suite. |
 | `packages/optional-apps.txt` | `extra` | Non (question au démarrage) | `bitwarden`, `mullvad-vpn`, `imagemagick`, `ghostscript`. |
-| `packages/aur.txt` | AUR (`yay`) | Si non vide et sans `--skip-aur` | Vide par défaut (`quickshell` et `mullvad-vpn` étant désormais dans `extra`). Ajoutez un paquet par ligne pour étendre l'installation. |
+| `packages/aur.txt` | AUR (`yay`) | Si non vide et sans `--skip-aur` | Vide par défaut (`quickshell` et `mullvad-vpn` étant désormais dans `extra`). Ajouter un paquet par ligne pour étendre l'installation. |
 
 `hdg-audio` n'est dans aucun catalogue : hors des dépôts Arch mais obligatoire (les touches de volume l'appellent), il est installé dans tous les modes par `02-packages.sh` avec `pacman -U`, depuis sa [dernière version GitHub](https://github.com/hdg-zero/hdg-audio/releases/latest) et seulement si `SHA256SUMS` correspond. S'il est déjà installé, il est ignoré ; un échec est signalé sans interrompre la suite.
+
+Avec `--minimal`, les outils facultatifs manquent mais leurs raccourcis existent : ils affichent « Dépendance manquante ».
 
 [agent-ws](https://github.com/hdg-zero/agent-ws) (compte Linux et conteneur séparés pour les agents IA) suit le même chemin, mais reste facultatif : aucun mode ne l'installe sans `--with-agent-ws` ou une réponse « oui » à sa question, dont la réponse par défaut est « non ». Son paquet n'apporte que les commandes. Pour créer le compte et le conteneur, puis activer la bordure des fenêtres de l'agent :
 
@@ -84,8 +80,6 @@ Toutes les questions sont posées au démarrage (outils bureau optionnels, appli
 agent-ws setup      # interactif, demande sudo
 hyprctl reload      # dans la session Hyprland
 ```
-
----
 
 ## Gestionnaire de connexion (Display Manager)
 
@@ -99,47 +93,37 @@ L'étape `04-display-manager.sh` désactive proprement les éventuels display ma
 - **`sddm`** : active `sddm.service`.
 - **`none`** : ne modifie pas le display manager en place.
 
-> **Clavier AZERTY sur TTY / `tuigreet` / `ly` :** le `kb_layout` de Hyprland ne s'applique pas dans le TTY. Utilisez `--keymap fr-latin9` (ou répondez oui à l'assistant) si `/etc/vconsole.conf` ne définit pas encore `KEYMAP=`.
-
----
+> **Clavier AZERTY sur TTY / `tuigreet` / `ly` :** le `kb_layout` de Hyprland ne s'applique pas dans le TTY. Utiliser `--keymap fr-latin9` (ou répondre oui à l'assistant) si `/etc/vconsole.conf` ne définit pas encore `KEYMAP=`.
 
 ## Services systemd activés
 
-L'étape `03-services.sh` reste strictement idempotente et ignore les unités déjà `enabled`, `enabled-runtime`, `static` ou absentes :
+L'étape `03-services.sh` ignore les unités déjà `enabled`, `enabled-runtime`, `static` ou absentes :
 
 - **Système :** `NetworkManager.service` (activé sans `--now` pour éviter de couper une session réseau active), `hdg-bluetooth.service` s'il est installé (il remplace alors `bluetooth.service`, désactivé ; BlueZ reste installé pour y revenir) ou sinon `bluetooth.service`, `upower.service` (ignoré si `static` car activé par D-Bus), et conditionnellement `earlyoom.service` et `mullvad-daemon.service`.
 - **Utilisateur** (si le bus `systemctl --user` est joignable) : `hdg-bluetooth-agent.service`, `hdg-disk-agent.service` (montage automatique, facultatif : ignoré si [hdg-disk](https://github.com/hdg-zero/hdg-disk) 0.6.0+ n'est pas installé), `hyprpolkitagent.service`, `hypridle.service`, `hyprpaper.service`, `pipewire.socket`, `pipewire-pulse.socket`, `wireplumber.service`.
 - **Environnement :** `hdg-files --set-default` (ouverture des dossiers), `fc-cache -f`, `xdg-user-dirs-update`, création du sous-dossier `Screenshots` dans le dossier Images XDG (`xdg-user-dir PICTURES`) et `$HOME/.local/bin`, ainsi que `color-scheme = 'prefer-dark'` côté GTK si D-Bus est actif.
 
----
-
 ## Sélecteur de fichiers (portail XDG)
 
 L'étape `05-dotfiles.sh` lie aussi `.config/xdg-desktop-portal`. Son `hyprland-portals.conf` confie les fenêtres « Ouvrir » et « Enregistrer sous » à [hdg-files](https://github.com/hdg-zero/hdg-files#sélecteur-de-fichiers) (0.2.0+), ou à GTK s'il n'est pas installé au démarrage du portail.
 
-- Il remplace le fichier du système : gardez la ligne `default`, dont dépendent la capture et le partage d'écran.
+- Il remplace le fichier du système : garder la ligne `default`, dont dépendent la capture et le partage d'écran.
 - Un dossier `~/.config/xdg-desktop-portal` existant est sauvegardé en `.bak.<timestamp>`, comme les autres.
 - Une fois le dossier lié, `hdg-files --set-portal` et `--unset-portal` modifient le fichier du dépôt.
 - `hdg-files-portal.service` est lancé par D-Bus à la demande : ne pas l'activer.
 
 Pour appliquer un changement, hors partage d'écran : `systemctl --user restart xdg-desktop-portal.service`.
 
----
+## Écrans
 
-## Profils d'écrans multi-PC
-
-Le profil versionné `.config/hypr/profiles/default.lua` est volontairement **générique** (`mode = "preferred"`, `position = "auto"`, `scale = "auto"`, `bitdepth = 8`) afin de démarrer proprement sur n'importe quel ordinateur.
-
-Pour fixer des réglages propres à une machine :
+Le profil par défaut convient à tout ordinateur. Pour fixer la résolution, la fréquence ou l'échelle d'une machine :
 
 ```bash
 cp .config/hypr/profiles/local.lua.example .config/hypr/profiles/local.lua
 hyprctl monitors all
 ```
 
-`monitors.lua` charge `profiles/local.lua` en priorité (ce fichier est ignoré par Git), puis se replie sur `profiles/default.lua`.
-
----
+`profiles/local.lua` est ignoré par Git et prioritaire sur `profiles/default.lua`.
 
 ## Validation locale
 
@@ -148,3 +132,5 @@ shellcheck -x setup.sh install/lib.sh install/steps/*.sh
 bash -n setup.sh install/lib.sh install/steps/*.sh
 node --test tests/setup-installer.test.cjs
 ```
+
+Les autres contrôles sont dans [l'architecture](../docs/architecture.md#contrôles).
