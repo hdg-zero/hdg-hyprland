@@ -24,6 +24,16 @@
 
 L'invite est celle de [Starship](../.config/starship.toml) s'il est installé, sinon `[utilisateur@machine dossier]$`.
 
+## Réglages de la machine
+
+`~/.bashrc.local` est lu à la fin de `.bashrc`, s'il existe. Il reçoit ce qui n'a de sens que sur un poste, comme le chemin d'un outil, et n'est pas dans le dépôt :
+
+```bash
+export PATH="$PATH:$HOME/.cargo/bin"
+```
+
+Certains installateurs ajoutent leur ligne à `.bashrc` : la déplacer dans ce fichier.
+
 ## Bluetooth figé
 
 Un contrôleur peut cesser de répondre, le plus souvent au réveil. Redémarrer le service n'y change rien : c'est la puce qui est bloquée. [hdg-bluetooth](https://github.com/hdg-zero/hdg-bluetooth) détecte cette panne et réinitialise le contrôleur seul. `fix-bt` force l'opération, sans `sudo`, si `hdg-bluetooth.service` est actif. Pour une autre panne, `hdg-bluetooth doctor` en donne la cause.

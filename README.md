@@ -155,6 +155,7 @@ Au touchpad (`hl.gesture`) : 3 doigts gauche/droite pour changer de bureau (sans
 | Les modules de la barre et leur ordre | `.config/quickshell/bar/sections/` |
 | L'écran de verrouillage et la veille | `.config/hypr/hyprlock.conf`, `.config/hypr/hypridle.conf` |
 | Le sélecteur de fichiers des applications (hdg-files, sinon GTK) | `.config/xdg-desktop-portal/hyprland-portals.conf` (une fois le dossier lié, `hdg-files --set-portal` et `--unset-portal` modifient le fichier du dépôt) |
+| Bash, pour cette machine seulement | `~/.bashrc.local`, hors du dépôt |
 | Les variables d'environnement UWSM | `.config/uwsm/env`, `.config/uwsm/env-hyprland` |
 
 ## Documentation

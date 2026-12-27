@@ -56,8 +56,12 @@ find() {
 # panne ; l'alias sert à le forcer. Diagnostic : hdg-bluetooth doctor.
 alias fix-bt='hdg-bluetooth reset'
 
-# Added by LM Studio CLI (lms) & Local user binaries
-export PATH="$PATH:$HOME/.local/bin:$HOME/.lmstudio/bin"
-# End of LM Studio CLI section
+export PATH="$PATH:$HOME/.local/bin"
 
 alias ll="ls -lh"
+
+# Réglages propres à la machine, hors du dépôt.
+if [ -f "$HOME/.bashrc.local" ]; then
+  # shellcheck source=/dev/null
+  . "$HOME/.bashrc.local"
+fi
