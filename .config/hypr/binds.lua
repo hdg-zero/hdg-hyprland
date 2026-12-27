@@ -44,6 +44,9 @@ return function(programs)
     hl.bind(MAIN_MOD .. " + SHIFT + J", hl.dsp.layout(LAYOUT_ACTIONS.swap_split), { description = "Permuter les fenêtres du split" })
     hl.bind(MAIN_MOD .. " + B", hl.dsp.exec_cmd(programs.bitwarden), { description = "Ouvrir Bitwarden" })
     hl.bind(MAIN_MOD .. " + R", hl.dsp.exec_cmd(programs.mullvad), { description = "Ouvrir Mullvad" })
+    if programs.agent_terminal then
+        hl.bind(MAIN_MOD .. " + A", hl.dsp.exec_cmd(programs.agent_terminal), { description = "Ouvrir le terminal de l'agent IA" })
+    end
 
     hl.bind(MAIN_MOD .. " + " .. DIRECTIONS.left, hl.dsp.focus({ direction = DIRECTIONS.left }), { description = "Focus fenêtre gauche" })
     hl.bind(MAIN_MOD .. " + " .. DIRECTIONS.right, hl.dsp.focus({ direction = DIRECTIONS.right }), { description = "Focus fenêtre droite" })
