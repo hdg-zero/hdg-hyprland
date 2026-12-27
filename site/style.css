@@ -79,6 +79,12 @@ article p { margin: 0; color: var(--text-2); }
 article dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; align-items: center; margin: auto 0 4px; font-size: 15px; }
 article dt { color: var(--text-2); }
 dd { margin: 0; }
+.optional { display: flex; align-items: center; gap: 16px 24px; margin-top: 16px; padding: 24px; border: 1px solid var(--edge); border-radius: 22px; }
+.optional img { flex: none; }
+.optional > div { flex: 1; }
+.optional p { max-width: 66ch; margin: 6px 0 0; color: var(--text-2); }
+.optional h3 span { margin-left: 8px; font-size: 14px; font-weight: 400; color: var(--text-2); }
+.optional .links { flex: none; margin: 0; }
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
 .links a:not(.button) { padding: 10px 0; }
 
@@ -107,6 +113,7 @@ footer a { color: var(--text-2); padding: 6px 0; }
   article:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 @media (max-width: 640px) {
+  .optional { flex-direction: column; align-items: flex-start; }
   section { padding-block: 52px; }
   .hero { padding-block: 32px 28px; }
   .screen { aspect-ratio: 4 / 5; }

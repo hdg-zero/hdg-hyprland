@@ -13,6 +13,7 @@ et ce projet adhère au versionnage sémantique.
   - **Raccourci** (`programs.lua`, `binds.lua`) : <kbd>SUPER</kbd> + <kbd>A</kbd> ouvre le terminal de l'agent, créé seulement si agent-ws est installé.
   - **Bordure** (`agent-ws.lua`, `tests/agent-ws.test.lua`) : les fenêtres de l'agent, reconnues au compte qui possède leur processus, sont entourées de 3 px `rgb(e2bd8f)`. Pas de bordure en plein écran, voir [l'architecture](docs/architecture.md).
   - **Icônes** (`IconResolver.js`) : `agent-ia` et `agent-ws` utilisent l'icône d'agent-ws, sinon un glyphe de terminal. `agent-ia` visait l'icône de Distrobox, absente de l'hôte.
+  - **Site** (`site/index.html`) : agent-ws présenté à part, sous les applications du bureau.
 
 ## [v0.3.0] - 2026-12-26
 
