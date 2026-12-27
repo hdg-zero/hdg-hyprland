@@ -68,7 +68,7 @@ test("la commande est détectée dans /usr/bin et /usr/local/bin", function()
     for _, path in ipairs({ "/usr/bin/agent-ws", "/usr/local/bin/agent-ws" }) do
         local seen = load_module({ [path] = "" })
         seen.restore()
-        assert(seen.module.terminal:find("uwsm app -- agent-ws terminal", 1, true), path)
+        assert(seen.module.terminal:find("launch-app.sh agent-ws terminal", 1, true), path)
     end
 end)
 

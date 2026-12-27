@@ -1,6 +1,8 @@
 -- Intégration facultative d'agent-ws (https://github.com/hdg-zero/agent-ws) : sans lui, ce module ne
 -- déclare rien.
 
+local launch = require("launch")
+
 local CONFIG = "/etc/agent-ia-env.conf"
 local COMMANDS = { "/usr/bin/agent-ws", "/usr/local/bin/agent-ws" }
 local TAG = "agent-ws"
@@ -37,7 +39,7 @@ local M = {}
 -- Le paquet peut être installé sans que le compte de l'agent existe : le terminal se fermerait alors
 -- sans rien afficher.
 M.terminal = is_installed()
-        and ("if [ -r " .. CONFIG .. " ]; then uwsm app -- agent-ws terminal; "
+        and ("if [ -r " .. CONFIG .. " ]; then " .. launch("agent-ws terminal") .. "; "
             .. "else notify-send -a Hyprland 'agent-ws' 'Lancer « agent-ws setup » dans un terminal pour créer le compte de l’agent'; fi")
     or nil
 

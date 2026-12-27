@@ -142,15 +142,15 @@ test('une commande neuve reste dans l\'historique plein après d\'autres ajouts'
 test('buildLaunchCommand ouvre un terminal pour les entrées Terminal=true', () => {
     assert.deepEqual(
         host(logic.buildLaunchCommand({ command: ['btop'], runInTerminal: true }, 'kitty')),
-        ['uwsm', 'app', '--', 'kitty', 'btop']
+        ['kitty', 'btop']
     );
     assert.deepEqual(
         host(logic.buildLaunchCommand({ command: ['firefox', '-P'], runInTerminal: false }, 'kitty')),
-        ['uwsm', 'app', '--', 'firefox', '-P']
+        ['firefox', '-P']
     );
     assert.deepEqual(
         host(logic.buildLaunchCommand({ execString: 'mpv %U' }, 'kitty')),
-        ['uwsm', 'app', '--', 'mpv']
+        ['mpv']
     );
     assert.deepEqual(host(logic.buildLaunchCommand({}, 'kitty')), []);
 });

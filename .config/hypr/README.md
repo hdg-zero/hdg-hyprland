@@ -10,12 +10,14 @@ Configuration Lua de la session, pour Hyprland 0.57 et suivants, lancée par UWS
 | `monitors.lua` | Déclaration des écrans à partir du profil |
 | `profiles/default.lua` | Profil générique : mode préféré, échelle automatique, 8 bits |
 | `profiles/local.lua` | Profil de la machine, ignoré par Git ; modèle dans `local.lua.example` |
+| `launch.lua` | Commande de lancement d'une application, pour les raccourcis |
 | `agent-ws.lua` | Raccourci et bordure pour [agent-ws](https://github.com/hdg-zero/agent-ws) ; ne déclare rien s'il est absent |
 | `hypridle.conf` | Atténuation, verrouillage, extinction de l'écran et veille ([délais](../../docs/quickshell-session.md#inactivité)) |
 | `hyprlock.conf` | Écran de verrouillage |
 | `hyprpaper.conf` | Fond d'écran de départ |
 | `picture/` | Fonds d'écran |
 | `scripts/idle-dim.sh` | Atténue l'écran, puis rétablit la luminosité, sans jamais l'éclaircir |
+| `scripts/launch-app.sh` | Lance une application dans sa propre unité systemd, ou signale son absence |
 | `scripts/check-dependencies.sh` | Vérifie programmes, services et polices |
 | `scripts/measure-session.sh` | Mesure l'allumage, la mémoire et la réactivité ([mode d'emploi](../../docs/diagnostic-lags.md)) |
 

@@ -1,3 +1,5 @@
+local launch = require("launch")
+
 return function(programs)
     local MAIN_MOD = "SUPER"
     local WORKSPACE_NAV = {
@@ -26,9 +28,13 @@ return function(programs)
         up = "up",
         down = "down",
     }
-    local SCREENSHOT_DIR = "$(xdg-user-dir PICTURES)/Screenshots"
+    local SCREENSHOT_DIR = '"$(xdg-user-dir PICTURES)/Screenshots"'
 
-    hl.bind(MAIN_MOD .. " + Q", hl.dsp.exec_cmd("uwsm app -- " .. programs.terminal), { description = "Ouvrir le terminal" })
+    local function screenshot(mode)
+        return hl.dsp.exec_cmd("mkdir -p " .. SCREENSHOT_DIR .. " && " .. launch("hyprshot -m " .. mode .. " -o " .. SCREENSHOT_DIR))
+    end
+
+    hl.bind(MAIN_MOD .. " + Q", hl.dsp.exec_cmd(launch(programs.terminal)), { description = "Ouvrir le terminal" })
     hl.bind(MAIN_MOD .. " + C", hl.dsp.window.close(), { description = "Fermer la fenêtre active" })
     hl.bind(MAIN_MOD .. " + E", hl.dsp.exec_cmd(programs.file_manager), { description = "Ouvrir le gestionnaire de fichiers" })
     hl.bind(MAIN_MOD .. " + N", hl.dsp.exec_cmd(programs.network_manager), { description = "Ouvrir ou fermer le gestionnaire réseau" })
@@ -140,13 +146,13 @@ return function(programs)
 
     hl.bind(MAIN_MOD .. " + SHIFT + l", hl.dsp.exec_cmd("loginctl lock-session"), { description = "Verrouiller la session" })
 
-    hl.bind(MAIN_MOD .. " + i", hl.dsp.exec_cmd('mkdir -p "' .. SCREENSHOT_DIR .. '" && uwsm app -- hyprshot -m output -o "' .. SCREENSHOT_DIR .. '"'), {
+    hl.bind(MAIN_MOD .. " + i", screenshot("output"), {
         description = "Capture écran de la sortie",
     })
-    hl.bind(MAIN_MOD .. " + y", hl.dsp.exec_cmd('mkdir -p "' .. SCREENSHOT_DIR .. '" && uwsm app -- hyprshot -m window -o "' .. SCREENSHOT_DIR .. '"'), {
+    hl.bind(MAIN_MOD .. " + y", screenshot("window"), {
         description = "Capture écran de la fenêtre",
     })
-    hl.bind(MAIN_MOD .. " + u", hl.dsp.exec_cmd('mkdir -p "' .. SCREENSHOT_DIR .. '" && uwsm app -- hyprshot -m region -o "' .. SCREENSHOT_DIR .. '"'), {
+    hl.bind(MAIN_MOD .. " + u", screenshot("region"), {
         description = "Capture écran d'une région",
     })
 
@@ -196,7 +202,7 @@ return function(programs)
         fingers = 4,
         direction = DIRECTIONS.up,
         action = function()
-            hl.dispatch(hl.dsp.exec_cmd("uwsm app -- " .. programs.terminal))
+            hl.dispatch(hl.dsp.exec_cmd(launch(programs.terminal)))
         end,
     })
     hl.gesture({
