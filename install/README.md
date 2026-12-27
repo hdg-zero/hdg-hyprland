@@ -10,16 +10,17 @@ Chaque étape peut être relancée : ce qui est déjà en place est ignoré.
 setup.sh                          # Point d'entrée (assistant interactif + options CLI)
 install/
 ├── README.md                     # Ce guide
-├── lib.sh                        # Fonctions communes (logs, prompts, --dry-run, vérifs Arch/sudo/réseau)
+├── lib.sh                        # Fonctions communes (logs, prompts, --dry-run, vérifs Arch/sudo/réseau, dépôt [hdg])
+├── hdg.asc                       # Clé publique du dépôt pacman [hdg]
 ├── packages/
 │   ├── official-core.txt         # Socle pacman obligatoire
 │   ├── optional-desktop.txt      # Outils bureau optionnels (starship, btop, etc.)
 │   ├── optional-apps.txt         # Applications optionnelles (bitwarden, mullvad-vpn, etc.)
-│   ├── hdg-tools.txt             # Outils hdg-zero compilés depuis leurs dépôts GitHub
+│   ├── hdg-tools.txt             # Applications hdg facultatives, du dépôt [hdg]
 │   └── aur.txt                   # Paquets AUR supplémentaires installés via yay
 └── steps/
     ├── 01-yay.sh                 # Pré-contrôles Arch + base-devel/git + bootstrap idempotent de yay
-    ├── 02-packages.sh            # Installation pacman, hdg-audio et agent-ws (GitHub) et yay selon la sélection
+    ├── 02-packages.sh            # Paquets officiels, dépôt [hdg] et ses applications, AUR, selon la sélection
     ├── 03-services.sh            # Services système & utilisateur, fc-cache, dossiers XDG
     ├── 04-display-manager.sh     # Installation & config du display manager (greetd/tuigreet, ly, sddm)
     └── 05-dotfiles.sh            # Liens symboliques idempotents vers ~/.config et ~/.bashrc (backups .bak.*)
@@ -66,15 +67,34 @@ Toutes les questions sont posées au démarrage (outils bureau optionnels, appli
 | :--- | :--- | :--- | :--- |
 | `packages/official-core.txt` | `core` / `extra` | Toujours | Hyprland, UWSM, Quickshell, hypridle/lock/paper/polkitagent/shot, portails Wayland, PipeWire/WirePlumber, UPower, NetworkManager, BlueZ, Kitty, `wl-clipboard`, `cliphist`, `brightnessctl`, `playerctl`, polices `Inter` / `JetBrainsMono Nerd Font` / `noto-fonts-emoji`, icônes `adwaita-icon-theme`, `bat`, `eza`, `fd`, `ripgrep`. |
 | `packages/optional-desktop.txt` | `extra` | Oui en mode `--yes` / question au démarrage | `starship`, `btop`, `hyprsunset`, `earlyoom`. |
-| `packages/hdg-tools.txt` | GitHub (`hdg-zero`) | Avec les outils bureau optionnels | `hdg-files`, `hdg-disk`, `hdg-nm`, `hdg-bluetooth` : construits par `makepkg` avec le `PKGBUILD` de chaque dépôt. Un outil déjà installé est ignoré ; un échec est signalé sans interrompre la suite. |
+| `packages/hdg-tools.txt` | `hdg` | Avec les outils bureau optionnels | `hdg-files`, `hdg-disk`, `hdg-nm`, `hdg-bluetooth`. |
 | `packages/optional-apps.txt` | `extra` | Non (question au démarrage) | `bitwarden`, `mullvad-vpn`, `imagemagick`, `ghostscript`. |
 | `packages/aur.txt` | AUR (`yay`) | Si non vide et sans `--skip-aur` | Vide par défaut (`quickshell` et `mullvad-vpn` étant désormais dans `extra`). Ajouter un paquet par ligne pour étendre l'installation. |
 
-`hdg-audio` n'est dans aucun catalogue : hors des dépôts Arch mais obligatoire (les touches de volume l'appellent), il est installé dans tous les modes par `02-packages.sh` avec `pacman -U`, depuis sa [dernière version GitHub](https://github.com/hdg-zero/hdg-audio/releases/latest) et seulement si `SHA256SUMS` correspond. S'il est déjà installé, il est ignoré ; un échec est signalé sans interrompre la suite.
+`hdg-audio` n'est dans aucun catalogue : les touches de volume l'appellent, il est donc installé dans tous les modes.
 
 Avec `--minimal`, les outils facultatifs manquent mais leurs raccourcis existent : ils affichent « Dépendance manquante ».
 
-[agent-ws](https://github.com/hdg-zero/agent-ws) (compte Linux et conteneur séparés pour les agents IA) suit le même chemin, mais reste facultatif : aucun mode ne l'installe sans `--with-agent-ws` ou une réponse « oui » à sa question, dont la réponse par défaut est « non ». Son paquet n'apporte que les commandes. Pour créer le compte et le conteneur, puis activer la bordure des fenêtres de l'agent :
+### Dépôt pacman `[hdg]`
+
+Les applications hdg viennent de [hdg-pacman](https://github.com/hdg-zero/hdg-pacman), un dépôt signé pour x86_64. S'il n'est pas déjà dans `/etc/pacman.conf`, `02-packages.sh` :
+
+1. vérifie que le dépôt répond, sinon rien n'est modifié ;
+2. ajoute la clé `install/hdg.asc` à pacman et la signe localement ;
+3. sauvegarde `/etc/pacman.conf` en `.bak.<date>`, puis ajoute la section `[hdg]` à la fin, donc après les dépôts officiels ;
+4. lance `pacman -Syu`, car Arch ne prend pas en charge une synchronisation sans mise à jour complète.
+
+Un échec est signalé sans interrompre la suite. `./setup.sh --only packages` réessaie, et ajoute aussi le dépôt à un bureau installé avant lui. Un paquet construit à la main est ensuite mis à jour comme les autres.
+
+Pour retirer le dépôt, supprimer la section `[hdg]` de `/etc/pacman.conf`, puis la clé :
+
+```bash
+sudo pacman-key --delete 1046E7E90E8E616914F6F906E526E56568F21A1E
+```
+
+### agent-ws
+
+[agent-ws](https://github.com/hdg-zero/agent-ws) (compte Linux et conteneur séparés pour les agents IA) vient du même dépôt, mais reste facultatif : aucun mode ne l'installe sans `--with-agent-ws` ou une réponse « oui » à sa question, dont la réponse par défaut est « non ». Son paquet n'apporte que les commandes. Pour créer le compte et le conteneur, puis activer la bordure des fenêtres de l'agent :
 
 ```bash
 agent-ws setup      # interactif, demande sudo

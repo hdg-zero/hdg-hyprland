@@ -4,6 +4,13 @@ Changements visibles de chaque version. Le détail technique est dans l'historiq
 
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et les versions le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [Unreleased]
+
+**Mise à jour** : `./setup.sh --only packages` ajoute le nouveau dépôt pacman à un bureau déjà installé.
+
+### Modifié
+- **Applications hdg installées par pacman**, depuis le dépôt signé [hdg-pacman](https://github.com/hdg-zero/hdg-pacman) que l'installateur ajoute à `/etc/pacman.conf`. `sudo pacman -Syu` les met à jour avec le système. Plus rien n'est compilé à l'installation, Rust n'est donc plus nécessaire.
+
 ## [v0.3.1] - 2026-12-27
 
 Correctifs, documentation réécrite et intégration facultative d'agent-ws.
