@@ -8,13 +8,16 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et les 
 
 Correctifs, documentation réécrite et intégration facultative d'agent-ws.
 
-**Mise à jour depuis v0.3.0** : `git pull`, puis redémarrer la session. Rien d'autre à lancer.
+**Mise à jour depuis v0.3.0** : `git pull`, puis redémarrer la session. LM Studio demande une ligne en plus, voir ci-dessous.
 
 ### Ajouté
 - **[agent-ws](https://github.com/hdg-zero/agent-ws), facultatif** : compte Linux et conteneur séparés pour les agents IA. <kbd>SUPER</kbd> + <kbd>A</kbd> ouvre leur terminal, et leurs fenêtres ont une bordure ambre. Installé seulement avec `--with-agent-ws` ou une réponse « oui » à l'assistant ; sans lui, le bureau est inchangé.
 - **`measure-session.sh`** : rapport sur l'allumage, la mémoire et la réactivité de la session ([mode d'emploi](docs/diagnostic-lags.md)).
+- **`~/.bashrc.local`** : réglages Bash propres à la machine, hors du dépôt.
 
 ### Modifié
+- **Veille après 15 min sur batterie**, toujours 60 min sur secteur.
+- **LM Studio** n'est plus dans le `PATH` de `.bashrc` : ajouter `export PATH="$PATH:$HOME/.lmstudio/bin"` à `~/.bashrc.local` si nécessaire.
 - **Documentation** réécrite et vérifiée face au code. Les maquettes et les documents de conception d'une palette abandonnée sont retirés.
 - **Changelog** condensé.
 
