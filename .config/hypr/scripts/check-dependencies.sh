@@ -36,7 +36,6 @@ OPTIONAL_DEPS=(
   hdg-files
   hdg-nm
   hyprsunset
-  jq
   mullvad-vpn
   nmcli
   rfkill

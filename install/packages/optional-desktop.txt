@@ -2,5 +2,4 @@
 starship
 btop
 hyprsunset
-jq
 earlyoom
