@@ -64,38 +64,44 @@ read_pkg_list() {
   sed -e 's/#.*$//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$file"
 }
 
-# Installe le paquet publié dans la dernière version GitHub d'un outil hdg-zero, seulement si sa somme
-# de contrôle est bonne. Retourne 1 en cas d'échec : l'appelant décide de la suite.
-install_release_pkg() {
-  local name="$1" pkg_file="$2"
-  local base_url="https://github.com/hdg-zero/$name/releases/latest/download"
+# Dépôt pacman signé des applications hdg : https://github.com/hdg-zero/hdg-pacman
+PACMAN_CONF="/etc/pacman.conf"
+HDG_REPO_URL="https://hdg-zero.github.io/hdg-pacman"
+HDG_KEY_FINGERPRINT="1046E7E90E8E616914F6F906E526E56568F21A1E"
 
-  if command -v pacman >/dev/null 2>&1 && pacman -Q "$name" >/dev/null 2>&1; then
-    log_ok "$name est déjà installé."
+# Ajoute la clé (install/hdg.asc) et la section [hdg] à pacman, sauf si [hdg] y est déjà.
+# Retourne 1 en cas d'échec : l'appelant décide de la suite.
+add_hdg_repo() {
+  local key_file="$1" arch backup
+  arch="$(uname -m)"
+
+  if pacman-conf --config "$PACMAN_CONF" --repo-list 2>/dev/null | grep -x hdg >/dev/null; then
+    log_ok "Le dépôt [hdg] est déjà dans $PACMAN_CONF."
+  elif [ "$DRY_RUN" -eq 1 ]; then
+    log_dry "sudo pacman-key --add $key_file && sudo pacman-key --lsign-key $HDG_KEY_FINGERPRINT"
+    log_dry "ajout de [hdg] à $PACMAN_CONF ($HDG_REPO_URL), avec sauvegarde"
+    log_dry "sudo pacman -Syu --noconfirm"
     return 0
-  fi
-  if [ "$DRY_RUN" -eq 1 ]; then
-    log_dry "curl $base_url/{$pkg_file,SHA256SUMS} -> sha256sum --check"
-    run_sudo pacman -U --needed --noconfirm "$pkg_file"
-    return 0
+  else
+    # Un dépôt injoignable dans pacman.conf bloquerait toutes les mises à jour du système.
+    if ! curl -fsSL --retry 3 --output /dev/null "$HDG_REPO_URL/$arch/hdg.db"; then
+      log_warn "Dépôt [hdg] injoignable pour $arch : $PACMAN_CONF reste inchangé."
+      return 1
+    fi
+    log_info "Ajout du dépôt [hdg] à $PACMAN_CONF..."
+    backup="$PACMAN_CONF.bak.$(date +%Y%m%d-%H%M%S)"
+    sudo pacman-key --add "$key_file" \
+      && sudo pacman-key --lsign-key "$HDG_KEY_FINGERPRINT" \
+      && sudo cp -a "$PACMAN_CONF" "$backup" \
+      && printf '\n[hdg]\nSigLevel = Required DatabaseOptional\nServer = %s\n' "$HDG_REPO_URL/\$arch" \
+      | sudo tee -a "$PACMAN_CONF" >/dev/null || return 1
+    log_ok "Dépôt [hdg] ajouté. Sauvegarde : $backup"
   fi
 
-  log_info "Téléchargement de $name..."
-  local download_dir status=0
-  download_dir="$(mktemp -d)" || return 1
-  if ! curl -fsSL --retry 3 --output-dir "$download_dir" --remote-name-all \
-    "$base_url/$pkg_file" "$base_url/SHA256SUMS"; then
-    log_warn "Échec du téléchargement de $name."
-    status=1
-  # Seule la ligne du paquet compte : son absence de SHA256SUMS est aussi un échec.
-  elif ! (cd "$download_dir" && grep -E "^[0-9a-f]{64} [ *]${pkg_file//./\\.}\$" SHA256SUMS | sha256sum --check --status); then
-    log_warn "Somme de contrôle de $name incorrecte : paquet non installé."
-    status=1
-  elif ! run_sudo pacman -U --needed --noconfirm "$download_dir/$pkg_file"; then
-    status=1
+  # Base absente : la synchronisation passe par une mise à jour complète, seule prise en charge par Arch.
+  if [ -z "$(pacman -Sl hdg 2>/dev/null)" ]; then
+    run_sudo pacman -Syu --noconfirm || return 1
   fi
-  rm -rf "$download_dir"
-  return "$status"
 }
 
 ask_yes_no() {

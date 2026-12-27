@@ -1,5 +1,4 @@
 const { execFileSync, spawnSync } = require('node:child_process');
-const { createHash } = require('node:crypto');
 const {
     appendFileSync,
     cpSync,
@@ -36,6 +35,7 @@ test('les catalogues de paquets existent, sont valides et sans doublons', () => 
         'official-core.txt',
         'optional-desktop.txt',
         'optional-apps.txt',
+        'hdg-tools.txt',
         'aur.txt',
     ];
     const pkgNameRegex = /^[a-z0-9@._+-]+$/;
@@ -96,18 +96,14 @@ test('setup.sh --yes --dm greetd --dry-run configure tuigreet avec uwsm start --
 
 test('les outils hdg suivent les outils bureau optionnels et hdg-bluetooth remplace BlueZ', () => {
     const tools = parsePkgFile(join(pkgDir, 'hdg-tools.txt'));
-    assert.equal(tools.length, 4);
-    for (const line of tools) assert.match(line, /^hdg-[a-z]+ packaging(\/arch)?$/);
+    const install = (names) => `sudo pacman -S --needed --noconfirm ${names.join(' ')}\n`;
 
     const full = execFileSync(setupScript, ['--yes', '--dm', 'none', '--dry-run'], { encoding: 'utf8' });
-    for (const line of tools) {
-        const [name, dir] = line.split(' ');
-        assert.ok(full.includes(`hdg-zero/${name}.git -> cd ${dir} -> makepkg`), `${name} absent`);
-    }
+    assert.ok(full.includes(install(['hdg-audio', ...tools])));
     assert.match(full, /disable --now bluetooth\.service[\s\S]*enable --now hdg-bluetooth\.service/);
 
     const minimal = execFileSync(setupScript, ['--minimal', '--dry-run'], { encoding: 'utf8' });
-    assert.doesNotMatch(minimal, /makepkg.*hdg-|hdg-zero\/.*makepkg/);
+    assert.ok(minimal.includes(install(['hdg-audio'])));
 });
 
 test("le montage automatique vient de l'agent de hdg-disk, sans udiskie", () => {
@@ -117,25 +113,16 @@ test("le montage automatique vient de l'agent de hdg-disk, sans udiskie", () => 
         assert.doesNotMatch(readFileSync(file, 'utf8'), /udiskie/, file);
 });
 
-test('hdg-audio est installé dans tous les modes, après vérification de sa somme de contrôle', () => {
-    // PATH sans pacman : le résultat ne dépend pas des paquets de la machine.
-    const bin = mkdtempSync(join(tmpdir(), 'hdg-hyprland-bin-'));
+test('la clé fournie est celle dont setup.sh signe localement l’empreinte', () => {
+    const home = mkdtempSync(join(tmpdir(), 'hdg-hyprland-gpg-'));
     try {
-        for (const tool of ['bash', 'cat', 'dirname', 'id', 'sed']) {
-            symlinkSync(execFileSync('/bin/sh', ['-c', `command -v ${tool}`], { encoding: 'utf8' }).trim(), join(bin, tool));
-        }
-        for (const desktop of ['0', '1']) {
-            const out = execFileSync(join(installDir, 'steps', '02-packages.sh'), ['--dry-run'], {
-                encoding: 'utf8',
-                env: { ...process.env, PATH: bin, INSTALL_OPTIONAL_DESKTOP: desktop },
-            });
-            assert.match(
-                out,
-                /hdg-audio\/releases\/latest\/download\/.*SHA256SUMS.*sha256sum --check[\s\S]*pacman -U .*hdg-audio-x86_64\.pkg\.tar\.zst/
-            );
-        }
+        const args = ['--homedir', home, '--show-keys', '--with-colons', join(installDir, 'hdg.asc')];
+        const keys = execFileSync('gpg', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+        const fingerprints = [...keys.matchAll(/^fpr:+([0-9A-F]{40}):/gm)].map((match) => match[1]);
+        const [, pinned] = readFileSync(join(installDir, 'lib.sh'), 'utf8').match(/HDG_KEY_FINGERPRINT="(.*)"/);
+        assert.deepEqual(fingerprints, [pinned]);
     } finally {
-        rmSync(bin, { recursive: true, force: true });
+        rmSync(home, { recursive: true, force: true });
     }
 });
 
@@ -158,53 +145,46 @@ test("l'assistant interactif propose agent-ws avec « non » par défaut", () =>
     const byDefault = run([], '\n\n\n\n');
     assert.match(byDefault, /agent-ws \(agents IA\) +: non/);
     assert.match(byDefault, /Simulation terminée/);
-    assert.doesNotMatch(byDefault, /releases\/latest\/download\/.*agent-ws/);
+    assert.doesNotMatch(byDefault, /pacman -S .*agent-ws/);
 
-    assert.match(run([], '\n\no\n\n'), /agent-ws \(agents IA\) +: oui[\s\S]*pacman -U .*agent-ws-any/);
+    assert.match(run([], '\n\no\n\n'), /agent-ws \(agents IA\) +: oui[\s\S]*pacman -S .*agent-ws/);
     // Avec l'option, la question n'est plus posée : une réponse de moins.
     assert.match(run(['--with-agent-ws'], '\n\n\n'), /agent-ws \(agents IA\) +: oui[\s\S]*Simulation terminée/);
 });
 
-// Exécute réellement 02-packages.sh, avec de faux pacman, sudo et curl. `releases` donne, pour chaque
-// outil, le contenu du paquet et la somme publiée ; un outil absent simule un téléchargement en échec.
-// La copie de lib.sh accepte tout système : la CI tourne sous Ubuntu.
-function runPackagesStep(releases, env = {}) {
+// Exécute réellement 02-packages.sh sur un faux pacman.conf, avec de faux curl, pacman et sudo.
+// `failing` : commande sudo à mettre en échec ; `online` : le dépôt [hdg] répond ; `synced` : sa base
+// est déjà là. La copie de lib.sh accepte tout système : la CI tourne sous Ubuntu.
+const PACMAN_CONF = '[options]\nArchitecture = auto\n\n[extra]\nInclude = /etc/pacman.d/mirrorlist\n';
+const HDG_SECTION = '\n[hdg]\nSigLevel = Required DatabaseOptional\nServer = https://hdg-zero.github.io/hdg-pacman/$arch\n';
+
+function runPackagesStep({ conf = PACMAN_CONF, online = true, synced = false, failing = '', env = {} } = {}) {
     const dir = mkdtempSync(join(tmpdir(), 'hdg-hyprland-step-'));
-    const bin = join(dir, 'bin');
-    const calls = join(dir, 'calls');
+    const [bin, calls, confFile] = ['bin', 'calls', 'pacman.conf'].map((name) => join(dir, name));
     try {
         mkdirSync(bin);
-        mkdirSync(join(dir, 'tmp'));
         writeFileSync(calls, '');
+        writeFileSync(confFile, conf);
         cpSync(installDir, join(dir, 'install'), { recursive: true });
-        appendFileSync(join(dir, 'install', 'lib.sh'), '\nrequire_arch_linux() { :; }\nrequire_non_root() { :; }\nrequire_network() { :; }\n');
-        for (const [name, { content, sums }] of Object.entries(releases)) {
-            mkdirSync(join(dir, name));
-            const file = { 'hdg-audio': 'hdg-audio-x86_64.pkg.tar.zst', 'agent-ws': 'agent-ws-any.pkg.tar.zst' }[name];
-            const digest = createHash('sha256').update(content).digest('hex');
-            writeFileSync(join(dir, name, file), content);
-            writeFileSync(join(dir, name, 'SHA256SUMS'), sums ?? `${digest}  ${file}\n`);
-        }
+        appendFileSync(
+            join(dir, 'install', 'lib.sh'),
+            `\nrequire_arch_linux() { :; }\nrequire_non_root() { :; }\nPACMAN_CONF='${confFile}'\n`
+        );
         const stub = (name, body) => writeFileSync(join(bin, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
-        stub('pacman', 'exit 1');
-        stub('sudo', `[ "$1" = -v ] && exit 0\nprintf '%s\\n' "$*" >> '${calls}'`);
+        stub('curl', `exit ${online ? 0 : 22}`);
+        stub('pacman', synced ? 'echo hdg hdg-audio 1-1' : 'exit 1');
+        stub('pacman-conf', String.raw`sed -n 's/^\[\(.*\)\]$/\1/p' "$2"`);
         stub(
-            'curl',
-            `while [ "$#" -gt 0 ]; do
-  case "$1" in
-    --output-dir) out="$2"; shift ;;
-    https://github.com/hdg-zero/*) name="\${1#https://github.com/hdg-zero/}"; name="\${name%%/*}"
-      cp "${dir}/$name/\${1##*/}" "$out/" 2>/dev/null || exit 22 ;;
-  esac
-  shift
-done`
+            'sudo',
+            `printf '%s\\n' "$*" >> '${calls}'
+[ -n '${failing}' ] && [[ "$*" == *'${failing}'* ]] && exit 1
+case "$1" in cp|tee) "$@" ;; esac`
         );
         const result = spawnSync(join(dir, 'install', 'steps', '02-packages.sh'), [], {
             encoding: 'utf8',
             env: {
                 ...process.env,
                 PATH: `${bin}:${process.env.PATH}`,
-                TMPDIR: join(dir, 'tmp'),
                 DRY_RUN: '0',
                 SKIP_AUR: '1',
                 INSTALL_OPTIONAL_DESKTOP: '0',
@@ -213,51 +193,51 @@ done`
                 ...env,
             },
         });
-        const installed = readFileSync(calls, 'utf8').match(/pacman -U .*/g) ?? [];
         return {
             status: result.status,
             output: result.stdout + result.stderr,
-            installed: installed.map((line) => line.replace(/ \S*\//, ' ')),
-            leftovers: readdirSync(join(dir, 'tmp')),
+            conf: readFileSync(confFile, 'utf8'),
+            backups: readdirSync(dir).filter((name) => name.startsWith('pacman.conf.bak.')),
+            // Sans l'installation des paquets officiels, qui vient toujours en premier.
+            pacman: readFileSync(calls, 'utf8').match(/^pacman .*/gm).slice(1),
         };
     } finally {
         rmSync(dir, { recursive: true, force: true });
     }
 }
 
-const HDG_AUDIO_INSTALL = 'pacman -U --needed --noconfirm hdg-audio-x86_64.pkg.tar.zst';
-const AGENT_WS_INSTALL = 'pacman -U --needed --noconfirm agent-ws-any.pkg.tar.zst';
-const audio = { content: 'audio' };
+const SYNC = 'pacman -Syu --noconfirm';
+const INSTALL_AUDIO = 'pacman -S --needed --noconfirm hdg-audio';
 
-test('02-packages.sh installe les paquets publiés quand leur somme est correcte', () => {
-    const without = runPackagesStep({ 'hdg-audio': audio, 'agent-ws': { content: 'agent' } });
-    assert.equal(without.status, 0, without.output);
-    assert.deepEqual(without.installed, [HDG_AUDIO_INSTALL]);
-    assert.doesNotMatch(without.output, /agent-ws/);
+test('02-packages.sh ajoute le dépôt [hdg] une seule fois, puis installe les applications', () => {
+    const first = runPackagesStep();
+    assert.equal(first.status, 0, first.output);
+    assert.equal(first.conf, PACMAN_CONF + HDG_SECTION);
+    assert.equal(first.backups.length, 1);
+    assert.deepEqual(first.pacman, [SYNC, INSTALL_AUDIO]);
 
-    const both = runPackagesStep({ 'hdg-audio': audio, 'agent-ws': { content: 'agent' } }, { INSTALL_AGENT_WS: '1' });
-    assert.equal(both.status, 0, both.output);
-    assert.deepEqual(both.installed, [HDG_AUDIO_INSTALL, AGENT_WS_INSTALL]);
-    assert.deepEqual(both.leftovers, []);
+    const second = runPackagesStep({ conf: first.conf, synced: true, env: { INSTALL_AGENT_WS: '1' } });
+    assert.equal(second.status, 0, second.output);
+    assert.equal(second.conf, first.conf);
+    assert.deepEqual(second.backups, []);
+    assert.deepEqual(second.pacman, [`${INSTALL_AUDIO} agent-ws`]);
 });
 
-test("un échec de téléchargement ou de somme de contrôle n'installe rien et ne bloque rien", () => {
-    const wrongSum = `${'0'.repeat(64)}  `;
+test("un dépôt [hdg] injoignable, une clé refusée ou un paquet en échec n'arrêtent pas l'installation", () => {
     const cases = [
-        ['agent-ws', undefined, /Échec du téléchargement de agent-ws/],
-        ['agent-ws', { content: 'x', sums: `${wrongSum}agent-ws-any.pkg.tar.zst\n` }, /Somme de contrôle de agent-ws incorrecte/],
-        ['agent-ws', { content: 'x', sums: `${wrongSum}autre.pkg.tar.zst\n` }, /Somme de contrôle de agent-ws incorrecte/],
-        ['hdg-audio', undefined, /touches de volume resteront sans effet/],
-        ['hdg-audio', { content: 'x', sums: `${wrongSum}hdg-audio-x86_64.pkg.tar.zst\n` }, /touches de volume resteront sans effet/],
+        // Rien n'est ajouté à pacman.conf : une section inutilisable bloquerait les mises à jour.
+        [{ online: false }, PACMAN_CONF, []],
+        [{ failing: 'pacman-key --add' }, PACMAN_CONF, []],
+        [{ failing: 'pacman-key --lsign-key' }, PACMAN_CONF, []],
+        [{ failing: SYNC }, PACMAN_CONF + HDG_SECTION, [SYNC]],
+        [{ failing: INSTALL_AUDIO }, PACMAN_CONF + HDG_SECTION, [SYNC, INSTALL_AUDIO]],
     ];
-    for (const [name, release, message] of cases) {
-        const releases = { 'hdg-audio': audio, 'agent-ws': { content: 'agent' }, [name]: release };
-        if (!release) delete releases[name];
-        const { status, output, installed, leftovers } = runPackagesStep(releases, { INSTALL_AGENT_WS: '1' });
-        assert.equal(status, 0, output);
-        assert.match(output, message);
-        assert.deepEqual(installed, [name === 'agent-ws' ? HDG_AUDIO_INSTALL : AGENT_WS_INSTALL]);
-        assert.deepEqual(leftovers, []);
+    for (const [options, conf, pacman] of cases) {
+        const result = runPackagesStep(options);
+        assert.equal(result.status, 0, result.output);
+        assert.match(result.output, /touches de volume restent sans effet/);
+        assert.equal(result.conf, conf);
+        assert.deepEqual(result.pacman, pacman);
     }
 });
 

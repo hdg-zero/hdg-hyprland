@@ -180,6 +180,7 @@ run_wizard() {
   fi
   printf '\nInclus systématiquement :\n'
   printf '  • Socle minimal (Hyprland, UWSM, Quickshell, PipeWire, hdg-audio, UPower, NetworkManager, BlueZ, polices, bat/eza/fd/ripgrep)\n'
+  printf '  • Dépôt pacman signé [hdg] et sa clé, pour les applications hdg\n'
   printf '  • Assistant AUR yay (sauf --skip-aur)\n'
   printf '  • Services systemd essentiels et déploiement des dotfiles par liens symboliques\n\n'
 

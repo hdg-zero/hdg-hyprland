@@ -94,10 +94,12 @@ L'assistant installe les paquets, active les services, propose un gestionnaire d
 | Composant | Installation |
 |:---|:---|
 | Socle : Hyprland, Quickshell, UWSM, Kitty, PipeWire, portails, polices | Toujours |
-| hdg-audio, dont dépendent les touches de volume | Toujours, depuis sa dernière version GitHub, somme de contrôle vérifiée |
+| hdg-audio, dont dépendent les touches de volume | Toujours |
 | hdg-files, hdg-nm, hdg-bluetooth, hdg-disk, Starship, btop, hyprsunset | Proposés, inclus avec `--yes` |
 | Bitwarden, Mullvad, ImageMagick, Ghostscript | Proposés |
 | agent-ws | Seulement sur demande, `--yes` compris : `--with-agent-ws`, puis `agent-ws setup` et `hyprctl reload` |
+
+Les applications hdg viennent du dépôt pacman signé [hdg-pacman](https://github.com/hdg-zero/hdg-pacman). L'installateur ajoute ce dépôt et sa clé à pacman : `sudo pacman -Syu` met ensuite les applications à jour avec le reste du système.
 
 Le bureau fonctionne sans les composants facultatifs. Sans hdg-disk, les volumes amovibles ne sont pas montés automatiquement.
 
