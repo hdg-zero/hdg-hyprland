@@ -56,9 +56,9 @@ Cinq outils écrits pour ce bureau, dans la même palette ([les voir sur le site
 | [hdg-bluetooth](https://github.com/hdg-zero/hdg-bluetooth) | Service et gestionnaire Bluetooth | <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>B</kbd>, clic droit sur la tuile Bluetooth |
 | [hdg-disk](https://github.com/hdg-zero/hdg-disk) | Espace disque, volumes, santé, montage automatique | <kbd>SUPER</kbd> + <kbd>D</kbd>, menu d'un dossier dans hdg-files |
 | [hdg-audio](https://github.com/hdg-zero/hdg-audio) | Mélangeur PipeWire | Clic droit sur le volume dans la barre, bouton de sa popup, touches de volume du clavier |
-| [agent-ws](https://github.com/hdg-zero/agent-ws) (facultatif) | Compte Linux et conteneur séparés pour les agents IA | <kbd>SUPER</kbd> + <kbd>A</kbd>, lanceur (« Agent IA ») |
+| [agent-ws](https://github.com/hdg-zero/agent-ws) (facultatif) | Compte Linux et conteneur séparés pour les agents IA | <kbd>SUPER</kbd> + <kbd>A</kbd>, lanceur (« Agent IA »), icône de la barre (ouvrir ou fermer la session) |
 
-Si agent-ws est configuré, les fenêtres ouvertes par l'agent ont une bordure ambre de 3 px. Elle disparaît en plein écran : ne saisis pas de mot de passe dans une fenêtre plein écran que tu n'as pas ouverte. Détails dans [l'architecture](docs/architecture.md).
+Si agent-ws est configuré, les fenêtres ouvertes par l'agent et les terminaux où tourne sa session ont une bordure ambre de 3 px. Elle disparaît en plein écran : ne saisis pas de mot de passe dans une fenêtre plein écran que tu n'as pas ouverte. Détails dans [l'architecture](docs/architecture.md).
 
 ## Design
 

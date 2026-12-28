@@ -8,10 +8,16 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et les 
 
 **Mise à jour** : `./setup.sh --only packages` ajoute le nouveau dépôt pacman à un bureau déjà installé.
 
+### Ajouté
+- **Session de l'agent IA dans la barre**, si agent-ws est configuré : une icône et une popup, qui donne l'état du conteneur et permet d'ouvrir un terminal ou de fermer la session avec `agent-stop`.
+
 ### Modifié
 - **Applications hdg installées par pacman**, depuis le dépôt signé [hdg-pacman](https://github.com/hdg-zero/hdg-pacman) que l'installateur ajoute à `/etc/pacman.conf`. `sudo pacman -Syu` les met à jour avec le système. Plus rien n'est compilé à l'installation, Rust n'est donc plus nécessaire.
 - **Applications lancées environ 100 ms plus vite** : les raccourcis, la barre et le lanceur appellent `systemd-run` par `launch-app.sh`, au lieu de `uwsm app` qui démarre d'abord Python.
 - **Kitty** ne surveille plus `kitty.conf`, ce qui économise un processus d'environ 20 Mo par fenêtre. <kbd>Ctrl</kbd> + <kbd>Maj</kbd> + <kbd>F5</kbd> relit la configuration.
+
+### Corrigé
+- **Bordure de l'agent IA** absente quand `agent-ia-enter` ou `ai` était lancé dans un terminal déjà ouvert. Elle apparaît en une seconde au plus dans la fenêtre active, et disparaît à la fin de la session.
 
 ## [v0.3.1] - 2026-12-27
 

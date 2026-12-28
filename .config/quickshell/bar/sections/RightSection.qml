@@ -9,7 +9,7 @@ RowLayout {
     property var parentWindow: null
     property real taskbarMaximumWidth: Infinity
     readonly property real fixedWidth: {
-        var items = [tray, clipboard, caffeine, backlight, volume, battery, notifications, clock, power];
+        var items = [tray, agent, clipboard, caffeine, backlight, volume, battery, notifications, clock, power];
         var visibleItems = items.filter(function(item) { return item.visible; });
         return visibleItems.reduce(function(sum, item) { return sum + item.implicitWidth; }, 0)
             + Math.max(0, visibleItems.length - (tasks.visible ? 0 : 1)) * spacing;
@@ -19,6 +19,7 @@ RowLayout {
 
     TaskbarModule { id: tasks; parentWindow: root.parentWindow; maximumWidth: root.taskbarMaximumWidth }
     SystemTrayModule { id: tray; parentWindow: root.parentWindow }
+    AgentModule { id: agent; parentWindow: root.parentWindow }
     ClipboardModule { id: clipboard; parentWindow: root.parentWindow }
     CaffeineModule { id: caffeine; parentWindow: root.parentWindow }
     BacklightModule { id: backlight; parentWindow: root.parentWindow }
