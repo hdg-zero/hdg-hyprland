@@ -1,3 +1,4 @@
+singleton AgentWsService 1.0 AgentWsService.qml
 singleton AudioService 1.0 AudioService.qml
 singleton BatteryService 1.0 BatteryService.qml
 singleton ClipboardService 1.0 ClipboardService.qml

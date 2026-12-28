@@ -10,3 +10,4 @@ singleton PopupState 1.0 PopupState.qml
 PopupText 1.0 PopupText.qml
 PopupGlyph 1.0 PopupGlyph.qml
 PopupIconButton 1.0 PopupIconButton.qml
+ConfirmMenu 1.0 ConfirmMenu.qml

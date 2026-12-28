@@ -7,3 +7,4 @@ TrayPopup 1.0 TrayPopup.qml
 ClipboardPopup 1.0 ClipboardPopup.qml
 VolumePopup 1.0 VolumePopup.qml
 BatteryPopup 1.0 BatteryPopup.qml
+AgentPopup 1.0 AgentPopup.qml

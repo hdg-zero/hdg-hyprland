@@ -19,6 +19,7 @@
 | `lumi 40%` | Luminosité | brightnessctl |
 | `wifi-on`, `wifi-off`, `wifi-config` | Wi-Fi | nmcli, hdg-nm |
 | `fix-bt` | Réinitialise un contrôleur Bluetooth figé | hdg-bluetooth |
+| `agent-ia-enter`, `ai` | Commandes d'agent-ws inchangées, avec la bordure de l'agent sur la fenêtre Kitty tant qu'elles tournent | agent-ws (facultatif) |
 | `convert` | ImageMagick 7 | imagemagick (facultatif) |
 | `compress-pdf fichier.pdf` | Écrit `output.pdf`, allégé pour l'écran | ghostscript (facultatif) |
 

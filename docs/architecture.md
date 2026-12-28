@@ -34,7 +34,7 @@ graph TD
         CS["CaffeineService"]
         OS["OsdService"]
         SM["SystemMetricsService, BacklightService"]
-        SH["AudioService, BatteryService, ClipboardService, Programs"]
+        SH["AudioService, BatteryService, ClipboardService, AgentWsService, Programs"]
         SS["SessionService, IdleService, ScreenService"]
         WS["WallpaperService, Theme"]
     end
@@ -72,7 +72,7 @@ Hors périmètre : l'ancienne syntaxe `.conf` de Hyprland, les sessions X11, et 
     │   ├── shell.qml      Point d'entrée : crée la barre et les fenêtres à la demande
     │   ├── theme/         Couleurs, polices, rayons, proportions et durées
     │   ├── components/    Composants visuels et fonctions partagés
-    │   ├── services/      Audio, batterie, presse-papiers et lancement de programmes
+    │   ├── services/      Audio, batterie, presse-papiers, agent IA et lancement de programmes
     │   ├── bar/           Barre, modules, popups, métriques et luminosité
     │   ├── launcher/      Lanceur
     │   ├── notifications/ Serveur de notifications, centre de contrôle et toasts
@@ -133,7 +133,9 @@ Avec [agent-ws](https://github.com/hdg-zero/agent-ws), facultatif, un agent affi
 
 - **Reconnaissance.** À l'ouverture d'une fenêtre, `agent-ws.lua` lit le propriétaire du processus dans `/proc/<pid>/status`. Le titre et la classe sont choisis par l'application et ne prouvent rien. Hyprland 0.57 n'a pas de règle sur le contexte de sécurité Wayland.
 - **Fenêtres marquées.** Toutes celles d'un compte autre que le compte principal et root. `AGENT_UID` seul ne suffit pas, car root dans le conteneur a un UID subordonné sur l'hôte. Une fenêtre Wayland dont le processus est introuvable est aussi marquée : un programme peut transmettre sa connexion à un autre, puis se terminer.
-- **Terminal.** Celui de `agent-ws terminal` appartient au compte principal. Il est reconnu à sa classe `agent-ws`.
+- **Terminal d'agent-ws.** Celui de `agent-ws terminal` appartient au compte principal. Il est reconnu à sa classe `agent-ws`.
+- **Terminal déjà ouvert.** La fenêtre appartient aussi au compte principal. Dans Kitty, `.bashrc` enveloppe `agent-ia-enter` et `ai` : la fenêtre est marquée au lancement et démarquée à la fin, sans surveillance. Une commande appelée depuis un script, un autre shell ou un autre terminal n'est pas marquée.
+- **Barre.** `AgentWsService.qml` lit `agent-ws status --json` au survol de l'icône, sans lecture périodique. `agent-stop` s'ouvre dans un terminal, car il appelle `sudo`.
 - **Limites.** La bordure disparaît en plein écran, que l'agent peut demander. Les fenêtres X11 déclarent elles-mêmes leur PID, mais l'agent n'a pas accès à X11. Un PID libéré puis réattribué au compte principal tromperait la vérification. L'absence de bordure n'est donc pas une preuve.
 
 ## Robustesse

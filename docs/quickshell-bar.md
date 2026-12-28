@@ -30,6 +30,7 @@ bar/
 | `ActiveWindow` | Titre de la fenêtre active | | | | |
 | `TaskbarModule` | Fenêtres ouvertes | Aller à la fenêtre | | Fermer | Faire défiler |
 | `SystemTrayModule` | Applications en arrière-plan | Popup | Popup | | |
+| `AgentModule` | Icône | Popup | Popup | | |
 | `ClipboardModule` | Icône | Popup | Popup | | |
 | `CaffeineModule` | État du mode Caféine | Basculer | | | |
 | `BacklightModule` | Luminosité | | | | Pas de 3 % |
@@ -39,7 +40,7 @@ bar/
 | `ClockModule` | Heure | Popup | | | |
 | `PowerButton` | Icône | Popup | Popup | | |
 
-Le lecteur, la batterie, le tray et les fenêtres ouvertes disparaissent quand ils n'ont rien à afficher. Un cran de molette vaut un pas ; le défilement fin du touchpad est cumulé jusqu'à un cran entier (`WheelSteps.js`).
+Le lecteur, la batterie, le tray et les fenêtres ouvertes disparaissent quand ils n'ont rien à afficher, et l'agent IA quand agent-ws n'est pas configuré. Un cran de molette vaut un pas ; le défilement fin du touchpad est cumulé jusqu'à un cran entier (`WheelSteps.js`).
 
 CPU, RAM, réseau et musique prennent un pourcentage de la largeur de l'écran (3,8 %, 3,8 %, 6,8 % et 12 %). Sur un petit écran, les trois premiers gardent une largeur minimale et la musique cède la différence.
 
@@ -47,6 +48,7 @@ CPU, RAM, réseau et musique prennent un pourcentage de la largeur de l'écran (
 
 | Popup | Largeur | Contenu |
 |:---|---:|:---|
+| `AgentPopup` | 220 px | État du conteneur, ouvrir un terminal, fermer la session (deux clics) |
 | `AppPopup` | 280 px | Application, titre, bureau et fermeture |
 | `BatteryPopup` | 260 px | Niveau, autonomie, puissance et gouverneur du processeur |
 | `ClipboardPopup` | 340 px | 40 dernières entrées : recopier, supprimer, tout effacer (deux clics) |

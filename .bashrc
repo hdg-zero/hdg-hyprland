@@ -58,6 +58,21 @@ alias fix-bt='hdg-bluetooth reset'
 
 export PATH="$PATH:$HOME/.local/bin"
 
+# Bordure de l'agent IA (agent-ws, facultatif) sur ce terminal pendant la commande. Sous-shell : la
+# marque est retirée même après une interruption.
+if [ -n "${KITTY_PID:-}" ] && command -v agent-ia-enter >/dev/null 2>&1; then
+  _agent_tag() {
+    hyprctl dispatch "hl.dsp.window.tag({ tag = \"$1agent-ws\", window = \"pid:$KITTY_PID\" })" >/dev/null 2>&1
+  }
+  _agent_session() (
+    trap '_agent_tag -' EXIT
+    _agent_tag +
+    command "$@"
+  )
+  agent-ia-enter() { _agent_session agent-ia-enter "$@"; }
+  ai() { _agent_session ai "$@"; }
+fi
+
 alias ll="ls -lh"
 
 # Réglages propres à la machine, hors du dépôt.
