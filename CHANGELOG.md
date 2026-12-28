@@ -17,7 +17,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et les 
 - **Kitty** ne surveille plus `kitty.conf`, ce qui économise un processus d'environ 20 Mo par fenêtre. <kbd>Ctrl</kbd> + <kbd>Maj</kbd> + <kbd>F5</kbd> relit la configuration.
 
 ### Corrigé
-- **Bordure de l'agent IA** absente quand `agent-ia-enter` ou `ai` était lancé dans un terminal déjà ouvert. Elle apparaît en une seconde au plus dans la fenêtre active, et disparaît à la fin de la session.
+- **Bordure de l'agent IA** absente quand `agent-ia-enter` ou `ai` était lancé dans un terminal déjà ouvert. `.bashrc` marque la fenêtre Kitty au lancement et retire la marque à la fin.
 
 ## [v0.3.1] - 2026-12-27
 

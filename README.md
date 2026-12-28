@@ -58,7 +58,7 @@ Cinq outils écrits pour ce bureau, dans la même palette ([les voir sur le site
 | [hdg-audio](https://github.com/hdg-zero/hdg-audio) | Mélangeur PipeWire | Clic droit sur le volume dans la barre, bouton de sa popup, touches de volume du clavier |
 | [agent-ws](https://github.com/hdg-zero/agent-ws) (facultatif) | Compte Linux et conteneur séparés pour les agents IA | <kbd>SUPER</kbd> + <kbd>A</kbd>, lanceur (« Agent IA »), icône de la barre (ouvrir ou fermer la session) |
 
-Si agent-ws est configuré, les fenêtres ouvertes par l'agent et les terminaux où tourne sa session ont une bordure ambre de 3 px. Elle disparaît en plein écran : ne saisis pas de mot de passe dans une fenêtre plein écran que tu n'as pas ouverte. Détails dans [l'architecture](docs/architecture.md).
+Si agent-ws est configuré, les fenêtres ouvertes par l'agent et les terminaux Kitty où sa session est lancée ont une bordure ambre de 3 px. Elle disparaît en plein écran : ne saisis pas de mot de passe dans une fenêtre plein écran que tu n'as pas ouverte. Détails dans [l'architecture](docs/architecture.md).
 
 ## Design
 
