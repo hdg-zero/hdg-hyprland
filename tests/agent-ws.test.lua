@@ -25,6 +25,8 @@ local function load_module(files, windows)
         window_rule = function(rule) seen.rules[rule.name] = rule end,
         on = function(event, handler) seen.handlers[event] = handler end,
         get_windows = function() return windows or {} end,
+        get_active_window = function() return seen.active_window end,
+        timer = function(callback, options) seen.tick, seen.timer = callback, options; return {} end,
         dispatch = function(action) table.insert(seen.tagged, action) end,
         dsp = { window = { tag = function(args) return args end } },
     }
@@ -53,7 +55,7 @@ test("sans agent-ws : ni commande, ni règle, ni écouteur", function()
     local seen = load_module({})
     seen.restore()
     assert(seen.module.terminal == nil)
-    assert(next(seen.rules) == nil and next(seen.handlers) == nil)
+    assert(next(seen.rules) == nil and next(seen.handlers) == nil and seen.timer == nil)
 end)
 
 test("configuration sans AGENT_UID exploitable : ni règle, ni écouteur", function()
@@ -114,6 +116,90 @@ test("une relecture de la configuration marque les fenêtres déjà ouvertes", f
     seen.handlers["config.reloaded"]()
     seen.restore()
     assert(#seen.tagged == 1 and seen.tagged[1].window.pid == 11)
+end)
+
+-- Terminal du compte principal (pid 20) avec un shell (21), sudo (22) puis un processus du compte `uid`.
+local function terminal_running(uid)
+    return with(AGENT_CONFIG, {
+        ["/proc/20/status"] = status(1000),
+        ["/proc/20/task/20/children"] = "19 21 ",
+        ["/proc/19/status"] = status(1000),
+        ["/proc/21/status"] = status(1000),
+        ["/proc/21/task/21/children"] = "22 ",
+        ["/proc/22/status"] = status(0),
+        ["/proc/22/task/22/children"] = "23 ",
+        ["/proc/23/status"] = status(uid),
+    })
+end
+
+-- Marques ajoutées ou retirées pendant l'appel, par exemple "+agent-ws".
+local function tags_during(seen, action, ...)
+    seen.tagged = {}
+    action(...)
+    local tags = {}
+    for _, item in ipairs(seen.tagged) do table.insert(tags, item.tag) end
+    return table.concat(tags, " ")
+end
+
+test("un terminal est marqué pendant une session de l'agent, puis démarqué", function()
+    local files = terminal_running(1001)
+    local children = files["/proc/21/task/21/children"]
+    files["/proc/21/task/21/children"] = ""
+    local seen = load_module(files)
+    local window = { pid = 20, address = "0x1" }
+    assert(seen.timer == nil, "aucune minuterie pendant la lecture de la configuration")
+    seen.handlers["window.open"](window)
+    assert(seen.timer.type == "repeat" and seen.timer.timeout == 1000)
+    assert(tags_during(seen, seen.tick) == "", "aucune fenêtre active")
+
+    seen.active_window = window
+    assert(tags_during(seen, seen.tick) == "", "avant la session")
+    files["/proc/21/task/21/children"] = children
+    assert(tags_during(seen, seen.tick) == "+agent-ws", "session ouverte")
+    assert(tags_during(seen, seen.tick) == "", "déjà marquée")
+
+    seen.active_window = nil
+    files["/proc/21/task/21/children"] = ""
+    assert(tags_during(seen, seen.tick) == "-agent-ws", "session fermée, fenêtre inactive")
+    assert(tags_during(seen, seen.tick) == "", "déjà démarquée")
+    seen.restore()
+end)
+
+test("une session trouvée au changement de fenêtre est marquée sans attendre", function()
+    local seen = load_module(terminal_running(1001))
+    seen.handlers["window.active"](nil)
+    assert(tags_during(seen, seen.handlers["window.active"], { pid = 20, address = "0x1" }) == "+agent-ws")
+    seen.restore()
+end)
+
+test("sudo vers un autre compte que celui de l'agent ne marque pas le terminal", function()
+    local seen = load_module(terminal_running(1002))
+    assert(tags_during(seen, seen.handlers["window.active"], { pid = 20, address = "0x1" }) == "")
+    seen.restore()
+end)
+
+test("une fenêtre de l'agent n'est jamais démarquée", function()
+    local files = with(AGENT_CONFIG, { ["/proc/11/status"] = status(1001) })
+    local seen = load_module(files)
+    local window = { pid = 11, address = "0x2" }
+    seen.active_window = window
+    assert(tags_during(seen, seen.handlers["window.open"], window) == "+agent-ws")
+    files["/proc/11/status"] = nil
+    assert(tags_during(seen, seen.tick) == "", "processus terminé")
+    files["/proc/11/status"] = status(1000)
+    assert(tags_during(seen, seen.tick) == "", "PID réattribué au compte principal")
+    seen.restore()
+end)
+
+test("une fenêtre fermée n'est plus suivie", function()
+    local files = terminal_running(1001)
+    local seen = load_module(files)
+    local window = { pid = 20, address = "0x1" }
+    seen.handlers["window.open"](window)
+    seen.handlers["window.close"](window)
+    files["/proc/21/task/21/children"] = ""
+    assert(tags_during(seen, seen.tick) == "")
+    seen.restore()
 end)
 
 print(count .. " tests réussis")
