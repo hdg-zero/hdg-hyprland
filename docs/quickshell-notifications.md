@@ -24,9 +24,9 @@ Il s'ouvre avec <kbd>SUPER</kbd> + <kbd>F</kbd> ou par la cloche de la barre, en
 
 ## Toasts
 
-- En haut à droite, 380 px au plus, quatre cartes au maximum. Si une popup de la barre occupe la place, ils passent à gauche, ou dessous.
+- En haut à droite, 380 px au plus, quatre cartes au maximum. Ils ne changent jamais de côté. Ils se placent sous une popup de la barre si elle était déjà ouverte à leur arrivée ou si un clic l'épingle ; tant qu'ils sont affichés, le survol n'ouvre pas de popup à leur emplacement.
 - Durée : 6 s, 3,5 s pour une urgence faible. Une alerte critique reste jusqu'à sa fermeture.
-- Le survol suspend le décompte. L'arrivée d'un autre toast ne le remet pas à zéro.
+- La jauge s'écoule à la cadence de l'écran. Le survol suspend le décompte. L'arrivée d'un autre toast ne le remet pas à zéro.
 - Fermer un toast laisse la notification dans l'historique.
 
 ## Fichiers
@@ -48,7 +48,7 @@ notifications/
     └── Scratchpad.qml            Bloc-notes
 ```
 
-Les deux fenêtres sont créées à la demande et détruites à la fermeture. Une seule minuterie de 200 ms fait avancer tous les toasts.
+Les deux fenêtres sont créées à la demande et détruites à la fermeture. Chaque toast a une seule échéance ; sa jauge n'est animée que pendant le décompte.
 
 ## IPC
 
