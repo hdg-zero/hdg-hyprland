@@ -7,7 +7,8 @@ local programs = {
     file_manager = launch("hdg-files -w"),
     network_manager = launch("hdg-nm ui --toggle"),
     bluetooth_manager = launch("hdg-bluetooth ui --toggle"),
-    storage_manager = launch("hdg-disk-gui"),
+    storage_manager = launch("hdg-disk ui --toggle"),
+    share_manager = launch("hdg-share ui --toggle"),
     bitwarden = launch("bitwarden-desktop"),
     mullvad = launch("mullvad-vpn"),
     -- Facultatif : nil sans agent-ws, et binds.lua ne crée alors pas le raccourci.
@@ -16,8 +17,8 @@ local programs = {
 
 -- Les démons persistants sont lancés en services systemd utilisateur (`uwsm app -t service --`)
 -- plutôt qu'en scopes transitoires pour le suivi et le cycle de vie sous UWSM.
--- hypridle, hyprpaper, hyprpolkitagent, l'agent d'appairage hdg-bluetooth-agent et l'agent de montage
--- automatique hdg-disk-agent ont leur propre unité, activée à l'installation (install/steps/03-services.sh).
+-- hypridle, hyprpaper, hyprpolkitagent, l'agent d'appairage hdg-bluetooth-agent, l'agent de montage
+-- automatique hdg-disk-agent et les échanges avec le téléphone (hdg-share-agent) ont leur propre unité, activée à l'installation (install/steps/03-services.sh).
 local autostart_commands = {
     { check = "command -v quickshell >/dev/null 2>&1", name = "quickshell", command = "uwsm app -t service -- quickshell --no-duplicate" },
     { check = "command -v hyprsunset >/dev/null 2>&1", name = "hyprsunset", command = "uwsm app -t service -- hyprsunset", optional = true },

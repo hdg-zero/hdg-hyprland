@@ -32,9 +32,10 @@ OPTIONAL_DEPS=(
   bitwarden-desktop
   btop
   hdg-bluetooth
-  hdg-disk-gui
+  hdg-disk
   hdg-files
   hdg-nm
+  hdg-share
   hyprsunset
   mullvad-vpn
   nmcli

@@ -10,7 +10,8 @@ local OPTIONAL = {
     file_manager = { "hdg-files", "hdg-files -w" },
     network_manager = { "hdg-nm", "hdg-nm ui --toggle" },
     bluetooth_manager = { "hdg-bluetooth", "hdg-bluetooth ui --toggle" },
-    storage_manager = { "hdg-disk-gui", "hdg-disk-gui" },
+    storage_manager = { "hdg-disk", "hdg-disk ui --toggle" },
+    share_manager = { "hdg-share", "hdg-share ui --toggle" },
     bitwarden = { "bitwarden-desktop", "bitwarden-desktop" },
     mullvad = { "mullvad-vpn", "mullvad-vpn" },
 }

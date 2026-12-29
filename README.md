@@ -47,7 +47,7 @@ Pas de Waybar, de SwayNC, de wlogout ni de rofi : la barre, les popups, le centr
 
 ### Applications intégrées
 
-Cinq outils écrits pour ce bureau, dans la même palette ([les voir sur le site](https://hdg-zero.github.io/hdg-hyprland/#applications)), et agent-ws, facultatif :
+Six outils écrits pour ce bureau, dans la même palette ([les voir sur le site](https://hdg-zero.github.io/hdg-hyprland/#applications)), et agent-ws, facultatif :
 
 | Outil | Rôle | Accès |
 |:---|:---|:---|
@@ -56,6 +56,7 @@ Cinq outils écrits pour ce bureau, dans la même palette ([les voir sur le site
 | [hdg-bluetooth](https://github.com/hdg-zero/hdg-bluetooth) | Service et gestionnaire Bluetooth | <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>B</kbd>, clic droit sur la tuile Bluetooth |
 | [hdg-disk](https://github.com/hdg-zero/hdg-disk) | Espace disque, volumes, santé, montage automatique | <kbd>SUPER</kbd> + <kbd>D</kbd>, menu d'un dossier dans hdg-files |
 | [hdg-audio](https://github.com/hdg-zero/hdg-audio) | Mélangeur PipeWire | Clic droit sur le volume dans la barre, bouton de sa popup, touches de volume du clavier |
+| [hdg-share](https://github.com/hdg-zero/hdg-share) | Échanges avec le téléphone, par l'application LocalSend | <kbd>SUPER</kbd> + <kbd>T</kbd>, notifications |
 | [agent-ws](https://github.com/hdg-zero/agent-ws) (facultatif) | Compte Linux et conteneur séparés pour les agents IA | <kbd>SUPER</kbd> + <kbd>A</kbd>, lanceur (« Agent IA »), icône de la barre (ouvrir ou fermer la session) |
 
 Si agent-ws est configuré, les fenêtres ouvertes par l'agent et les terminaux Kitty où sa session est lancée ont une bordure ambre de 3 px. Elle disparaît en plein écran : ne saisis pas de mot de passe dans une fenêtre plein écran que tu n'as pas ouverte. Détails dans [l'architecture](docs/architecture.md).
@@ -95,13 +96,15 @@ L'assistant installe les paquets, active les services, propose un gestionnaire d
 |:---|:---|
 | Socle : Hyprland, Quickshell, UWSM, Kitty, PipeWire, portails, polices | Toujours |
 | hdg-audio, dont dépendent les touches de volume | Toujours |
-| hdg-files, hdg-nm, hdg-bluetooth, hdg-disk, Starship, btop, hyprsunset | Proposés, inclus avec `--yes` |
+| hdg-files, hdg-nm, hdg-bluetooth, hdg-disk, hdg-share, Starship, btop, hyprsunset, earlyoom, gvfs | Proposés, inclus avec `--yes` |
 | Bitwarden, Mullvad, ImageMagick, Ghostscript | Proposés |
 | agent-ws | Seulement sur demande, `--yes` compris : `--with-agent-ws`, puis `agent-ws setup` et `hyprctl reload` |
 
 Les applications hdg viennent du dépôt pacman signé [hdg-pacman](https://github.com/hdg-zero/hdg-pacman). L'installateur ajoute ce dépôt et sa clé à pacman : `sudo pacman -Syu` met ensuite les applications à jour avec le reste du système.
 
-Le bureau fonctionne sans les composants facultatifs. Sans hdg-disk, les volumes amovibles ne sont pas montés automatiquement.
+Le bureau fonctionne sans les composants facultatifs. Sans hdg-disk, les volumes amovibles ne sont pas montés automatiquement. Sans gvfs, hdg-files n'ouvre pas les partages réseau. Ce que chaque application ajoute au système est dans le [tableau des dépendances](install/README.md#dépendances-des-applications-hdg).
+
+hdg-share n'échange rien avant que tu choisisses un réseau : réponds « Recevoir ici » à sa notification, ou lance `hdg-share network allow`. En cas de problème, `hdg-share doctor` donne la commande qui corrige.
 
 Les options, le contenu des catalogues et les services activés sont décrits dans le [guide d'installation](install/README.md).
 
@@ -118,7 +121,8 @@ Les raccourcis des bureaux fonctionnent en AZERTY (`&`…`à`) et en QWERTY (`1`
 | <kbd>SUPER</kbd> + <kbd>E</kbd> | Fichiers (hdg-files) |
 | <kbd>SUPER</kbd> + <kbd>N</kbd> | Réseau (hdg-nm), ouvrir ou fermer |
 | <kbd>SUPER</kbd> + <kbd>SHIFT</kbd> + <kbd>B</kbd> | Bluetooth (hdg-bluetooth), ouvrir ou fermer |
-| <kbd>SUPER</kbd> + <kbd>D</kbd> | Stockage (hdg-disk) |
+| <kbd>SUPER</kbd> + <kbd>D</kbd> | Stockage (hdg-disk), ouvrir ou fermer |
+| <kbd>SUPER</kbd> + <kbd>T</kbd> | Téléphone (hdg-share), ouvrir ou fermer |
 | <kbd>SUPER</kbd> + <kbd>C</kbd> | Fermer la fenêtre active |
 | <kbd>SUPER</kbd> + <kbd>V</kbd> | Basculer la fenêtre en flottant |
 | <kbd>SUPER</kbd> + <kbd>P</kbd> | Pseudo-tiling |

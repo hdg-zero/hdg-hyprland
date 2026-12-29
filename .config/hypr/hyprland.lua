@@ -126,7 +126,7 @@ hl.window_rule({
 hl.window_rule({
     name = "float-system-utilities",
     match = {
-        class = "^(hdg-audio|hdg-nm|hdg-bluetooth|io\\.github\\.hdg_zero\\.Files\\.Portal|xdg-desktop-portal-gtk)$",
+        class = "^(hdg-audio|hdg-nm|hdg-bluetooth|hdg-share|io\\.github\\.hdg_zero\\.Files\\.Portal|xdg-desktop-portal-gtk)$",
     },
     float = true,
     center = true,

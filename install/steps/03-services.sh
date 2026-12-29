@@ -134,6 +134,7 @@ fi
 USER_SERVICES=(
   "hdg-bluetooth-agent.service"
   "hdg-disk-agent.service"
+  "hdg-share-agent.service"
   "hypridle.service"
   "hyprpaper.service"
   "hyprpolkitagent.service"

@@ -3,3 +3,5 @@ starship
 btop
 hyprsunset
 earlyoom
+# Partages réseau dans hdg-files (SFTP, WebDAV, FTP)
+gvfs
