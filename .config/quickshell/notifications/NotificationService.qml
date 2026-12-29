@@ -131,17 +131,6 @@ Singleton {
 
     Component { id: lifetimeFactory; ToastLifetime {} }
 
-    // Une seule minuterie pour toutes les jauges : la fenêtre des toasts est redessinée cinq fois
-    // par seconde au plus, quel que soit leur nombre.
-    Timer {
-        interval: 200
-        repeat: true
-        running: root.activeToasts.some(function(toast) { return toast.lifetime.counting; })
-        onTriggered: root.activeToasts.forEach(function(toast) {
-            if (toast.lifetime.counting) toast.lifetime.updateRemaining();
-        })
-    }
-
     function releaseToast(toast) {
         if (!toast.lifetime) return;
         toast.lifetime.stop();

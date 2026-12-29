@@ -16,9 +16,25 @@ PanelWindow {
     readonly property bool overlapsPopup: popup && popup.visible && popup.barWindow
         && popup.barWindow.screen === root.screen
         && popup.popupX + popup.implicitWidth > root.screen.width - implicitWidth - 12
-    readonly property bool placeOnLeft: overlapsPopup && popup.popupX >= implicitWidth + 24
-    margins.right: placeOnLeft ? Math.max(12, screen.width - implicitWidth - 12) : 12
-    margins.top: overlapsPopup && !placeOnLeft ? popup.popupY + popup.implicitHeight + 8 : baseTop
+    // Les toasts restent dans leur coin. Ils ne descendent sous une popup de la barre que si elle
+    // était déjà ouverte à leur arrivée ou si un clic l'épingle (LazyPopup bloque le survol à cet
+    // endroit). Ils ne remontent pas ensuite, et une popup trop haute pour leur laisser la place ne
+    // les déplace pas.
+    readonly property real belowPopup: overlapsPopup ? popup.popupY + popup.implicitHeight + 8 : 0
+    readonly property bool popupPinned: overlapsPopup && popup.pinned
+    property real shiftedTop: 0
+    function avoidPopup() {
+        if (belowPopup + 160 <= screen.height) shiftedTop = Math.max(shiftedTop, belowPopup);
+    }
+    onBelowPopupChanged: { if (popupPinned) avoidPopup(); }
+    onPopupPinnedChanged: { if (popupPinned) avoidPopup(); }
+    Component.onCompleted: {
+        PopupState.toastWindow = root;
+        avoidPopup();
+    }
+    Component.onDestruction: PopupState.unregisterToasts(root)
+    margins.right: 12
+    margins.top: Math.max(baseTop, shiftedTop)
     implicitWidth: Math.max(1, Math.min(380, screen ? screen.width - 24 : 380))
     implicitHeight: Math.max(1, Math.min(toastColumn.implicitHeight,
         (screen ? screen.height : 1080) - margins.top - 12))

@@ -104,8 +104,26 @@ Rectangle {
             }
         }
     }
-    // Jauge de durée de 2 px, sous le contenu.
+    // Jauge de durée de 2 px, sous le contenu. Animée à la cadence de l'écran, elle repart du temps
+    // restant tenu par le service et s'arrête avec lui.
     Rectangle {
+        id: gauge
+        property real progress: 0
+        function sync() {
+            drain.stop();
+            if (!root.lifetime || root.lifetime.durationMs <= 0) return;
+            const left = root.lifetime.timeLeft();
+            progress = left / root.lifetime.durationMs;
+            if (!root.lifetime.counting) return;
+            drain.duration = Math.max(1, Math.round(left));
+            drain.start();
+        }
+        Component.onCompleted: sync()
+        Connections {
+            target: root.lifetime
+            function onCountdownChanged() { gauge.sync(); }
+        }
+        NumberAnimation { id: drain; target: gauge; property: "progress"; to: 0 }
         visible: root.lifetime && root.lifetime.durationMs > 0
         height: 2
         radius: 1
@@ -117,7 +135,7 @@ Rectangle {
         Rectangle {
             height: parent.height
             radius: 1
-            width: root.lifetime ? parent.width * root.lifetime.remainingMs / Math.max(1, root.lifetime.durationMs) : 0
+            width: parent.width * gauge.progress
             color: root.critical ? Theme.danger : Theme.accent
         }
     }

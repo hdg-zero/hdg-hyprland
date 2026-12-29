@@ -44,6 +44,19 @@ Loader {
     /** État de survol de l'item d'ancrage (module de la barre). */
     readonly property bool anchorHovered: anchor ? anchor.isHovered : false
 
+    // Le pointeur traverse la barre pour atteindre un toast : pas d'ouverture au survol là où la popup
+    // le recouvrirait. Le clic reste possible, et le survol reprend au départ du dernier toast.
+    // 170 px : demi-largeur de la plus large popup, dont la taille est inconnue avant sa création.
+    readonly property bool hoverBlocked: {
+        const toasts = PopupState.toastWindow;
+        if (!anchorHovered || !toasts || !targetWindow || targetWindow.screen !== toasts.screen) return false;
+        const center = anchor.mapToItem(targetWindow.contentItem, anchor.width / 2, 0).x;
+        return center + 170 > targetWindow.width - toasts.implicitWidth - 12;
+    }
+    onHoverBlockedChanged: {
+        if (!hoverBlocked && anchorHovered && openOnHover && !clickRequested) hoverDelay.restart();
+    }
+
     // Transitions de survol du module : déclenchent l'instanciation (140 ms) ou la
     // temporisation de fermeture (320 ms).
     onAnchorHoveredChanged: {
@@ -133,7 +146,7 @@ Loader {
         interval: 140
         repeat: false
         onTriggered: {
-            if (loaderRoot.anchorHovered) {
+            if (loaderRoot.anchorHovered && !loaderRoot.hoverBlocked) {
                 loaderRoot.hoverRequested = true;
                 if (loaderRoot.popup) {
                     loaderRoot.popup.pinned = loaderRoot.clickRequested;
