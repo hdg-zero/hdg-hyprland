@@ -6,13 +6,23 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et les 
 
 ## [Unreleased]
 
-**Mise à jour** : `./setup.sh --only packages` ajoute le nouveau dépôt pacman à un bureau déjà installé, et `./setup.sh --only services` active la réception depuis le téléphone à la prochaine session.
+**Mise à jour d'un bureau installé**, dans cet ordre, puis fermer et rouvrir la session :
+
+```bash
+sudo pacman -Syu             # dernières versions des applications
+./setup.sh --only packages   # dépôt [hdg] s'il manque, hdg-share et gvfs
+./setup.sh --only services   # active hdg-share
+```
+
+<kbd>SUPER</kbd> + <kbd>D</kbd> demande hdg-disk 0.7.0 ou plus récent.
 
 ### Ajouté
-- **[hdg-share](https://github.com/hdg-zero/hdg-share)** : fichiers, textes et liens envoyés depuis un téléphone avec LocalSend. <kbd>SUPER</kbd> + <kbd>T</kbd> ouvre sa fenêtre, et rien n'est reçu avant le choix d'un réseau.
+- **[hdg-share](https://github.com/hdg-zero/hdg-share)** : fichiers, textes et liens échangés avec un téléphone, dans les deux sens, par LocalSend. <kbd>SUPER</kbd> + <kbd>T</kbd> ouvre ou ferme sa fenêtre, et rien ne circule avant le choix d'un réseau.
 - **Session de l'agent IA dans la barre**, si agent-ws est configuré : une icône et une popup, qui donne l'état du conteneur et permet d'ouvrir un terminal ou de fermer la session avec `agent-stop`.
 
 ### Modifié
+- **hdg-files 0.4.0 et hdg-disk 0.7.0** ont une interface Quickshell, comme les autres : plus aucune application hdg n'utilise GTK 4 ni egui. Sur un bureau neuf, hdg-files ajoute 7 Mio au lieu de 137. `gvfs`, qu'il n'exige plus, rejoint les outils bureau optionnels pour garder les partages réseau.
+- **<kbd>SUPER</kbd> + <kbd>D</kbd>** ferme aussi hdg-disk, comme les raccourcis des autres outils.
 - **Applications hdg installées par pacman**, depuis le dépôt signé [hdg-pacman](https://github.com/hdg-zero/hdg-pacman) que l'installateur ajoute à `/etc/pacman.conf`. `sudo pacman -Syu` les met à jour avec le système. Plus rien n'est compilé à l'installation, Rust n'est donc plus nécessaire.
 - **Applications lancées environ 100 ms plus vite** : les raccourcis, la barre et le lanceur appellent `systemd-run` par `launch-app.sh`, au lieu de `uwsm app` qui démarre d'abord Python.
 - **Kitty** ne surveille plus `kitty.conf`, ce qui économise un processus d'environ 20 Mo par fenêtre. <kbd>Ctrl</kbd> + <kbd>Maj</kbd> + <kbd>F5</kbd> relit la configuration.

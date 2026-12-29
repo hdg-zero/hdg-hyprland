@@ -66,7 +66,7 @@ Toutes les questions sont posées au démarrage (outils bureau optionnels, appli
 | Fichier | Dépôt | Inclus par défaut | Contenu |
 | :--- | :--- | :--- | :--- |
 | `packages/official-core.txt` | `core` / `extra` | Toujours | Hyprland, UWSM, Quickshell, hypridle/lock/paper/polkitagent/shot, portails Wayland, PipeWire/WirePlumber, UPower, NetworkManager, BlueZ, Kitty, `wl-clipboard`, `cliphist`, `brightnessctl`, `playerctl`, polices `Inter` / `JetBrainsMono Nerd Font` / `noto-fonts-emoji`, icônes `adwaita-icon-theme`, `bat`, `eza`, `fd`, `ripgrep`. |
-| `packages/optional-desktop.txt` | `extra` | Oui en mode `--yes` / question au démarrage | `starship`, `btop`, `hyprsunset`, `earlyoom`. |
+| `packages/optional-desktop.txt` | `extra` | Oui en mode `--yes` / question au démarrage | `starship`, `btop`, `hyprsunset`, `earlyoom`, `gvfs` (partages réseau dans hdg-files). |
 | `packages/hdg-tools.txt` | `hdg` | Avec les outils bureau optionnels | `hdg-files`, `hdg-disk`, `hdg-nm`, `hdg-bluetooth`, `hdg-share`. |
 | `packages/optional-apps.txt` | `extra` | Non (question au démarrage) | `bitwarden`, `mullvad-vpn`, `imagemagick`, `ghostscript`. |
 | `packages/aur.txt` | AUR (`yay`) | Si non vide et sans `--skip-aur` | Vide par défaut (`quickshell` et `mullvad-vpn` étant désormais dans `extra`). Ajouter un paquet par ligne pour étendre l'installation. |
@@ -74,6 +74,23 @@ Toutes les questions sont posées au démarrage (outils bureau optionnels, appli
 `hdg-audio` n'est dans aucun catalogue : les touches de volume l'appellent, il est donc installé dans tous les modes.
 
 Avec `--minimal`, les outils facultatifs manquent mais leurs raccourcis existent : ils affichent « Dépendance manquante ».
+
+### Dépendances des applications hdg
+
+Les six applications ont la même base, déjà installée avec le socle : `quickshell`, `qt6-declarative`, `inter-font` et `ttf-jetbrains-mono-nerd`. Aucune n'utilise GTK.
+
+| Application | Dépendances propres | Paquet | Ajout au socle | Facultatif, à installer au besoin |
+| :--- | :--- | ---: | ---: | :--- |
+| hdg-files 0.4.0 | `libarchive`, `qt6-svg`, `shared-mime-info` | 7,0 Mio | 7,0 Mio | `gvfs` (réseau), `gvfs-smb` (Windows), `gvfs-mtp` (Android), `bubblewrap` et `ffmpegthumbnailer` (vignettes) |
+| hdg-disk 0.7.0 | `udisks2`, `polkit`, `pacman-contrib`, `xdg-utils` | 21,1 Mio | 39,8 Mio | `btrfs-progs`, `snapper`, `czkawka-gui` |
+| hdg-share 0.2.0 | `networkmanager`, `xdg-desktop-portal` | 5,1 Mio | 5,1 Mio | |
+| hdg-nm 0.3.0 | `networkmanager` | 2,3 Mio | 2,3 Mio | `polkit` |
+| hdg-bluetooth 0.1.1 | `dbus`, `systemd` | 6,7 Mio | 6,7 Mio | `pipewire-audio`, `wireplumber`, `xdg-utils` |
+| hdg-audio 0.1.0 | `pipewire`, `wireplumber` | 1,2 Mio | 1,2 Mio | `pipewire-pulse` |
+| **Les six** | | **43,3 Mio** | **62,1 Mio** | `gvfs` ajoute 17,2 Mio |
+| agent-ws 2.0.0 (sur demande) | `podman`, `distrobox`, `sudo`, `python` | 0,1 Mio | 319 Mio | `git` |
+
+Tailles installées, relevées le 29 décembre 2026. « Ajout au socle » compte l'application et les paquets que `official-core.txt` n'apporte pas déjà : surtout `udisks2` pour hdg-disk, `podman` pour agent-ws. Pour vérifier sur un poste : `pactree -d1 hdg-files` (paquet `pacman-contrib`).
 
 ### Dépôt pacman `[hdg]`
 
@@ -120,7 +137,7 @@ L'étape `04-display-manager.sh` désactive proprement les éventuels display ma
 L'étape `03-services.sh` ignore les unités déjà `enabled`, `enabled-runtime`, `static` ou absentes :
 
 - **Système :** `NetworkManager.service` (activé sans `--now` pour éviter de couper une session réseau active), `hdg-bluetooth.service` s'il est installé (il remplace alors `bluetooth.service`, désactivé ; BlueZ reste installé pour y revenir) ou sinon `bluetooth.service`, `upower.service` (ignoré si `static` car activé par D-Bus), et conditionnellement `earlyoom.service` et `mullvad-daemon.service`.
-- **Utilisateur** (si le bus `systemctl --user` est joignable) : `hdg-bluetooth-agent.service`, `hdg-disk-agent.service` (montage automatique, facultatif : ignoré si [hdg-disk](https://github.com/hdg-zero/hdg-disk) 0.6.0+ n'est pas installé), `hdg-share-agent.service` (réception depuis le téléphone, facultatif : rien n'écoute avant le choix d'un réseau), `hyprpolkitagent.service`, `hypridle.service`, `hyprpaper.service`, `pipewire.socket`, `pipewire-pulse.socket`, `wireplumber.service`.
+- **Utilisateur** (si le bus `systemctl --user` est joignable) : `hdg-bluetooth-agent.service`, `hdg-disk-agent.service` (montage automatique, facultatif : ignoré si [hdg-disk](https://github.com/hdg-zero/hdg-disk) 0.6.0+ n'est pas installé), `hdg-share-agent.service` (échanges avec le téléphone, facultatif : rien n'écoute avant le choix d'un réseau), `hyprpolkitagent.service`, `hypridle.service`, `hyprpaper.service`, `pipewire.socket`, `pipewire-pulse.socket`, `wireplumber.service`.
 - **Environnement :** `hdg-files --set-default` (ouverture des dossiers), `fc-cache -f`, `xdg-user-dirs-update`, création du sous-dossier `Screenshots` dans le dossier Images XDG (`xdg-user-dir PICTURES`) et `$HOME/.local/bin`, ainsi que `color-scheme = 'prefer-dark'` côté GTK si D-Bus est actif.
 
 ## Sélecteur de fichiers (portail XDG)
