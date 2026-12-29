@@ -67,7 +67,7 @@ Toutes les questions sont posées au démarrage (outils bureau optionnels, appli
 | :--- | :--- | :--- | :--- |
 | `packages/official-core.txt` | `core` / `extra` | Toujours | Hyprland, UWSM, Quickshell, hypridle/lock/paper/polkitagent/shot, portails Wayland, PipeWire/WirePlumber, UPower, NetworkManager, BlueZ, Kitty, `wl-clipboard`, `cliphist`, `brightnessctl`, `playerctl`, polices `Inter` / `JetBrainsMono Nerd Font` / `noto-fonts-emoji`, icônes `adwaita-icon-theme`, `bat`, `eza`, `fd`, `ripgrep`. |
 | `packages/optional-desktop.txt` | `extra` | Oui en mode `--yes` / question au démarrage | `starship`, `btop`, `hyprsunset`, `earlyoom`. |
-| `packages/hdg-tools.txt` | `hdg` | Avec les outils bureau optionnels | `hdg-files`, `hdg-disk`, `hdg-nm`, `hdg-bluetooth`. |
+| `packages/hdg-tools.txt` | `hdg` | Avec les outils bureau optionnels | `hdg-files`, `hdg-disk`, `hdg-nm`, `hdg-bluetooth`, `hdg-share`. |
 | `packages/optional-apps.txt` | `extra` | Non (question au démarrage) | `bitwarden`, `mullvad-vpn`, `imagemagick`, `ghostscript`. |
 | `packages/aur.txt` | AUR (`yay`) | Si non vide et sans `--skip-aur` | Vide par défaut (`quickshell` et `mullvad-vpn` étant désormais dans `extra`). Ajouter un paquet par ligne pour étendre l'installation. |
 
@@ -120,7 +120,7 @@ L'étape `04-display-manager.sh` désactive proprement les éventuels display ma
 L'étape `03-services.sh` ignore les unités déjà `enabled`, `enabled-runtime`, `static` ou absentes :
 
 - **Système :** `NetworkManager.service` (activé sans `--now` pour éviter de couper une session réseau active), `hdg-bluetooth.service` s'il est installé (il remplace alors `bluetooth.service`, désactivé ; BlueZ reste installé pour y revenir) ou sinon `bluetooth.service`, `upower.service` (ignoré si `static` car activé par D-Bus), et conditionnellement `earlyoom.service` et `mullvad-daemon.service`.
-- **Utilisateur** (si le bus `systemctl --user` est joignable) : `hdg-bluetooth-agent.service`, `hdg-disk-agent.service` (montage automatique, facultatif : ignoré si [hdg-disk](https://github.com/hdg-zero/hdg-disk) 0.6.0+ n'est pas installé), `hyprpolkitagent.service`, `hypridle.service`, `hyprpaper.service`, `pipewire.socket`, `pipewire-pulse.socket`, `wireplumber.service`.
+- **Utilisateur** (si le bus `systemctl --user` est joignable) : `hdg-bluetooth-agent.service`, `hdg-disk-agent.service` (montage automatique, facultatif : ignoré si [hdg-disk](https://github.com/hdg-zero/hdg-disk) 0.6.0+ n'est pas installé), `hdg-share-agent.service` (réception depuis le téléphone, facultatif : rien n'écoute avant le choix d'un réseau), `hyprpolkitagent.service`, `hypridle.service`, `hyprpaper.service`, `pipewire.socket`, `pipewire-pulse.socket`, `wireplumber.service`.
 - **Environnement :** `hdg-files --set-default` (ouverture des dossiers), `fc-cache -f`, `xdg-user-dirs-update`, création du sous-dossier `Screenshots` dans le dossier Images XDG (`xdg-user-dir PICTURES`) et `$HOME/.local/bin`, ainsi que `color-scheme = 'prefer-dark'` côté GTK si D-Bus est actif.
 
 ## Sélecteur de fichiers (portail XDG)

@@ -40,6 +40,7 @@ return function(programs)
     hl.bind(MAIN_MOD .. " + N", hl.dsp.exec_cmd(programs.network_manager), { description = "Ouvrir ou fermer le gestionnaire réseau" })
     hl.bind(MAIN_MOD .. " + SHIFT + B", hl.dsp.exec_cmd(programs.bluetooth_manager), { description = "Ouvrir ou fermer le gestionnaire Bluetooth" })
     hl.bind(MAIN_MOD .. " + D", hl.dsp.exec_cmd(programs.storage_manager), { description = "Ouvrir le gestionnaire de stockage" })
+    hl.bind(MAIN_MOD .. " + T", hl.dsp.exec_cmd(programs.share_manager), { description = "Ouvrir ou fermer la réception depuis le téléphone" })
     hl.bind(MAIN_MOD .. " + V", hl.dsp.window.float({ action = WINDOW_ACTIONS.toggle }), { description = "Basculer la fenêtre en flottant" })
     hl.bind(MAIN_MOD .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = WINDOW_ACTIONS.fullscreen_mode, action = WINDOW_ACTIONS.toggle }), {
         description = "Basculer le plein écran",

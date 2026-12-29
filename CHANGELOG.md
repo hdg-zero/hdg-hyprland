@@ -6,9 +6,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et les 
 
 ## [Unreleased]
 
-**Mise à jour** : `./setup.sh --only packages` ajoute le nouveau dépôt pacman à un bureau déjà installé.
+**Mise à jour** : `./setup.sh --only packages` ajoute le nouveau dépôt pacman à un bureau déjà installé, et `./setup.sh --only services` active la réception depuis le téléphone à la prochaine session.
 
 ### Ajouté
+- **[hdg-share](https://github.com/hdg-zero/hdg-share)** : fichiers, textes et liens envoyés depuis un téléphone avec LocalSend. <kbd>SUPER</kbd> + <kbd>T</kbd> ouvre sa fenêtre, et rien n'est reçu avant le choix d'un réseau.
 - **Session de l'agent IA dans la barre**, si agent-ws est configuré : une icône et une popup, qui donne l'état du conteneur et permet d'ouvrir un terminal ou de fermer la session avec `agent-stop`.
 
 ### Modifié

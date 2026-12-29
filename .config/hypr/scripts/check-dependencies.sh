@@ -35,6 +35,7 @@ OPTIONAL_DEPS=(
   hdg-disk-gui
   hdg-files
   hdg-nm
+  hdg-share
   hyprsunset
   mullvad-vpn
   nmcli

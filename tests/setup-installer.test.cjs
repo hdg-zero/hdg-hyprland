@@ -113,6 +113,12 @@ test("le montage automatique vient de l'agent de hdg-disk, sans udiskie", () => 
         assert.doesNotMatch(readFileSync(file, 'utf8'), /udiskie/, file);
 });
 
+test('la réception depuis le téléphone est installée et activée avec les outils hdg', () => {
+    assert.ok(parsePkgFile(join(pkgDir, 'hdg-tools.txt')).includes('hdg-share'));
+    const stdout = execFileSync(setupScript, ['--only', 'services', '--dry-run'], { encoding: 'utf8' });
+    assert.match(stdout, /systemctl --user enable hdg-share-agent\.service/);
+});
+
 test('la clé fournie est celle dont setup.sh signe localement l’empreinte', () => {
     const home = mkdtempSync(join(tmpdir(), 'hdg-hyprland-gpg-'));
     try {
